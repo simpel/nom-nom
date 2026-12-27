@@ -1,4 +1,4 @@
-import { getAdminUser } from '@/utils/supabase/admin-auth'
+import { getAdminUser } from '@/lib/admin-auth'
 import AdminNavbar from '@/components/admin/AdminNavbar'
 
 export const dynamic = 'force-dynamic';

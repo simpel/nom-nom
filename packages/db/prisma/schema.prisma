@@ -110,8 +110,11 @@ enum UnitSystem {
   @@map("unit_system")
 }
 
-/// The public face of an account. Shares its id with the User; everything a
-/// person owns hangs off Profile, so deleting the user cascades through it.
+/// The public face of an account. Shares its id with the User. Deleting the
+/// user removes their private things (profile, eaters, devices, favourites,
+/// memberships, notifications) and keeps what others share: recipes, meals,
+/// ratings and invites stay with the person's id set to null, and parties are
+/// handed to the longest-standing other member first (`prepareUserDeletion`).
 model Profile {
   id                    String     @id @db.Uuid
   user                  User       @relation(fields: [id], references: [id], onDelete: Cascade)
@@ -300,7 +303,7 @@ model AiFeatureConfig {
 model Recipe {
   id             String  @id @default(uuid(7)) @db.Uuid
   ownerId        String? @map("owner_id") @db.Uuid
-  owner          Profile? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner          Profile? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   name           String
   normalizedName String  @map("normalized_name")
   isPublic       Boolean @default(true) @map("is_public")
@@ -393,7 +396,7 @@ model Meal {
   recipeId     String   @map("recipe_id") @db.Uuid
   recipe       Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   createdById  String?  @map("created_by") @db.Uuid
-  createdBy    Profile? @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy    Profile? @relation(fields: [createdById], references: [id], onDelete: SetNull)
   title        String?
   eatenOn      DateTime @default(dbgenerated("CURRENT_DATE")) @map("eaten_on") @db.Date
   notes        String   @default("")
@@ -422,9 +425,9 @@ model MealRating {
   mealId    String   @map("meal_id") @db.Uuid
   meal      Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
   raterId   String?  @map("rater_id") @db.Uuid
-  rater     Profile? @relation(fields: [raterId], references: [id], onDelete: Cascade)
+  rater     Profile? @relation(fields: [raterId], references: [id], onDelete: SetNull)
   eaterId   String?  @map("eater_id") @db.Uuid
-  eater     Eater?   @relation(fields: [eaterId], references: [id], onDelete: Cascade)
+  eater     Eater?   @relation(fields: [eaterId], references: [id], onDelete: SetNull)
   /// Verdict, -1..5.
   reaction  Int      @db.SmallInt
   tags      String[] @default([])
@@ -459,7 +462,7 @@ model MealInvite {
   mealId       String       @map("meal_id") @db.Uuid
   meal         Meal         @relation(fields: [mealId], references: [id], onDelete: Cascade)
   inviterId    String?      @map("inviter_id") @db.Uuid
-  inviter      Profile?     @relation("MealInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  inviter      Profile?     @relation("MealInviter", fields: [inviterId], references: [id], onDelete: SetNull)
   inviteeId    String?      @map("invitee_id") @db.Uuid
   invitee      Profile?     @relation("MealInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
   inviteeEmail String?      @map("invitee_email")
@@ -501,7 +504,7 @@ model Party {
   /// The first one is the cover (the party avatar).
   photoPaths  String[] @default([]) @map("photo_paths")
   createdById String?  @map("created_by") @db.Uuid
-  createdBy   Profile? @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy   Profile? @relation(fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -553,7 +556,7 @@ model PartyInvite {
   partyId      String       @map("party_id") @db.Uuid
   party        Party        @relation(fields: [partyId], references: [id], onDelete: Cascade)
   inviterId    String?      @map("inviter_id") @db.Uuid
-  inviter      Profile?     @relation("PartyInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  inviter      Profile?     @relation("PartyInviter", fields: [inviterId], references: [id], onDelete: SetNull)
   inviteeId    String?      @map("invitee_id") @db.Uuid
   invitee      Profile?     @relation("PartyInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
   inviteeEmail String?      @map("invitee_email")

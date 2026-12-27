@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
-import { requireAdmin } from '@/utils/supabase/admin-auth'
+import { requireAdmin } from '@/lib/admin-auth'
 
 export async function generatePartyInsightAction(partyId: string) {
   await requireAdmin()
