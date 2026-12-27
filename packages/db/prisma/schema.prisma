@@ -395,8 +395,8 @@ model Meal {
   id           String   @id @default(uuid(7)) @db.Uuid
   recipeId     String   @map("recipe_id") @db.Uuid
   recipe       Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  createdById  String?  @map("created_by") @db.Uuid
-  createdBy    Profile? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy    String?  @map("created_by") @db.Uuid
+  creator      Profile? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
   title        String?
   eatenOn      DateTime @default(dbgenerated("CURRENT_DATE")) @map("eaten_on") @db.Date
   notes        String   @default("")
@@ -413,7 +413,7 @@ model Meal {
   scoreTweaks   MealScoreTweak[]
   notifications Notification[]
 
-  @@index([createdById, eatenOn(sort: Desc)])
+  @@index([createdBy, eatenOn(sort: Desc)])
   @@index([recipeId])
   @@map("meals")
 }
@@ -503,8 +503,8 @@ model Party {
   inviteCode  String   @unique @map("invite_code")
   /// The first one is the cover (the party avatar).
   photoPaths  String[] @default([]) @map("photo_paths")
-  createdById String?  @map("created_by") @db.Uuid
-  createdBy   Profile? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   String?  @map("created_by") @db.Uuid
+  creator     Profile? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -518,7 +518,7 @@ model Party {
   scoreTweaks     MealScoreTweak[]
   notifications   Notification[]
 
-  @@index([createdById])
+  @@index([createdBy])
   @@index([isPublic])
   @@map("parties")
 }
@@ -591,8 +591,8 @@ model PartyRecipeNote {
   recipeId    String   @map("recipe_id") @db.Uuid
   recipe      Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   body        String   @default("")
-  updatedById String?  @map("updated_by") @db.Uuid
-  updatedBy   Profile? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedBy   String?  @map("updated_by") @db.Uuid
+  editor      Profile? @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 

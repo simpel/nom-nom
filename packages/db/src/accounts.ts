@@ -55,7 +55,7 @@ export async function setUpNewAccount(prisma: PrismaClient, user: NewUser): Prom
 export async function prepareUserDeletion(prisma: PrismaClient, userId: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const parties = await tx.party.findMany({
-      where: { createdById: userId },
+      where: { createdBy: userId },
       select: {
         id: true,
         members: {
@@ -70,7 +70,7 @@ export async function prepareUserDeletion(prisma: PrismaClient, userId: string):
     for (const party of parties) {
       const heir = party.members[0]?.userId;
       if (heir) {
-        await tx.party.update({ where: { id: party.id }, data: { createdById: heir } });
+        await tx.party.update({ where: { id: party.id }, data: { createdBy: heir } });
       } else {
         await tx.party.delete({ where: { id: party.id } });
       }

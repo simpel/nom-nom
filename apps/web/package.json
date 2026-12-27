@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "@base-ui/react": "^1.10.0",
     "@hookform/resolvers": "^7.0.24",
     "@nom-nom/db": "workspace:^",
@@ -23,6 +25,7 @@
     "jose": "^6",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
+    "openai": "^7.82.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",

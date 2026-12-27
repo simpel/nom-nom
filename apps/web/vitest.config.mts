@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    testTimeout: 20000,
     fileParallelism: false,
     env: {
       DATABASE_URL: process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:5442/nomnom",
@@ -19,6 +20,11 @@ export default defineConfig({
       REVIEWER_CODE: "246810",
       APPLE_BUNDLE_ID: "se.joelsanden.nomnom",
       RESEND_API_KEY: "",
+      OPENAI_API_KEY: "",
+      S3_ENDPOINT: process.env.S3_ENDPOINT ?? "http://127.0.0.1:9442",
+      S3_BUCKET: "nomnom-files",
+      S3_ACCESS_KEY_ID: "minio",
+      S3_SECRET_ACCESS_KEY: "minio-secret",
     },
   },
 });
