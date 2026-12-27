@@ -304,7 +304,7 @@ Only these specific system-level APIs are exempt from `AppButton`:
 
 - **STRICT LOCAL-ONLY SEEDING**:
   - **NEVER seed, reset, or run destructive test scripts against remote or production Supabase.**
-  - Seed test data exists exclusively for local development in the Docker container (`supabase_db_food`).
+  - Seed test data exists exclusively for local development in the Docker container (`supabase_db_nom-nom`).
   - Production / remote databases must ONLY receive safe schema migrations (`supabase db push` or clean migration scripts), NEVER test seeds or wipe scripts.
 
 - **Automated Local Seed Script (`./scripts/seed.sh`)**:
@@ -322,14 +322,14 @@ Only these specific system-level APIs are exempt from `AppButton`:
 
 ## 11. Branching & Releases
 
-- **Always branch from the current release, never from `main` or another feature branch.** The current release is the newest `release/*` that hasn't shipped: `latest=$(git branch -r --list 'origin/release/*' | sort -V | tail -n 1 | xargs)`, then `gh pr list --state merged --base main --head "${latest#origin/}"` must print nothing. Start every branch with `git fetch origin && git switch -c <branch> origin/release/<version>`, and open its PR with `--base release/<version>`. Superset workspaces start from the base picked at creation (`--base-branch` or the app's base picker; `main` or none means the newest `release/*`), and setup sets it as `gh pr create`'s default base (`.superset/setup.sh`).
-- **No active release? Create one, don't ask.** If there is no `release/*`, or the newest one already merged into `main`, cut the next minor from `main` (after `release/1.5` comes `release/1.6`): `git fetch origin && git push origin origin/main:refs/heads/release/<x.y>`. Then branch from it as above. Check again before opening each PR: a release can ship while you work, and then the PR goes to the new one.
-- **Only release PRs (`release/*` → `main`) go into `main`.** The `Release gate` check fails anything else (Dependabot excepted).
-- **No direct pushes** to `main` or `release/*`; GitHub rulesets require a PR for both.
-- **CodeQL runs on the release PR into `main` and on pushes to `main` only**, not on feature PRs or release-branch pushes (that doubled every run). The Swift job takes about 30 min, so a release PR into `main` waits for it.
+- **`main` is the only long-lived branch.** Start every branch with `git fetch origin && git switch -c <branch> origin/main` and open its PR into `main`. There are no `release/*` branches.
+- **PRs are squash-merged, and the PR title is the commit on `main`.** It must be a Conventional Commit (`feat: …`, `fix(web): …`, `chore: …`); `pr-title.yml` (shared workflow in `simpel/workflows`) fails anything else. One PR per change.
+- **Versions come from release-please** (`release.yml`, `release-please-config.json`, `.release-please-manifest.json`). Every push to `main` opens or updates a release PR that bumps the version and writes `CHANGELOG.md` from the commit titles; merging it tags `vX.Y.Z`. Never bump versions or edit `CHANGELOG.md` by hand.
+- **No direct pushes** to `main`; the GitHub ruleset requires a PR.
+- **CodeQL runs on every PR into `main` and on pushes to `main`.**
 - **Merging to `main` deploys the backend to production** (`supabase-deploy.yml`, when `apps/supabase/migrations/**`, `apps/supabase/functions/**` or `apps/supabase/config.toml` changed): `supabase db push` first, then every Edge Function (`supabase functions deploy --use-api`, `verify_jwt` from `config.toml`). Needs repo secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`. Function secrets (`VERCEL_AI_GATEWAY`, `WEBHOOK_SECRET`, `APNS_*`) stay in the Supabase dashboard.
-- **Supabase CI (migrations + RLS) runs on the release PR into `main` only**, when `apps/supabase/**` changed. A feature PR with a migration gets no CI check: run `./scripts/seed.sh --reset` locally first.
-- With several releases open, pick the one per workspace: `superset ws create … --base-branch release/<version>`. Setup fast-forwards a fresh branch to `origin/<base>`; a branch with its own commits is never moved.
+- **Supabase CI (migrations + RLS) runs on every PR into `main`** that changes `apps/supabase/**`. Still run `./scripts/seed.sh --reset` locally first.
+- Superset workspaces start from `origin/main` unless another base was picked at creation (`--base-branch`). Setup fast-forwards a fresh branch to `origin/<base>`; a branch with its own commits is never moved.
 
 ### Superset workspaces (git worktrees)
 
@@ -337,7 +337,7 @@ Only these specific system-level APIs are exempt from `AppButton`:
 
 | Per workspace | Shared by every workspace |
 | :--- | :--- |
-| Web port: claimed once from 3060 up and kept in `.superset/.web-port` (`.superset/web-port.sh` prints it) | Local Supabase stack (`supabase_db_food`, ports 5434x) |
+| Web port: claimed once from 3060 up and kept in `.superset/.web-port` (`.superset/web-port.sh` prints it) | Local Supabase stack (`supabase_db_nom-nom`, ports 5434x) |
 | `node_modules`, Xcode DerivedData (teardown deletes it) | The booted simulator and InjectionNext (`run.sh` stops another workspace's iOS session) |
 | Env files: symlinks to the root checkout's, so edit them there | Signing files and `.claude/settings.local.json`: copied at setup, so re-run setup after changing them |
 

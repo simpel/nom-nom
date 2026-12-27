@@ -1,0 +1,22 @@
+name: Release
+# Versioned releases from Conventional Commits. On every push to main, release-please (shared workflow in
+# simpel/workflows) opens or updates a release PR that bumps the version and writes CHANGELOG.md. Merging that PR
+# creates the vX.Y.Z tag and GitHub release.
+#
+# Building the image to GHCR and deploying it to Coolify (simpel/workflows coolify-deploy.yml) is added here at
+# the cutover, like simpel/camic-health's release.yml. Until then the web app still deploys through Vercel.
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  release-please:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: simpel/workflows/.github/workflows/release-please.yml@main
+    with:
+      app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

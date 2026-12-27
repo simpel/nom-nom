@@ -43,14 +43,12 @@ for f in "${FILES[@]}"; do
 done
 
 # Base branch (AGENTS.md §11): the one picked when the workspace was created (Superset's base
-# picker or `--base-branch`, saved as branch.<name>.base), else the newest release/*.
+# picker or `--base-branch`, saved as branch.<name>.base), else main.
 # Offline or no base: the workspace keeps what it has and setup carries on.
 git fetch -q origin 2>/dev/null || true
 branch=$(git branch --show-current)
 base=$(git config "branch.$branch.base" 2>/dev/null || true)
-if [ -z "$base" ] || [ "$base" = main ]; then
-  base=$(git for-each-ref --format='%(refname:lstrip=3)' 'refs/remotes/origin/release/*' | sort -V | tail -n 1)
-fi
+base=${base:-main}
 if [ -n "$base" ] && [ -n "$branch" ] && git rev-parse -q --verify "origin/$base" >/dev/null; then
   # Superset can fork from a stale local ref. Catch a fresh branch up to origin/<base>, but only
   # when that is a fast-forward and the tree is clean, so no work is ever dropped.

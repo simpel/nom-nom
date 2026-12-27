@@ -1,10 +1,8 @@
 name: CodeQL
 
-# Feature PRs target release/* and skip CodeQL. Swift is not analysed: the traced
+# Runs on every PR into main and on pushes to main. Swift is not analysed: the traced
 # xcodebuild cannot produce the swift-case-paths macro binary (CasePathsMacros) and the
 # Swift extractor has no build-mode none. Re-add it with a working manual build.
-# It runs on the release PR into main (not also on the release branch push, which
-# would double every run) and on pushes to main.
 on:
   push:
     branches:

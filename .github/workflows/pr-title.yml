@@ -1,0 +1,12 @@
+name: PR title
+# PRs are squash-merged and the PR title becomes the commit on main, which release-please reads to pick the
+# next version. So the title must be a Conventional Commit: `feat: ...`, `fix: ...`, `chore: ...`.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  conventional-title:
+    permissions:
+      pull-requests: read
+    uses: simpel/workflows/.github/workflows/pr-title.yml@main

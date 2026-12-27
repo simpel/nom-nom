@@ -41,14 +41,14 @@ Backend deployment no longer needs any GitHub secret — see below.
 Backend changes are handled in two places:
 
 1. **`supabase-ci.yml` (Release Validation)** — a GitHub Actions workflow:
-   - Triggers on the release PR into `main` (not on pushes to `release/**`, which would run it twice), when `apps/supabase/**` changed. Feature PRs into a release branch skip it (same pattern as CodeQL); run it on demand with `workflow_dispatch`.
+   - Triggers on every PR into `main` that changes `apps/supabase/**`; run it on demand with `workflow_dispatch`.
    - Spins up a local Supabase instance in CI.
    - Runs `supabase db reset` to verify that all SQL migrations execute cleanly from scratch.
    - Executes `python3 supabase/tests/rls_test.py` to test Row Level Security policies and triggers.
    - Uses only the local stack, so it needs no secrets.
 
 2. **`supabase-deploy.yml` (Production deployment)** — a GitHub Actions workflow:
-   - Triggers on push to `main` (the merged release PR) when `apps/supabase/migrations/**`, `apps/supabase/functions/**` or `apps/supabase/config.toml` changed; run it on demand with `workflow_dispatch`.
+   - Triggers on push to `main` when `apps/supabase/migrations/**`, `apps/supabase/functions/**` or `apps/supabase/config.toml` changed; run it on demand with `workflow_dispatch`.
    - Runs `supabase db push` first, then deploys **every** Edge Function with `supabase functions deploy --use-api` (bundled by Supabase, no Docker). All of them, because most import `functions/_shared/`. `verify_jwt` per function comes from `config.toml`. No `--prune`: removing a deployed function stays manual.
    - Needs repo secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_ID`.
    - Turn off "Deploy to production" in the Supabase GitHub integration (Dashboard → Project Settings → Integrations → GitHub) so two deployers never race.

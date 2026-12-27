@@ -8,8 +8,8 @@
     "build": "echo 'Edge functions built by Supabase CLI'"
   },
   "devDependencies": {
-    "@food/eslint-config": "workspace:*",
-    "@food/typescript-config": "workspace:*",
+    "@nom-nom/eslint-config": "workspace:*",
+    "@nom-nom/typescript-config": "workspace:*",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
