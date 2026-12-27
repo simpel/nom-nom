@@ -1,9 +1,7 @@
 name: Supabase CI (Verify Migrations & RLS)
 
-# Feature PRs target release/* and skip this check (same pattern as CodeQL).
-# It runs on the release PR into main only (not also on the release branch push,
-# which would double every run), so a broken migration is caught before the
-# Supabase integration deploys main.
+# Runs on every PR into main that touches apps/supabase, so a broken migration is
+# caught before supabase-deploy.yml pushes main to production.
 on:
   pull_request:
     branches:

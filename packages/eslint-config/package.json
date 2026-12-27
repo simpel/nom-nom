@@ -1,5 +1,5 @@
 {
-  "name": "@food/eslint-config",
+  "name": "@nom-nom/eslint-config",
   "version": "1.0.0",
   "private": true,
   "dependencies": {

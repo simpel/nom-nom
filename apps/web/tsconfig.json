@@ -1,5 +1,5 @@
 {
-  "extends": "@food/typescript-config/nextjs.json",
+  "extends": "@nom-nom/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]
