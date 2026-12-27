@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { prisma } from '@nom-nom/db'
+import { asRow, generationLogs } from '@/server/admin/rows'
 import Link from 'next/link'
 import GenerationLogsClient from '@/components/admin/GenerationLogsClient'
 import GenerateHealthScoreButton from '@/components/admin/GenerateHealthScoreButton'
@@ -9,19 +10,12 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
   await requireAdmin()
 
   const { id } = await params;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-  const adminSupabase = createSupabaseClient(supabaseUrl, supabaseServiceKey)
+  const row = await prisma.recipe.findUnique({ where: { id } }).catch(() => null)
 
-  const { data: recipe, error } = await adminSupabase
-    .from('recipes')
-    .select('*')
-    .eq('id', id)
-    .single()
-
-  if (error || !recipe) {
+  if (!row) {
     return <div className="p-8">Recipe not found</div>
   }
+  const recipe = asRow(row)
 
   const healthBreakdown = recipe.health_breakdown as {
     positives?: string[]
@@ -30,11 +24,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
     macros?: { calories?: number; protein_g?: number; carbs_g?: number; fat_g?: number }
   } | null
 
-  const { data: logs } = await adminSupabase
-    .from('generation_logs')
-    .select('*')
-    .eq('entity_id', id)
-    .order('created_at', { ascending: false })
+  const logs = await generationLogs(id)
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">

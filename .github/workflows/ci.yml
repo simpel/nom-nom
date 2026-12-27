@@ -54,5 +54,13 @@ jobs:
         run: |
           pnpm --filter @nom-nom/db db:seed:dev
           pnpm --filter @nom-nom/db db:seed:dev
-      - name: Sign-in tests (Better Auth against the database)
+      - name: Photo storage (MinIO, like Hetzner Object Storage)
+        run: |
+          docker run -d --name storage -p 9442:9000 \
+            -e MINIO_ROOT_USER=minio -e MINIO_ROOT_PASSWORD=minio-secret \
+            minio/minio:latest server /data
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:9442/minio/health/ready && break; sleep 1; done
+          docker run --rm --network host --entrypoint sh minio/mc:latest -c \
+            "mc alias set local http://127.0.0.1:9442 minio minio-secret && mc mb local/nomnom-files"
+      - name: API and sign-in tests (against the database and storage)
         run: pnpm --filter web test

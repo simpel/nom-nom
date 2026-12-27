@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { prisma } from '@nom-nom/db'
+import { asRow, generationLogs, isoDate, personName } from '@/server/admin/rows'
 import Link from 'next/link'
 import GenerationLogsClient from '@/components/admin/GenerationLogsClient'
 
@@ -7,60 +8,32 @@ export default async function MealDetailPage({ params }: { params: Promise<{ id:
   await requireAdmin()
 
   const { id } = await params;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-  const adminSupabase = createSupabaseClient(supabaseUrl, supabaseServiceKey)
 
-  const { data: meal, error } = await adminSupabase
-    .from('meals')
-    .select(`
-      *,
-      recipes (id, name, cuisine),
-      meal_ratings (
-        reaction,
-        rater_id,
-        eater_id
-      ),
-      meal_parties (
-        parties (id, name)
-      )
-    `)
-    .eq('id', id)
-    .single()
+  const row = await prisma.meal.findUnique({
+    where: { id },
+    include: {
+      recipe: { select: { id: true, name: true, cuisine: true } },
+      ratings: {
+        select: {
+          reaction: true,
+          rater: { select: { firstName: true, lastName: true, displayName: true } },
+          eater: { select: { name: true } },
+        },
+      },
+    },
+  }).catch(() => null)
 
-  if (error || !meal) {
+  if (!row) {
     return <div className="p-8">Meal not found</div>
   }
 
-  const raterIds = (meal.meal_ratings || []).map((r: any) => r.rater_id).filter(Boolean)
-  const eaterIds = (meal.meal_ratings || []).map((r: any) => r.eater_id).filter(Boolean)
+  const meal = { ...asRow(row), eaten_on: isoDate(row.eatenOn), recipes: row.recipe }
+  const ratingsWithNames = row.ratings.map(r => ({
+    reaction: r.reaction,
+    name: (r.rater ? personName(r.rater) : r.eater?.name) || 'Unknown',
+  }))
 
-  const [{ data: raterProfiles }, { data: eaters }] = await Promise.all([
-    raterIds.length
-      ? adminSupabase.from('profiles').select('id, first_name, last_name, display_name').in('id', raterIds)
-      : Promise.resolve({ data: [] as any[] }),
-    eaterIds.length
-      ? adminSupabase.from('eaters').select('id, name').in('id', eaterIds)
-      : Promise.resolve({ data: [] as any[] }),
-  ])
-
-  const profileById = new Map((raterProfiles || []).map((p: any) => [p.id, p]))
-  const eaterById = new Map((eaters || []).map((e: any) => [e.id, e]))
-
-  const ratingsWithNames = (meal.meal_ratings || []).map((r: any) => {
-    if (r.rater_id) {
-      const profile = profileById.get(r.rater_id)
-      const name = profile?.first_name ? `${profile.first_name} ${profile.last_name || ''}`.trim() : profile?.display_name
-      return { reaction: r.reaction, name: name || 'Unknown' }
-    }
-    return { reaction: r.reaction, name: eaterById.get(r.eater_id)?.name || 'Unknown' }
-  })
-
-  const { data: logs } = await adminSupabase
-    .from('generation_logs')
-    .select('*')
-    .eq('entity_id', id)
-    .order('created_at', { ascending: false })
+  const logs = await generationLogs(id)
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">

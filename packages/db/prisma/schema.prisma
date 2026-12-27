@@ -321,7 +321,7 @@ model Recipe {
   cookingMethodId String?       @map("cooking_method_id") @db.Uuid
   cookingMethod   TaxonomyTerm? @relation("RecipeCookingMethod", fields: [cookingMethodId], references: [id], onDelete: SetNull)
 
-  /// `[{ name: string | null, items: string[] }]`, the ingredient lines in groups.
+  /// `[{ name: string | null, ingredients: [{ quantity, measurement, ingredient }] }]`, the ingredient lines in groups.
   ingredientGroups     Json     @default("[]") @map("ingredient_groups")
   instructions         String[] @default([])
   /// Per-step analysis (timers, ingredients used), from analyze-recipe-steps.

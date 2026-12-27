@@ -2,6 +2,7 @@ import { prepareUserDeletion, prisma, setUpNewAccount } from "@nom-nom/db";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin, bearer, emailOTP } from "better-auth/plugins";
+import { enqueue } from "@/server/api/jobs";
 import { sendSignInCode } from "./auth-email";
 import { authConfig, isAdminEmail, isReviewerSignIn } from "./auth-config";
 
@@ -30,13 +31,19 @@ export const auth = betterAuth({
   // A phone stays signed in: sessions last 60 days and renew daily while used.
   session: { expiresIn: 60 * 60 * 24 * 60, updateAge: 60 * 60 * 24 },
 
-  user: { deleteUser: { enabled: true } },
+  // Accounts are deleted through DELETE /api/v1/me (deleteAccount), which also
+  // removes their photos and works however old the session is. Better Auth's
+  // own /delete-user stays off; the hooks below run on either path.
+  user: { deleteUser: { enabled: false } },
 
   databaseHooks: {
     user: {
       create: {
         // Profile + claim the invites sent to this email before sign-up.
-        after: async (user) => setUpNewAccount(prisma, user),
+        after: async (user) => {
+          const notifications = await setUpNewAccount(prisma, user);
+          for (const notificationId of notifications) await enqueue("push-notification", { notificationId });
+        },
       },
       delete: {
         // Hand over or delete the user's parties; the foreign keys do the rest.

@@ -18,7 +18,7 @@ export const GET = route(async ({ user }) => {
     prisma.eater.findMany({ where: visibleEaters(uid) }),
     prisma.mealRating.findMany({ where: { meal: visibleMeals(uid) } }),
     prisma.mealInvite.findMany({ where: { OR: [{ inviterId: uid }, { inviteeId: uid }] } }),
-    prisma.notification.findMany({ where: { userId: uid }, orderBy: { createdAt: "desc" } }),
+    prisma.notification.findMany({ where: { userId: uid }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] }),
     prisma.party.findMany({ where: visibleParties(uid, user.email) }),
     prisma.partyMember.findMany({ where: { OR: [{ userId: uid }, { party: memberOf(uid) }, publicParty] } }),
     prisma.partyInvite.findMany({ where: { OR: [{ inviterId: uid }, { inviteeId: uid }, { party: memberOf(uid) }] } }),

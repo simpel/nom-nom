@@ -1,6 +1,5 @@
-// Every AI feature whose model is read from public.ai_feature_configs.
-// `id` must match the feature id passed to getFeatureModel(): in the edge functions
-// (apps/supabase/functions/_shared/ai-config.ts) or on the web (src/utils/ai-config.ts).
+// Every AI feature whose model is read from ai_feature_configs.
+// `id` must match the feature id passed to featureModel() (src/server/api/openai.ts).
 // No model lives in code: a feature without its own model uses the default for its kind,
 // and both defaults are set on /admin/ai-config.
 //
@@ -23,7 +22,7 @@ export type AiFeature = {
   name: string
   description: string
   kind: FeatureKind
-  /** Only offer models tagged `vision` by the Gateway (the feature sends images). */
+  /** The feature sends images: hide chat models without image input. */
   needsVision?: boolean
   /** Where the call is made, shown on the admin page. */
   source: string
@@ -42,8 +41,8 @@ export const ALL_FEATURES: AiFeature[] = [
   { id: 'canonicalize-ingredients', name: 'Ingredient Canonicalization', description: 'Maps raw ingredients to standard database entities.', kind: 'text', source: 'canonicalize-ingredients' },
   { id: 'taxonomy-traits', name: 'Rating Traits', description: 'Describes the taste traits of cuisines and recipe kinds for the rating model.', kind: 'text', source: '_shared/rating-traits' },
   { id: 'party-recommendations', name: 'Party Recipe Recommendations', description: 'Recommends recipes for a dinner party.', kind: 'text', source: 'recommend-party-recipes' },
-  { id: 'party-insights', name: 'Party Taste Profiles', description: 'Generates group taste summaries and member matches.', kind: 'text', source: 'web: utils/party-insights' },
-  { id: 'profile-insights', name: 'Personal Taste Profiles', description: "Summarises one person's tastes and suggests meals.", kind: 'text', source: 'web: api/admin/trigger-profile-insight' },
+  { id: 'party-insights', name: 'Party Taste Profiles', description: 'Generates group taste summaries and member matches.', kind: 'text', source: 'web: server/admin/party-insights' },
+  { id: 'profile-insights', name: 'Personal Taste Profiles', description: "Summarises one person's tastes and suggests meals.", kind: 'text', source: 'web: server/admin/profile-insight' },
   { id: 'recipe-photo-brief', name: 'Photo Brief', description: 'Turns a recipe or category into the food description the photo model draws. Used for recipe, category and meal photos.', kind: 'text', source: 'generate-recipe-photo, generate-meal-photo' },
   { id: 'generate-recipe-photo', name: 'Recipe / Category Photo', description: 'Generates cover photos. The prompt is written for Meta Muse Image; other models may need prompt changes.', kind: 'image', source: 'generate-recipe-photo' },
   { id: 'generate-meal-photo', name: 'Meal Photo', description: 'Generates the photo of a meal: the recipe plated and laid for eating. Follows the image default unless set.', kind: 'image', source: 'generate-meal-photo' },

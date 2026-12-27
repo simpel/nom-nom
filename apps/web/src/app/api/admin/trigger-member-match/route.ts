@@ -1,26 +1,26 @@
-import { adminGuard } from '@/lib/admin-auth';
 import { NextResponse } from 'next/server';
-import { generatePartyInsightsForParty } from '@/utils/party-insights';
+import { z } from 'zod';
+import { adminGuard } from '@/lib/admin-auth';
+import { failure, jsonBody } from '@/server/admin/insight-common';
+import { generatePartyInsightsForParty } from '@/server/admin/party-insights';
 
-export const maxDuration = 60; // 1 minute max duration
+export const maxDuration = 60;
 
+const Body = z.object({ party_id: z.string().uuid() });
+
+/** Member matches are part of the party insight: this always regenerates it. */
 export async function POST(request: Request) {
     const denied = await adminGuard();
     if (denied) return denied;
 
-    const { party_id } = await request.json();
-
-    if (!party_id) {
-        return NextResponse.json({ error: 'Missing party_id' }, { status: 400 });
-    }
+    const body = Body.safeParse(await jsonBody(request));
+    if (!body.success) return NextResponse.json({ error: 'Missing party_id' }, { status: 400 });
 
     try {
-        const result = await generatePartyInsightsForParty(party_id, { force: true });
-        if (!result.success) {
-            return NextResponse.json({ error: result.error || 'Generation failed' }, { status: 500 });
-        }
+        const result = await generatePartyInsightsForParty(body.data.party_id, { force: true });
+        if (!result.success) return failure(result);
         return NextResponse.json({ success: true });
-    } catch (e: any) {
-        return NextResponse.json({ error: e.message }, { status: 500 });
+    } catch (e) {
+        return NextResponse.json({ error: (e as Error).message }, { status: 500 });
     }
 }

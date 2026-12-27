@@ -1,30 +1,26 @@
 import type { FeatureKind } from './features'
 
-export type GatewayModel = {
-  id: string
-  name: string
-  owned_by: string
-  type?: string
-  tags?: string[]
-  pricing?: { input?: string; output?: string; image?: string }
-}
-
-// The Gateway's model `type` for each kind of feature.
-const GATEWAY_TYPE: Record<FeatureKind, string> = { text: 'language', image: 'image' }
-
-function price(model: GatewayModel): string {
-  const p = model.pricing
-  if (p?.image) return ` · $${Number(p.image)}/img`
-  if (p?.input && p?.output) {
-    const perM = (v: string) => `$${+(Number(v) * 1e6).toFixed(2)}`
-    return ` · ${perM(p.input)} in / ${perM(p.output)} out per 1M`
-  }
-  return ''
-}
+/** A model from OpenAI's model list (GET /v1/models): only its id is useful. */
+export type OpenAIModel = { id: string }
 
 /**
- * A dropdown of the Gateway models a feature can use, grouped by provider. `fallbackLabel`
- * adds a first "use the default" option (saved as no model); without it a model is required.
+ * Which kind of feature an OpenAI model id can serve, from its name (the list
+ * carries no type): image generators, chat models, or null for everything else
+ * (embeddings, audio, moderation, legacy completions).
+ */
+export function modelKind(id: string): FeatureKind | null {
+  if (/^(gpt-image|dall-e|chatgpt-image)/.test(id)) return 'image'
+  if (/(embedding|tts|whisper|transcribe|audio|realtime|moderation|search|babbage|davinci|instruct|codex|computer-use|sora)/.test(id)) return null
+  if (/^(gpt-|o\d|chatgpt-)/.test(id)) return 'text'
+  return null
+}
+
+// Chat models without image input, hidden from features that send photos.
+const NO_VISION = /^gpt-3\.5/
+
+/**
+ * A dropdown of the OpenAI models a feature can use. `fallbackLabel` adds a first
+ * "use the default" option (saved as no model); without it a model is required.
  */
 export default function ModelSelect({
   name,
@@ -38,15 +34,10 @@ export default function ModelSelect({
   kind: FeatureKind
   needsVision?: boolean
   value: string
-  models: GatewayModel[]
+  models: OpenAIModel[]
   fallbackLabel?: string
 }) {
-  const usable = models.filter(m => m.type === GATEWAY_TYPE[kind] && (!needsVision || m.tags?.includes('vision')))
-  const byProvider = usable.reduce((acc, model) => {
-    const provider = model.owned_by || 'Other'
-    ;(acc[provider] ??= []).push(model)
-    return acc
-  }, {} as Record<string, GatewayModel[]>)
+  const usable = models.filter(m => modelKind(m.id) === kind && !(needsVision && NO_VISION.test(m.id)))
 
   return (
     <select
@@ -59,19 +50,13 @@ export default function ModelSelect({
         ? <option value="">{fallbackLabel}</option>
         : <option value="" disabled>Select a model</option>}
 
-      {Object.entries(byProvider).sort(([a], [b]) => a.localeCompare(b)).map(([provider, group]) => (
-        <optgroup key={provider} label={provider.toUpperCase()}>
-          {group.map(model => (
-            <option key={model.id} value={model.id}>
-              {(model.name || model.id) + price(model)}
-            </option>
-          ))}
-        </optgroup>
+      {usable.map(model => (
+        <option key={model.id} value={model.id}>{model.id}</option>
       ))}
 
-      {/* Keep a saved model selectable even when the Gateway no longer lists it */}
+      {/* Keep a saved model selectable even when OpenAI no longer lists it */}
       {value && !usable.some(m => m.id === value) && (
-        <optgroup label="CURRENT (not in Gateway list)">
+        <optgroup label="CURRENT (not in OpenAI's list)">
           <option value={value}>{value}</option>
         </optgroup>
       )}

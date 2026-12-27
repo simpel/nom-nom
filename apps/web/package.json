@@ -17,7 +17,6 @@
     "@hookform/resolvers": "^7.0.24",
     "@nom-nom/db": "workspace:^",
     "@number-flow/react": "^0.6.2",
-    "@supabase/supabase-js": "^2.120.1",
     "@xyflow/react": "^13.1.0",
     "better-auth": "1.7.32",
     "class-variance-authority": "^0.7.1",

@@ -1,4 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
+import { prisma } from "@nom-nom/db";
+import { signedUrl } from "@/server/api/storage";
 
 export type Verdict = "meh" | "good" | "great" | "amazing";
 
@@ -78,67 +79,39 @@ function verdictFor(reactions: number[]): Verdict | undefined {
  * the bundled cuisine photos for any slot it cannot fill.
  */
 export async function getLatestMealPhotos(): Promise<PileCard[]> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return FALLBACK;
+  if (!process.env.DATABASE_URL) return FALLBACK;
 
   try {
-    const supabase = createClient(url, key, {
-      auth: { persistSession: false },
+    const logs = await prisma.generationLog.findMany({
+      where: { generationType: "meal_photo", status: "success" },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      select: { entityId: true },
     });
-
-    const { data: logs } = await supabase
-      .from("generation_logs")
-      .select("entity_id")
-      .eq("generation_type", "meal_photo")
-      .eq("status", "success")
-      .order("created_at", { ascending: false })
-      .limit(30);
-    const mealIds = [
-      ...new Set((logs ?? []).map((log) => log.entity_id as string)),
-    ];
+    const mealIds = [...new Set(logs.map((log) => log.entityId))];
     if (mealIds.length === 0) return FALLBACK;
 
-    const [{ data: meals }, { data: ratings }] = await Promise.all([
-      supabase.from("meals").select("id, photo_paths").in("id", mealIds),
-      supabase
-        .from("meal_ratings")
-        .select("meal_id, reaction")
-        .in("meal_id", mealIds),
-    ]);
-
-    const pathByMeal = new Map<string, string>();
-    for (const meal of meals ?? []) {
-      const path = (meal.photo_paths as string[] | null)?.[0];
-      if (path) pathByMeal.set(meal.id as string, path);
-    }
-    const picked = mealIds
-      .filter((id) => pathByMeal.has(id))
-      .slice(0, PILE_SIZE);
+    const meals = await prisma.meal.findMany({
+      where: { id: { in: mealIds } },
+      select: { id: true, photoPaths: true, ratings: { select: { reaction: true } } },
+    });
+    const mealById = new Map(meals.filter((m) => m.photoPaths[0]).map((m) => [m.id, m]));
+    const picked = mealIds.filter((id) => mealById.has(id)).slice(0, PILE_SIZE);
     if (picked.length === 0) return FALLBACK;
 
-    const { data: signed } = await supabase.storage
-      .from("meal-photos")
-      .createSignedUrls(
-        picked.map((id) => pathByMeal.get(id)!),
-        SIGNED_URL_SECONDS,
-      );
-
-    const cards: PileCard[] = [];
-    picked.forEach((mealId, index) => {
-      const signedUrl = signed?.[index]?.signedUrl;
-      if (!signedUrl) return;
-      const reactions = (ratings ?? [])
-        .filter((rating) => rating.meal_id === mealId)
-        .map((rating) => rating.reaction as number);
-      const verdict = verdictFor(reactions);
-      cards.push({
-        src: signedUrl,
-        alt: "A recent dinner",
-        verdict,
-        label: verdict ? LABELS[verdict] : undefined,
-      });
-    });
+    // Signed here on the server: the bucket is private.
+    const cards = await Promise.all(
+      picked.map(async (mealId): Promise<PileCard> => {
+        const meal = mealById.get(mealId)!;
+        const verdict = verdictFor(meal.ratings.map((r) => r.reaction));
+        return {
+          src: await signedUrl(meal.photoPaths[0], SIGNED_URL_SECONDS),
+          alt: "A recent dinner",
+          verdict,
+          label: verdict ? LABELS[verdict] : undefined,
+        };
+      }),
+    );
 
     // Oldest first, so the newest card lands on top of the pile.
     cards.reverse();

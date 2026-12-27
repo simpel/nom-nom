@@ -31,7 +31,7 @@ let client: S3Client | undefined;
 function s3(): S3Client {
   client ??= new S3Client({
     endpoint: env.S3_ENDPOINT,
-    region: env.S3_REGION ?? "fsn1",
+    region: env.S3_REGION ?? "hel1",
     forcePathStyle: env.S3_FORCE_PATH_STYLE !== "false",
     credentials:
       env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { processStalePartyInsights } from '@/utils/party-insights';
+import { processStalePartyInsights } from '@/server/admin/party-insights';
 
 export const maxDuration = 60; // 1 minute max duration for cron
 export const dynamic = 'force-dynamic';

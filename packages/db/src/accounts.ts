@@ -16,15 +16,18 @@ function splitName(name: string): { first: string; last: string } {
 
 /**
  * Creates the user's profile and claims the meal and party invites that were
- * sent to their email before they had an account.
+ * sent to their email before they had an account. Each claimed invite gets
+ * the inbox notification it would have had for an existing user (the old
+ * notify_invitee / notify_party_invitee triggers fired on the claim too).
+ * Returns the new notification ids so the caller can queue their pushes.
  */
-export async function setUpNewAccount(prisma: PrismaClient, user: NewUser): Promise<void> {
+export async function setUpNewAccount(prisma: PrismaClient, user: NewUser): Promise<string[]> {
   const email = user.email.trim().toLowerCase();
   const name = user.name?.trim() ?? "";
   const { first, last } = splitName(name);
 
-  await prisma.$transaction([
-    prisma.profile.upsert({
+  return prisma.$transaction(async (tx) => {
+    await tx.profile.upsert({
       where: { id: user.id },
       create: {
         id: user.id,
@@ -33,16 +36,48 @@ export async function setUpNewAccount(prisma: PrismaClient, user: NewUser): Prom
         displayName: name || email.split("@")[0] || "",
       },
       update: {},
-    }),
-    prisma.mealInvite.updateMany({
-      where: { inviteeId: null, inviteeEmail: email },
-      data: { inviteeId: user.id },
-    }),
-    prisma.partyInvite.updateMany({
-      where: { inviteeId: null, inviteeEmail: email },
-      data: { inviteeId: user.id },
-    }),
-  ]);
+    });
+
+    const unclaimed = { inviteeId: null, inviteeEmail: email };
+    const mealInvites = await tx.mealInvite.findMany({
+      where: unclaimed,
+      select: { mealId: true, inviterId: true, meal: { select: { recipe: { select: { name: true } } } } },
+    });
+    const partyInvites = await tx.partyInvite.findMany({
+      where: { ...unclaimed, status: "pending" },
+      select: { partyId: true, inviterId: true, party: { select: { name: true } } },
+    });
+    await tx.mealInvite.updateMany({ where: unclaimed, data: { inviteeId: user.id } });
+    await tx.partyInvite.updateMany({ where: unclaimed, data: { inviteeId: user.id } });
+
+    const inviterNames = new Map(
+      (
+        await tx.profile.findMany({
+          where: { id: { in: partyInvites.flatMap((i) => (i.inviterId ? [i.inviterId] : [])) } },
+          select: { id: true, displayName: true },
+        })
+      ).map((p) => [p.id, p.displayName.trim()]),
+    );
+
+    const notes = [
+      ...mealInvites.map((i) => ({
+        userId: user.id,
+        mealId: i.mealId,
+        kind: "rating_request" as const,
+        title: "How was it?",
+        body: `${i.meal.recipe?.name ?? "A meal"} is waiting for your rating.`,
+      })),
+      ...[...new Map(partyInvites.map((i) => [i.partyId, i])).values()].map((i) => ({
+        userId: user.id,
+        partyId: i.partyId,
+        kind: "party_invite" as const,
+        title: "Dinner Party Invitation",
+        body: `${(i.inviterId && inviterNames.get(i.inviterId)) || "Someone"} invited you to join ${i.party.name || "a dinner party"}.`,
+      })),
+    ];
+    const created = await tx.notification.createManyAndReturn({ data: notes, select: { id: true } });
+    return created.map((n) => n.id);
+  });
 }
 
 /**

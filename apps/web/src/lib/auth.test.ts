@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { prisma } from "@nom-nom/db";
 import { auth } from "./auth";
+import { deleteAccount } from "@/server/account/delete-account";
 
 // Sign-in flows end to end through Better Auth's HTTP handler, the way the
 // iOS app and the web admin call it, against the real database.
@@ -96,6 +97,10 @@ describe("email code sign-in", () => {
 
     expect(await prisma.mealInvite.count({ where: { mealId: meal.id, inviteeId: userId } })).toBe(1);
     expect(await prisma.partyInvite.count({ where: { partyId: party.id, inviteeId: userId } })).toBe(1);
+    // They land in the inbox like an invite to an existing account would.
+    const inbox = await prisma.notification.findMany({ where: { userId }, orderBy: { kind: "asc" } });
+    expect(inbox.map((n) => n.kind)).toEqual(["rating_request", "party_invite"]);
+    expect(inbox[1].body).toBe(`host-${run} invited you to join Table.`);
   });
 });
 
@@ -140,8 +145,9 @@ describe("deleting an account", () => {
       ],
     });
 
-    const result = await call("/delete-user", { body: {}, token: owner.token });
-    expect(result.status).toBe(200);
+    // Better Auth's own route is off: it would skip the photo cleanup.
+    expect((await call("/delete-user", { body: {}, token: owner.token })).status).not.toBe(200);
+    await deleteAccount(owner.userId);
 
     expect(await prisma.user.count({ where: { id: owner.userId } })).toBe(0);
     expect(await prisma.profile.count({ where: { id: owner.userId } })).toBe(0);

@@ -1,8 +1,8 @@
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { prisma } from '@nom-nom/db'
 
 // The rating model as the admin sees it: taxonomy terms carry traits, traits decide
 // which "what stood out" tags a meal offers, and each tag names the verdicts that offer
-// it. Source of truth: migration 20261004140000_rating_traits_and_score.sql.
+// it. Stored in taxonomy_terms.rating_traits and rating_tags.
 
 export const TRAITS = [
   { id: 'crust', label: 'Crust', description: 'A crust, crisp coating or crisp edges' },
@@ -64,50 +64,48 @@ export type RatingModel = {
   tagUsage: Map<string, number>
 }
 
-function adminClient() {
-  return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-}
-
 export async function loadRatingModel(): Promise<RatingModel> {
-  const db = adminClient()
-  const [termsRes, tagsRes, recipesRes, ratingsRes] = await Promise.all([
-    db.from('taxonomy_terms')
-      .select('id, dimension, slug, name, aliases, rating_traits, created_at')
-      .order('dimension').order('name'),
-    db.from('rating_tags').select('*').order('sort'),
-    db.from('recipes').select('recipe_kind_id, cooking_method_id, cuisine_id'),
-    db.from('meal_ratings').select('tags'),
+  const [terms, tags, recipes, ratings] = await Promise.all([
+    prisma.taxonomyTerm.findMany({
+      select: { id: true, dimension: true, slug: true, name: true, aliases: true, ratingTraits: true, createdAt: true },
+      orderBy: [{ dimension: 'asc' }, { name: 'asc' }],
+    }),
+    prisma.ratingTag.findMany({ orderBy: { sort: 'asc' } }),
+    prisma.recipe.findMany({ select: { recipeKindId: true, cookingMethodId: true, cuisineId: true } }),
+    prisma.mealRating.findMany({ select: { tags: true } }),
   ])
-  for (const res of [termsRes, tagsRes, recipesRes, ratingsRes]) {
-    if (res.error) console.error('loadRatingModel:', res.error)
-  }
 
   const recipeCounts = new Map<string, number>()
-  for (const d of recipesRes.data ?? []) {
-    for (const id of [d.recipe_kind_id, d.cooking_method_id, d.cuisine_id]) {
+  for (const d of recipes) {
+    for (const id of [d.recipeKindId, d.cookingMethodId, d.cuisineId]) {
       if (id) recipeCounts.set(id, (recipeCounts.get(id) ?? 0) + 1)
     }
   }
   const tagUsage = new Map<string, number>()
-  for (const r of ratingsRes.data ?? []) {
-    for (const t of (r.tags as string[] | null) ?? []) tagUsage.set(t, (tagUsage.get(t) ?? 0) + 1)
+  for (const r of ratings) {
+    for (const t of r.tags) tagUsage.set(t, (tagUsage.get(t) ?? 0) + 1)
   }
 
   return {
-    terms: (termsRes.data ?? []) as Term[],
-    tags: (tagsRes.data ?? []) as RatingTag[],
+    terms: terms.map(t => ({
+      id: t.id, dimension: t.dimension, slug: t.slug, name: t.name, aliases: t.aliases,
+      rating_traits: t.ratingTraits, created_at: t.createdAt.toISOString(),
+    })),
+    tags: tags.map(t => ({
+      id: t.id, label: t.label, is_positive: t.isPositive, scored: t.scored, verdicts: t.verdicts,
+      trait: t.trait, tag_group: t.tagGroup, sort: t.sort,
+    })),
     recipeCounts,
     tagUsage,
   }
 }
 
 export async function loadTermRecipes(termId: string) {
-  const { data } = await adminClient()
-    .from('recipes')
-    .select('id, name')
-    .or(`recipe_kind_id.eq.${termId},cooking_method_id.eq.${termId},cuisine_id.eq.${termId}`)
-    .order('name')
-  return (data ?? []) as { id: string; name: string }[]
+  return prisma.recipe.findMany({
+    where: { OR: [{ recipeKindId: termId }, { cookingMethodId: termId }, { cuisineId: termId }] },
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' },
+  })
 }
 
 /** The trait node a tag hangs off: its trait, or Any recipe when it has none. */

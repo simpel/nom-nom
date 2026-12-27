@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           <div className="policy-content">
             <header className="policy-header">
               <h1 className="policy-title">Privacy Policy</h1>
-              <p className="policy-updated">Last updated: October 13, 2026</p>
+              <p className="policy-updated">Last updated: December 28, 2026</p>
             </header>
 
             <section className="policy-section">
@@ -88,18 +88,19 @@ export default function PrivacyPage() {
               <p>We use these services to run Nom Nom, and only for that:</p>
               <ul>
                 <li>
-                  <strong>Supabase:</strong> database, sign-in and private photo
-                  storage.
+                  <strong>Hetzner (Finland, EU):</strong> runs our servers, the
+                  database and private photo storage.
                 </li>
                 <li>
-                  <strong>AI providers, through Vercel AI Gateway:</strong>{' '}
-                  photos you scan of a recipe, and recipe, meal and rating
-                  information, to produce the features above.
+                  <strong>OpenAI:</strong> photos you scan of a recipe, and
+                  recipe, meal and rating information, to produce the features
+                  above.
                 </li>
                 <li>
-                  <strong>Resend:</strong> delivers invite emails. It receives
-                  the invited email address, the inviter&apos;s name and the name
-                  of the party or meal.
+                  <strong>Resend:</strong> delivers sign-in codes and invite
+                  emails. It receives your email address, or the invited email
+                  address with the inviter&apos;s name and the name of the party
+                  or meal.
                 </li>
                 <li>
                   <strong>Apple:</strong> Sign in with Apple, push notifications
@@ -110,9 +111,9 @@ export default function PrivacyPage() {
                 </li>
               </ul>
               <p>
-                Data is encrypted in transit (HTTPS). Access to rows is
-                restricted by database access rules, and photos live in private
-                storage.
+                Data is encrypted in transit (HTTPS). Our server checks who may
+                see each meal, recipe and party, and photos live in private
+                storage, shown only through links that expire after an hour.
               </p>
             </section>
 
