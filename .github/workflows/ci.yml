@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Replays every Prisma migration from empty, checks the schema matches them,
+  # then loads the reference data and the dev fixtures.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nomnom
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nomnom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm --filter @nom-nom/db db:generate
+      - name: Typecheck
+        run: pnpm --filter @nom-nom/db exec tsc --noEmit
+      - name: Apply migrations
+        run: pnpm --filter @nom-nom/db db:deploy
+      - name: Schema matches the migrations
+        run: pnpm --filter @nom-nom/db exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - name: Seed (twice, so a re-run stays clean)
+        run: |
+          pnpm --filter @nom-nom/db db:seed:dev
+          pnpm --filter @nom-nom/db db:seed:dev

@@ -88,10 +88,12 @@ apps/
 │       ├── Supabase/   # Supabase client config + PhotoCache
 │       └── Billing/    # RevenueCat / subscription config
 ├── web/                # Next.js app — marketing site, privacy/support pages, and /admin dashboard
-└── supabase/           # Backend: migrations/, functions/ (Edge Functions), seed.sql, tests/
+└── supabase/           # Legacy backend (Supabase), serves the current TestFlight build until the cutover, then deleted
 packages/
+├── db/                 # @nom-nom/db: Prisma schema, migrations, seed (reference data + dev fixtures), client
 ├── eslint-config/
 └── typescript-config/
+docker-compose.yml      # Local Postgres (pgvector/pgvector:pg17) for packages/db: `pnpm db:up`
 ```
 
 ---
@@ -301,6 +303,21 @@ Only these specific system-level APIs are exempt from `AppButton`:
 ---
  
 ## 10. Database Migrations & Local Seeding Protocol
+
+### Postgres + Prisma (`packages/db`, the new backend)
+
+Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API in `apps/web`). The schema in `packages/db/prisma/schema.prisma` is a fresh one: no Supabase data is carried over.
+
+- **Local database**: `pnpm db:up` (Docker, port 5442, database `nomnom`), then `cp packages/db/env.example packages/db/.env`. `pnpm db:down` stops it.
+- **Change the schema** in `schema.prisma`, then `pnpm db:migrate --name <what>` (creates and applies a migration). Commit the migration with the schema. Never edit an applied migration.
+- **Naming**: models PascalCase, fields camelCase, tables and columns snake_case via `@@map` / `@map`. Ids are UUIDs (`@default(uuid(7)) @db.Uuid`). `updatedAt` is `@updatedAt`.
+- **CHECK constraints** go by hand at the end of the migration's `migration.sql` (Prisma can't express them and ignores them when it diffs). Embeddings are `Unsupported("vector(1536)")` and searched with `$queryRaw`.
+- **Seed**: `pnpm db:seed` loads the reference data every environment needs (categories, taxonomy terms, rating tags, default AI models) and is safe to re-run. `pnpm db:seed:dev` also loads the dev fixtures (`packages/db/prisma/seed/dev/*.json`) and refuses a non-local database.
+- **Reset**: `pnpm db:reset` drops and re-creates the local database from the migrations; then run `pnpm db:seed:dev`.
+- The Prisma CLI prints which database it targets on every run. Check that line before `db:migrate` or `db:reset`.
+- CI (`ci.yml`) replays every migration from empty, fails if the schema and migrations disagree, and seeds twice.
+
+### Supabase (legacy, until the cutover)
 
 - **STRICT LOCAL-ONLY SEEDING**:
   - **NEVER seed, reset, or run destructive test scripts against remote or production Supabase.**

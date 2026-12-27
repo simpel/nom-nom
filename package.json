@@ -7,7 +7,17 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "ios": "./scripts/ios-run.sh",
-    "ios:install": "./scripts/ios-run.sh --no-launch"
+    "ios:install": "./scripts/ios-run.sh --no-launch",
+    "check": "turbo run check",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @nom-nom/db db:generate",
+    "db:migrate": "pnpm --filter @nom-nom/db db:migrate",
+    "db:deploy": "pnpm --filter @nom-nom/db db:deploy",
+    "db:reset": "pnpm --filter @nom-nom/db db:reset",
+    "db:seed": "pnpm --filter @nom-nom/db db:seed",
+    "db:seed:dev": "pnpm --filter @nom-nom/db db:seed:dev",
+    "db:studio": "pnpm --filter @nom-nom/db db:studio"
   },
   "devDependencies": {
     "turbo": "latest"

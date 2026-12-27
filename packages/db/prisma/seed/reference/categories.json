@@ -1,0 +1,92 @@
+[
+    {
+        "id": "682ca259-82d9-49fc-9296-a8673d41a86a",
+        "name": "American",
+        "slug": "american",
+        "photo_path": null
+    },
+    {
+        "id": "e7693e9b-25fe-437f-b44f-afb2c262df13",
+        "name": "Asian",
+        "slug": "asian",
+        "photo_path": null
+    },
+    {
+        "id": "1add972c-2c47-4f2e-96e5-a6e14b1a5dd6",
+        "name": "French",
+        "slug": "french",
+        "photo_path": null
+    },
+    {
+        "id": "71ab97e0-5c11-4828-bb94-f34a5de61500",
+        "name": "Greek",
+        "slug": "greek",
+        "photo_path": null
+    },
+    {
+        "id": "1ca7126a-6dc9-43e9-a8ac-33c8e2b4e2e5",
+        "name": "Indian",
+        "slug": "indian",
+        "photo_path": null
+    },
+    {
+        "id": "b202b673-b805-45ad-9520-6406f2ee5190",
+        "name": "Italian",
+        "slug": "italian",
+        "photo_path": null
+    },
+    {
+        "id": "af55337b-c5bb-4992-839b-55645ce048d9",
+        "name": "Japanese",
+        "slug": "japanese",
+        "photo_path": null
+    },
+    {
+        "id": "b67beb08-decd-42c6-af34-ce9393c0e4a1",
+        "name": "Korean",
+        "slug": "korean",
+        "photo_path": null
+    },
+    {
+        "id": "bb8c8bfb-65c3-452f-ae58-491feec08608",
+        "name": "Mediterranean",
+        "slug": "mediterranean",
+        "photo_path": null
+    },
+    {
+        "id": "42f5552d-e71b-4ddc-993b-010d7cae2244",
+        "name": "Mexican",
+        "slug": "mexican",
+        "photo_path": null
+    },
+    {
+        "id": "b285f228-11c2-459c-8e19-392c05b5739d",
+        "name": "Middle Eastern",
+        "slug": "middle_eastern",
+        "photo_path": null
+    },
+    {
+        "id": "fbcce749-9fd2-4aff-afc0-2ba09aabc374",
+        "name": "Middle_eastern",
+        "slug": "middle-eastern",
+        "photo_path": null
+    },
+    {
+        "id": "71732724-406e-40f1-a416-4fbf7bd4a124",
+        "name": "Nordic",
+        "slug": "nordic",
+        "photo_path": null
+    },
+    {
+        "id": "faec9a7c-88e2-4498-8f8e-18854581122c",
+        "name": "Spanish",
+        "slug": "spanish",
+        "photo_path": null
+    },
+    {
+        "id": "cc5c7c22-f2e0-45c4-8d1d-205a01c0b5d3",
+        "name": "Thai",
+        "slug": "thai",
+        "photo_path": null
+    }
+]

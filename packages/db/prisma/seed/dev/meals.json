@@ -1,0 +1,872 @@
+[
+    {
+        "id": "ba000000-0000-0000-0000-000000000001",
+        "notes": "Inaugural Friday feast! Homemade pizza night with extra crispy crust.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-09-05",
+        "recipe_id": "e0000000-0000-0000-0000-000000000001",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000002",
+        "notes": "Silky carbonara. Marcus brought great wine.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2025-09-12",
+        "recipe_id": "e0000000-0000-0000-0000-000000000002",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000003",
+        "notes": "Baja fish tacos on the patio before autumn chills set in.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-09-19",
+        "recipe_id": "e0000000-0000-0000-0000-000000000007",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000004",
+        "notes": "Classic comfort: Swedish meatballs with extra lingonberries.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-09-26",
+        "recipe_id": "e0000000-0000-0000-0000-000000000011",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000005",
+        "notes": "Yellow coconut curry warmed everybody up.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2025-10-03",
+        "recipe_id": "e0000000-0000-0000-0000-000000000014",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000006",
+        "notes": "Pad thai with huge tiger prawns.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2025-10-10",
+        "recipe_id": "e0000000-0000-0000-0000-000000000015",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000007",
+        "notes": "Katsu curry night. Panko was ultra crunchy.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-10-17",
+        "recipe_id": "e0000000-0000-0000-0000-000000000018",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000008",
+        "notes": "Spicy kung pao chicken! Lots of Sichuan peppercorns.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2025-10-24",
+        "recipe_id": "e0000000-0000-0000-0000-000000000021",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a3333333-3333-3333-3333-333333333333",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000009",
+        "notes": "Halloween dumpling folding party! Made over 60 dumplings.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-10-31",
+        "recipe_id": "e0000000-0000-0000-0000-000000000023",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a3333333-3333-3333-3333-333333333333",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000010",
+        "notes": "Butter chicken with homemade garlic naan.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-11-07",
+        "recipe_id": "e0000000-0000-0000-0000-000000000026",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "b1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000011",
+        "notes": "Greek roast chicken with lots of lemon.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-11-14",
+        "recipe_id": "e0000000-0000-0000-0000-000000000029",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "b1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000012",
+        "notes": "Cozy Friday brunch-for-dinner shakshuka.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2025-11-21",
+        "recipe_id": "e0000000-0000-0000-0000-000000000033",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a3333333-3333-3333-3333-333333333333",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000013",
+        "notes": "Smash burgers on the flat iron. Cheesy and crispy.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2025-11-28",
+        "recipe_id": "e0000000-0000-0000-0000-000000000039",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000014",
+        "notes": "Slow simmered bolognese ragu after a cold week.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2025-12-05",
+        "recipe_id": "e0000000-0000-0000-0000-000000000003",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000015",
+        "notes": "Wild mushroom and truffle risotto. Rich and decadent.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-12-12",
+        "recipe_id": "e0000000-0000-0000-0000-000000000005",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000016",
+        "notes": "Pre-holiday birria taco feast! The consommé was so rich.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2025-12-19",
+        "recipe_id": "e0000000-0000-0000-0000-000000000006",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000017",
+        "notes": "First feast of the new year: seared salmon and dill potatoes.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-01-09",
+        "recipe_id": "e0000000-0000-0000-0000-000000000012",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000018",
+        "notes": "Tonkotsu ramen night! 10-hour broth was worth every minute.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-01-16",
+        "recipe_id": "e0000000-0000-0000-0000-000000000017",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000019",
+        "notes": "Bulgogi beef bowls with extra homemade kimchi.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-01-23",
+        "recipe_id": "e0000000-0000-0000-0000-000000000024",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a3333333-3333-3333-3333-333333333333",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000020",
+        "notes": "Chicken tikka masala and basmati rice.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-02-06",
+        "recipe_id": "e0000000-0000-0000-0000-000000000027",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "b1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000021",
+        "notes": "Souvlaki skewers with cool cucumber tzatziki.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-02-20",
+        "recipe_id": "e0000000-0000-0000-0000-000000000030",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "b1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000022",
+        "notes": "Boeuf bourguignon with creamy mash.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-03-06",
+        "recipe_id": "e0000000-0000-0000-0000-000000000036",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000023",
+        "notes": "Friday pizza remake! Cold fermented dough for 48 hours.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-03-20",
+        "recipe_id": "e0000000-0000-0000-0000-000000000001",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000024",
+        "notes": "Carbonara perfection. Perfect glossy sauce.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-04-03",
+        "recipe_id": "e0000000-0000-0000-0000-000000000002",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000025",
+        "notes": "Chicken tinga bowls with pickled onions and avocado.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-04-17",
+        "recipe_id": "e0000000-0000-0000-0000-000000000008",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000026",
+        "notes": "Spring curry night with sugar snap peas.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-05-01",
+        "recipe_id": "e0000000-0000-0000-0000-000000000014",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000027",
+        "notes": "Teriyaki salmon bowls with edamame.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-05-15",
+        "recipe_id": "e0000000-0000-0000-0000-000000000019",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000028",
+        "notes": "Cantonese beef and broccoli stir fry.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-05-29",
+        "recipe_id": "e0000000-0000-0000-0000-000000000022",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a3333333-3333-3333-3333-333333333333",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000029",
+        "notes": "Seafood paella in the garden. Got the socarrat crust just right.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-06-12",
+        "recipe_id": "e0000000-0000-0000-0000-000000000031",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000030",
+        "notes": "Midsummer weekend smash burger cookout.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-06-26",
+        "recipe_id": "e0000000-0000-0000-0000-000000000039",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000031",
+        "notes": "Summer retreat day 1: Baja crispy fish tacos.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-07-13",
+        "recipe_id": "e0000000-0000-0000-0000-000000000007",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000032",
+        "notes": "Summer retreat day 2: Fresh guacamole and pico bar.",
+        "title": null,
+        "effort": 0,
+        "eaten_on": "2026-07-14",
+        "recipe_id": "e0000000-0000-0000-0000-000000000010",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000033",
+        "notes": "Summer retreat day 3: Sizzling gambas al ajillo with crusty bread.",
+        "title": null,
+        "effort": 0,
+        "eaten_on": "2026-07-15",
+        "recipe_id": "e0000000-0000-0000-0000-000000000032",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000034",
+        "notes": "Summer retreat day 4: Double smash burgers on the grill.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-07-16",
+        "recipe_id": "e0000000-0000-0000-0000-000000000039",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000035",
+        "notes": "Summer retreat day 5: Pan-seared salmon with fresh garden dill.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-07-17",
+        "recipe_id": "e0000000-0000-0000-0000-000000000012",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000036",
+        "notes": "Fresh basil pesto penne from homegrown basil.",
+        "title": null,
+        "effort": 0,
+        "eaten_on": "2026-08-07",
+        "recipe_id": "e0000000-0000-0000-0000-000000000004",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000037",
+        "notes": "Birria tacos return. Everyone's favorite crowd-pleaser.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-08-21",
+        "recipe_id": "e0000000-0000-0000-0000-000000000006",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000038",
+        "notes": "End of summer pizza night on the deck.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-08-28",
+        "recipe_id": "e0000000-0000-0000-0000-000000000001",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000039",
+        "notes": "First Sunday supper: slow-simmered bolognese.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2025-09-14",
+        "recipe_id": "e0000000-0000-0000-0000-000000000003",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000040",
+        "notes": "Sunday meatballs with mash and pickled cucumbers.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-10-05",
+        "recipe_id": "e0000000-0000-0000-0000-000000000011",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000041",
+        "notes": "Classic coq au vin with pearl onions and red wine.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2025-10-26",
+        "recipe_id": "e0000000-0000-0000-0000-000000000037",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000042",
+        "notes": "Truffle risotto on a chilly Sunday evening.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2025-11-16",
+        "recipe_id": "e0000000-0000-0000-0000-000000000005",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000043",
+        "notes": "Boeuf bourguignon cooked all afternoon.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2025-12-07",
+        "recipe_id": "e0000000-0000-0000-0000-000000000036",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000044",
+        "notes": "Smoked pulled pork sliders for post-holiday gathering.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2025-12-28",
+        "recipe_id": "e0000000-0000-0000-0000-000000000040",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000045",
+        "notes": "Sunday ramen night. Deep, comforting tonkotsu broth.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-01-18",
+        "recipe_id": "e0000000-0000-0000-0000-000000000017",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000046",
+        "notes": "Butter chicken with fragrant cumin rice.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-02-08",
+        "recipe_id": "e0000000-0000-0000-0000-000000000026",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "b1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000047",
+        "notes": "Greek lemon roast chicken and potatoes.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-03-01",
+        "recipe_id": "e0000000-0000-0000-0000-000000000029",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "b1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000048",
+        "notes": "Classic layered ratatouille provençale.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-03-22",
+        "recipe_id": "e0000000-0000-0000-0000-000000000038",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000049",
+        "notes": "Sunday seafood paella with fresh mussels and prawns.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-04-12",
+        "recipe_id": "e0000000-0000-0000-0000-000000000031",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000050",
+        "notes": "Black bean and sweet corn enchiladas.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-05-03",
+        "recipe_id": "e0000000-0000-0000-0000-000000000009",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000051",
+        "notes": "Slow-roasted lamb shawarma feast.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-05-24",
+        "recipe_id": "e0000000-0000-0000-0000-000000000035",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a3333333-3333-3333-3333-333333333333",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000052",
+        "notes": "Chicken katsu curry with Japanese pickles.",
+        "title": null,
+        "effort": 2,
+        "eaten_on": "2026-06-14",
+        "recipe_id": "e0000000-0000-0000-0000-000000000018",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a2222222-2222-2222-2222-222222222222",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000053",
+        "notes": "Summer Sunday smash burgers in the backyard.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-07-19",
+        "recipe_id": "e0000000-0000-0000-0000-000000000039",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000054",
+        "notes": "End of summer bolognese tradition.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-08-23",
+        "recipe_id": "e0000000-0000-0000-0000-000000000003",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000055",
+        "notes": "Autumn taco feast: slow braised birria beef tacos with rich consommé.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2025-10-18",
+        "recipe_id": "e0000000-0000-0000-0000-000000000006",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "f917e487-1f8c-4d3c-b42a-d77f1c19bceb",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000056",
+        "notes": "Winter tapas session: spicy shakshuka and warm flatbread.",
+        "title": null,
+        "effort": 1,
+        "eaten_on": "2026-01-24",
+        "recipe_id": "e0000000-0000-0000-0000-000000000033",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a3333333-3333-3333-3333-333333333333",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000057",
+        "notes": "Spring tapas night: sizzling gambas al ajillo and crusty baguettes.",
+        "title": null,
+        "effort": 0,
+        "eaten_on": "2026-04-25",
+        "recipe_id": "e0000000-0000-0000-0000-000000000032",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 1
+    },
+    {
+        "id": "ba000000-0000-0000-0000-000000000058",
+        "notes": "Summer grand paella: seafood paella cooked over outdoor burner.",
+        "title": null,
+        "effort": 3,
+        "eaten_on": "2026-07-25",
+        "recipe_id": "e0000000-0000-0000-0000-000000000031",
+        "created_at": "2026-12-27T22:08:25.020339+00:00",
+        "created_by": "a1111111-1111-1111-1111-111111111111",
+        "photo_path": null,
+        "updated_at": "2026-12-27T22:08:25.020339+00:00",
+        "photo_paths": [
+        ],
+        "repeat_desire": 2
+    }
+]

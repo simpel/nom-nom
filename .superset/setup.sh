@@ -9,6 +9,7 @@ set -euo pipefail
 LINKS=(
   "apps/web/.env.local"
   "apps/supabase/functions/.env"
+  "packages/db/.env"
 )
 for f in "${LINKS[@]}"; do
   src="$SUPERSET_ROOT_PATH/$f"

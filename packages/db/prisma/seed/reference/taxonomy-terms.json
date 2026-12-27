@@ -1,0 +1,880 @@
+[
+    {
+        "id": "b0000000-0000-0000-0000-000000000001",
+        "name": "Baking",
+        "slug": "baking",
+        "aliases": [
+            "bake",
+            "baked",
+            "oven",
+            "ugnsbakat"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "crust"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000006",
+        "name": "Frying",
+        "slug": "frying",
+        "aliases": [
+            "fried",
+            "deep-fried",
+            "pan-fried",
+            "crispy",
+            "friterad",
+            "stekt"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "crust"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000002",
+        "name": "Grilling",
+        "slug": "grilling",
+        "aliases": [
+            "grill",
+            "grilled",
+            "bbq",
+            "barbecue",
+            "charcoal",
+            "grillat"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "crust",
+            "smoky"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000009",
+        "name": "Raw & Cured",
+        "slug": "raw_cured",
+        "aliases": [
+            "raw",
+            "fresh",
+            "cured",
+            "ceviche",
+            "marinated",
+            "gravad",
+            "sallad"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "raw"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000004",
+        "name": "Roasting",
+        "slug": "roasting",
+        "aliases": [
+            "roast",
+            "roasted",
+            "sheet-pan",
+            "ugnsstekt"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "crust"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000007",
+        "name": "Sautéing",
+        "slug": "sauteing",
+        "aliases": [
+            "saute",
+            "sauté",
+            "pan-sear",
+            "stir-fry",
+            "wok",
+            "wokat",
+            "fräst"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000008",
+        "name": "Simmering & Boiling",
+        "slug": "simmering",
+        "aliases": [
+            "simmer",
+            "simmered",
+            "boiled",
+            "boiling",
+            "poached",
+            "broth",
+            "kokt"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "saucy"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000003",
+        "name": "Slow Cooking",
+        "slug": "slow_cooking",
+        "aliases": [
+            "slow-cooked",
+            "slow cook",
+            "crockpot",
+            "braised",
+            "braising",
+            "stewed",
+            "långkok"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "saucy"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000010",
+        "name": "Smoking",
+        "slug": "smoking",
+        "aliases": [
+            "smoked",
+            "smoke",
+            "rökt"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+            "smoky"
+        ]
+    },
+    {
+        "id": "b0000000-0000-0000-0000-000000000005",
+        "name": "Steaming",
+        "slug": "steaming",
+        "aliases": [
+            "steam",
+            "steamed",
+            "ångkoka",
+            "ångad"
+        ],
+        "dimension": "cooking_method",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000008",
+        "name": "American",
+        "slug": "american",
+        "aliases": [
+            "usa",
+            "diner"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000003",
+        "name": "Asian",
+        "slug": "asian",
+        "aliases": [
+            "pan-asian",
+            "oriental"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000015",
+        "name": "Chinese",
+        "slug": "chinese",
+        "aliases": [
+            "china",
+            "cantonese",
+            "sichuan"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000009",
+        "name": "French",
+        "slug": "french",
+        "aliases": [
+            "france",
+            "bistro",
+            "fransk"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000013",
+        "name": "Greek",
+        "slug": "greek",
+        "aliases": [
+            "greece",
+            "hellenic"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000006",
+        "name": "Indian",
+        "slug": "indian",
+        "aliases": [
+            "india",
+            "curry"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000002",
+        "name": "Italian",
+        "slug": "italian",
+        "aliases": [
+            "italy",
+            "pasta",
+            "pizza"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000010",
+        "name": "Japanese",
+        "slug": "japanese",
+        "aliases": [
+            "japan",
+            "sushi",
+            "ramen"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000012",
+        "name": "Korean",
+        "slug": "korean",
+        "aliases": [
+            "korea",
+            "kimchi"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000005",
+        "name": "Mediterranean",
+        "slug": "mediterranean",
+        "aliases": [
+            "medelhavet"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000001",
+        "name": "Mexican",
+        "slug": "mexican",
+        "aliases": [
+            "mexico",
+            "tex-mex",
+            "taco"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000007",
+        "name": "Middle Eastern",
+        "slug": "middle_eastern",
+        "aliases": [
+            "lebanese",
+            "arabic",
+            "persian",
+            "mellanöstern"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000017",
+        "name": "Moroccan",
+        "slug": "moroccan",
+        "aliases": [
+            "morocco",
+            "north african"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000004",
+        "name": "Nordic",
+        "slug": "nordic",
+        "aliases": [
+            "swedish",
+            "scandinavian",
+            "svensk",
+            "nordisk"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000014",
+        "name": "Spanish",
+        "slug": "spanish",
+        "aliases": [
+            "spain",
+            "tapas",
+            "spanien"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000011",
+        "name": "Thai",
+        "slug": "thai",
+        "aliases": [
+            "thailand",
+            "pad thai"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "c0000000-0000-0000-0000-000000000016",
+        "name": "Vietnamese",
+        "slug": "vietnamese",
+        "aliases": [
+            "vietnam",
+            "pho"
+        ],
+        "dimension": "cuisine",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000008",
+        "name": "Baking",
+        "slug": "baking",
+        "aliases": [
+            "sugar",
+            "yeast",
+            "baking powder"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000007",
+        "name": "Condiment",
+        "slug": "condiment",
+        "aliases": [
+            "sauce",
+            "oil",
+            "vinegar",
+            "dressing"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000003",
+        "name": "Dairy",
+        "slug": "dairy",
+        "aliases": [
+            "cheese",
+            "milk",
+            "cream",
+            "butter",
+            "yogurt"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000004",
+        "name": "Grain",
+        "slug": "grain",
+        "aliases": [
+            "pasta",
+            "rice",
+            "bread",
+            "flour",
+            "cereal"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000005",
+        "name": "Herb",
+        "slug": "herb",
+        "aliases": [
+            "herbs",
+            "fresh herbs"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000010",
+        "name": "Other",
+        "slug": "other",
+        "aliases": [
+            "miscellaneous"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000009",
+        "name": "Pantry",
+        "slug": "pantry",
+        "aliases": [
+            "canned",
+            "stock",
+            "broth",
+            "nuts",
+            "seeds"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000002",
+        "name": "Produce",
+        "slug": "produce",
+        "aliases": [
+            "vegetable",
+            "vegetables",
+            "fruit",
+            "greens"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000001",
+        "name": "Protein",
+        "slug": "protein",
+        "aliases": [
+            "meat",
+            "poultry",
+            "fish",
+            "seafood",
+            "tofu",
+            "legume"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "d0000000-0000-0000-0000-000000000006",
+        "name": "Spice",
+        "slug": "spice",
+        "aliases": [
+            "spices",
+            "seasoning"
+        ],
+        "dimension": "ingredient_category",
+        "created_at": "2026-12-27T22:08:24.893922+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000019",
+        "name": "Appetizer & Mezze",
+        "slug": "appetizer",
+        "aliases": [
+            "guacamole",
+            "mezze",
+            "dip",
+            "hummus",
+            "snack",
+            "pico"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000006",
+        "name": "BBQ & Grill",
+        "slug": "bbq",
+        "aliases": [
+            "grilling",
+            "barbecue",
+            "smoked",
+            "grill",
+            "grillat",
+            "ribs",
+            "pulled pork"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "meat_fish",
+            "smoky"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000016",
+        "name": "Bowl",
+        "slug": "bowl",
+        "aliases": [
+            "bowls",
+            "grain bowl",
+            "poke bowl",
+            "tinga"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "starch"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000018",
+        "name": "Breakfast & Brunch",
+        "slug": "breakfast_brunch",
+        "aliases": [
+            "shakshuka",
+            "brunch",
+            "eggs",
+            "pancakes"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000011",
+        "name": "Burger & Sandwich",
+        "slug": "burger",
+        "aliases": [
+            "burgers",
+            "sandwich",
+            "sliders",
+            "toast"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "crust",
+            "meat_fish"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000004",
+        "name": "Casserole",
+        "slug": "casserole",
+        "aliases": [
+            "gratang",
+            "gratin",
+            "bake",
+            "lasagna",
+            "shepherd"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "saucy"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000007",
+        "name": "Curry",
+        "slug": "curry",
+        "aliases": [
+            "tikka",
+            "korma",
+            "masala"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "saucy"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000017",
+        "name": "Dumplings",
+        "slug": "dumplings",
+        "aliases": [
+            "dumpling",
+            "gyoza",
+            "potstickers"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "crust",
+            "starch"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000020",
+        "name": "Meatballs & Patties",
+        "slug": "meatballs",
+        "aliases": [
+            "meatballs",
+            "köttbullar"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "meat_fish"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000002",
+        "name": "Pasta",
+        "slug": "pasta",
+        "aliases": [
+            "spaghetti",
+            "noodles",
+            "tagliatelle",
+            "carbonara",
+            "bolognese",
+            "ragu"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "starch",
+            "saucy"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000013",
+        "name": "Pie & Tart",
+        "slug": "pie",
+        "aliases": [
+            "paj",
+            "quiche",
+            "tart"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "crust"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000001",
+        "name": "Pizza",
+        "slug": "pizza",
+        "aliases": [
+            "pizzas",
+            "calzone"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "crust"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000015",
+        "name": "Risotto",
+        "slug": "risotto",
+        "aliases": [
+            "arborio"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "starch",
+            "saucy"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000009",
+        "name": "Roast",
+        "slug": "roast",
+        "aliases": [
+            "stek",
+            "roast chicken",
+            "roast beef"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "meat_fish"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000008",
+        "name": "Salad",
+        "slug": "salad",
+        "aliases": [
+            "sallad",
+            "slaw",
+            "caesar"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "raw"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000014",
+        "name": "Seafood",
+        "slug": "seafood",
+        "aliases": [
+            "fish",
+            "salmon",
+            "mussels",
+            "fisk",
+            "gambas"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "meat_fish"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000005",
+        "name": "Soup",
+        "slug": "soup",
+        "aliases": [
+            "soppa",
+            "chowder",
+            "broth",
+            "ramen",
+            "bisque",
+            "tom yum"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "saucy"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000003",
+        "name": "Stew",
+        "slug": "stew",
+        "aliases": [
+            "gryta",
+            "ragout",
+            "goulash",
+            "chili",
+            "bourguignon"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "saucy"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000012",
+        "name": "Stir-Fry",
+        "slug": "stir_fry",
+        "aliases": [
+            "wok",
+            "pad thai",
+            "fried rice",
+            "kung pao"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "starch"
+        ]
+    },
+    {
+        "id": "a0000000-0000-0000-0000-000000000010",
+        "name": "Tacos & Wraps",
+        "slug": "tacos",
+        "aliases": [
+            "taco",
+            "burrito",
+            "wrap",
+            "quesadilla",
+            "fajitas",
+            "carnitas",
+            "enchiladas",
+            "enchilada"
+        ],
+        "dimension": "recipe_kind",
+        "created_at": "2026-12-27T22:08:24.88775+00:00",
+        "rating_traits": [
+            "crust"
+        ]
+    }
+]

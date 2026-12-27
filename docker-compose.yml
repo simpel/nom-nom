@@ -1,0 +1,22 @@
+# Local development database (`pnpm db:up`). Production runs on Coolify
+# (docker-compose.prod.yml, added at the cutover).
+name: nom-nom
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "127.0.0.1:${DB_PORT:-5442}:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nomnom
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nomnom"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db:
