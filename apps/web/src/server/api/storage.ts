@@ -11,7 +11,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { badRequest } from "./errors";
 
 /**
- * Photos live in one private S3-compatible bucket (MinIO locally, Hetzner
+ * Photos live in one private S3-compatible bucket (SeaweedFS locally, Hetzner
  * Object Storage in production), under `<area>/<ownerId>/<file>`:
  *
  *   meal-photos/<mealId>/…      recipe-photos/<recipeId>/…

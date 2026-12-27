@@ -23,8 +23,8 @@ export default defineConfig({
       OPENAI_API_KEY: "",
       S3_ENDPOINT: process.env.S3_ENDPOINT ?? "http://127.0.0.1:9442",
       S3_BUCKET: "nomnom-files",
-      S3_ACCESS_KEY_ID: "minio",
-      S3_SECRET_ACCESS_KEY: "minio-secret",
+      S3_ACCESS_KEY_ID: "local",
+      S3_SECRET_ACCESS_KEY: "local",
     },
   },
 });
