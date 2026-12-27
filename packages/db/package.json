@@ -1,0 +1,34 @@
+{
+  "name": "@nom-nom/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "prisma generate",
+    "check": "prisma generate && tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:reset": "prisma migrate reset",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed/index.ts",
+    "db:seed:dev": "tsx prisma/seed/index.ts --dev"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.16.3",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@nom-nom/typescript-config": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.15.6",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,720 @@
+// Nom Nom's database. A fresh schema (2026-12-27): it models the domain the
+// Supabase migrations in apps/supabase built up, without Supabase's auth.*,
+// RLS, grants, triggers or RPCs. Permission checks live in the API's
+// permission layer, trigger and RPC logic in TypeScript (API and worker).
+//
+// Conventions:
+// - Models are PascalCase, fields camelCase; tables and columns are snake_case
+//   (@@map / @map), so raw SQL (pgvector searches) reads naturally.
+// - Ids are UUIDs: the iOS models use `UUID`.
+// - `updatedAt` is @updatedAt, set by Prisma (the moddatetime triggers are gone).
+// - CHECK constraints are not expressible here; they are added by hand in the
+//   migration SQL. Embeddings have no HNSW index (see the init migration).
+// - Storage columns (`photoPath`, `photoPaths`, ...) hold object keys in the
+//   private `nomnom-files` bucket; the API turns them into signed URLs.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["postgresqlExtensions", "partialIndexes"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+// ---------------------------------------------------------------------------
+// Auth (Better Auth: core tables + admin plugin fields). Better Auth writes
+// these through the Prisma adapter with `advanced.database.generateId: "uuid"`.
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  email         String    @unique
+  name          String    @default("")
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  // Admin plugin. `admin` opens /admin and the admin API.
+  role          String    @default("user")
+  banned        Boolean?  @default(false)
+  banReason     String?   @map("ban_reason")
+  banExpires    DateTime? @map("ban_expires")
+
+  sessions Session[]
+  accounts Account[]
+  // Same id as the user, created with it (Better Auth `user.create.after` hook).
+  profile  Profile?
+
+  @@map("users")
+}
+
+model Session {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  token          String   @unique
+  expiresAt      DateTime @map("expires_at")
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  impersonatedBy String?  @map("impersonated_by") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// ---------------------------------------------------------------------------
+// People
+// ---------------------------------------------------------------------------
+
+enum UnitSystem {
+  metric
+  imperial
+
+  @@map("unit_system")
+}
+
+/// The public face of an account. Shares its id with the User; everything a
+/// person owns hangs off Profile, so deleting the user cascades through it.
+model Profile {
+  id                    String     @id @db.Uuid
+  user                  User       @relation(fields: [id], references: [id], onDelete: Cascade)
+  displayName           String     @default("") @map("display_name")
+  firstName             String     @default("") @map("first_name")
+  lastName              String     @default("") @map("last_name")
+  photoPath             String?    @map("photo_path")
+  onboardingCompletedAt DateTime?  @map("onboarding_completed_at")
+  unitSystem            UnitSystem? @map("unit_system")
+
+  // What to be told about, and how.
+  notifyMealInvite    Boolean @default(true) @map("notify_meal_invite")
+  notifyMealRating    Boolean @default(true) @map("notify_meal_rating")
+  notifyPartyInvite   Boolean @default(true) @map("notify_party_invite")
+  notifyPartyActivity Boolean @default(true) @map("notify_party_activity")
+  notifyRecipeLike    Boolean @default(true) @map("notify_recipe_like")
+  notifyViaPush       Boolean @default(true) @map("notify_via_push")
+  notifyViaEmail      Boolean @default(false) @map("notify_via_email")
+
+  // Nom Nom Pro, kept in step by the RevenueCat webhook.
+  subscriptionStatus    String?   @map("subscription_status")
+  subscriptionExpiresAt DateTime? @map("subscription_expires_at")
+  revenuecatAppUserId   String?   @unique @map("revenuecat_app_user_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  eaters               Eater[]
+  deviceTokens         DeviceToken[]
+  recipes              Recipe[]
+  meals                Meal[]
+  ratings              MealRating[]
+  createdParties       Party[]
+  partyMemberships     PartyMember[]
+  partyFollows         PartyFollower[]
+  sentPartyInvites     PartyInvite[]     @relation("PartyInviter")
+  receivedPartyInvites PartyInvite[]     @relation("PartyInvitee")
+  sentMealInvites      MealInvite[]      @relation("MealInviter")
+  receivedMealInvites  MealInvite[]      @relation("MealInvitee")
+  recipeFavorites      RecipeFavorite[]
+  notifications        Notification[]
+  partyRecipeNotes     PartyRecipeNote[]
+  insight              ProfileInsight?
+
+  @@map("profiles")
+}
+
+/// Someone who eats at a person's table but has no account (a child). Rated
+/// for by their owner.
+model Eater {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  ownerId   String       @map("owner_id") @db.Uuid
+  owner     Profile      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  isActive  Boolean      @default(true) @map("is_active")
+  sortIndex Int          @default(0) @map("sort_index")
+  createdAt DateTime     @default(now()) @map("created_at")
+  ratings   MealRating[]
+
+  @@index([ownerId, sortIndex])
+  @@map("eaters")
+}
+
+enum ApnsEnvironment {
+  sandbox
+  production
+
+  @@map("apns_environment")
+}
+
+model DeviceToken {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  user        Profile         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apnsToken   String          @map("apns_token")
+  environment ApnsEnvironment @default(sandbox)
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  @@unique([userId, apnsToken])
+  @@map("device_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Reference data (seeded: prisma/seed/reference)
+// ---------------------------------------------------------------------------
+
+/// A kitchen (cuisine) shown with a photo. `slug` is what Recipe.cuisine holds.
+model Category {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  slug      String   @unique
+  name      String
+  photoPath String?  @map("photo_path")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("categories")
+}
+
+/// One term in a classification dimension (`cuisine`, `recipe_kind`,
+/// `cooking_method`, `ingredient_category`), matched by embedding.
+model TaxonomyTerm {
+  id           String                       @id @default(uuid(7)) @db.Uuid
+  dimension    String
+  slug         String
+  name         String
+  aliases      String[]                     @default([])
+  embedding    Unsupported("vector(1536)")?
+  ratingTraits RatingTrait[]                @default([]) @map("rating_traits")
+  createdAt    DateTime                     @default(now()) @map("created_at")
+  updatedAt    DateTime                     @updatedAt @map("updated_at")
+
+  recipesAsKind      Recipe[]               @relation("RecipeKind")
+  recipesAsMethod    Recipe[]               @relation("RecipeCookingMethod")
+  recipesAsCuisine   Recipe[]               @relation("RecipeCuisine")
+  ingredients        IngredientVocabulary[]
+
+  @@unique([dimension, slug])
+  @@map("taxonomy_terms")
+}
+
+/// Canonical ingredient names that free-text recipe lines map onto.
+model IngredientVocabulary {
+  id            String                       @id @default(uuid(7)) @db.Uuid
+  canonicalName String                       @unique @map("canonical_name")
+  category      String
+  categoryId    String?                      @map("category_id") @db.Uuid
+  categoryTerm  TaxonomyTerm?                @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  aliases       String[]                     @default([])
+  embedding     Unsupported("vector(1536)")?
+  createdAt     DateTime                     @default(now()) @map("created_at")
+  recipeLines   RecipeIngredientCanonical[]
+
+  @@index([categoryId])
+  @@map("ingredient_vocabulary")
+}
+
+enum RatingTagGroup {
+  flavour
+  texture
+  cooking
+  feel
+  why
+
+  @@map("rating_tag_group")
+}
+
+enum RatingTrait {
+  cooked
+  crust
+  saucy
+  raw
+  meat_fish
+  starch
+  smoky
+
+  @@map("rating_trait")
+}
+
+/// The tags a rater can pick, per verdict (reaction).
+model RatingTag {
+  id         String         @id
+  label      String
+  isPositive Boolean        @map("is_positive")
+  scored     Boolean        @default(true)
+  verdicts   Int[]          @db.SmallInt
+  trait      RatingTrait?
+  tagGroup   RatingTagGroup @map("tag_group")
+  sort       Int            @db.SmallInt
+
+  @@map("rating_tags")
+}
+
+/// Which model each AI feature uses; a missing row means the default.
+model AiFeatureConfig {
+  featureId String   @id @map("feature_id")
+  modelName String?  @map("model_name")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("ai_feature_configs")
+}
+
+// ---------------------------------------------------------------------------
+// Recipes
+// ---------------------------------------------------------------------------
+
+model Recipe {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  ownerId        String? @map("owner_id") @db.Uuid
+  owner          Profile? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name           String
+  normalizedName String  @map("normalized_name")
+  isPublic       Boolean @default(true) @map("is_public")
+  // Soft delete: a recipe with meals is hidden, not removed.
+  isDeleted      Boolean @default(false) @map("is_deleted")
+  effort         Int?    @db.SmallInt
+  serves         Int?
+
+  /// Category (kitchen) slug, e.g. "italian".
+  cuisine         String?
+  cuisineId       String?       @map("cuisine_id") @db.Uuid
+  cuisineTerm     TaxonomyTerm? @relation("RecipeCuisine", fields: [cuisineId], references: [id], onDelete: SetNull)
+  recipeKindId    String?       @map("recipe_kind_id") @db.Uuid
+  recipeKind      TaxonomyTerm? @relation("RecipeKind", fields: [recipeKindId], references: [id], onDelete: SetNull)
+  cookingMethodId String?       @map("cooking_method_id") @db.Uuid
+  cookingMethod   TaxonomyTerm? @relation("RecipeCookingMethod", fields: [cookingMethodId], references: [id], onDelete: SetNull)
+
+  /// `[{ name: string | null, items: string[] }]`, the ingredient lines in groups.
+  ingredientGroups     Json     @default("[]") @map("ingredient_groups")
+  instructions         String[] @default([])
+  /// Per-step analysis (timers, ingredients used), from analyze-recipe-steps.
+  instructionDetails   Json?    @map("instruction_details")
+  canonicalIngredients Json?    @default("[]") @map("canonical_ingredients")
+
+  /// Photos of the dish.
+  photoPaths       String[] @default([]) @map("photo_paths")
+  /// Photos of the recipe itself (a scanned page), used to parse it.
+  recipePhotoPaths String[] @default([]) @map("recipe_photo_paths")
+
+  healthScore     Int?    @map("health_score")
+  healthVerdict   String? @map("health_verdict")
+  healthRationale String? @map("health_rationale")
+  healthBreakdown Json?   @map("health_breakdown")
+
+  embedding Unsupported("vector(1536)")?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  meals            Meal[]
+  favorites        RecipeFavorite[]
+  canonicalLines   RecipeIngredientCanonical[]
+  partyNotes       PartyRecipeNote[]
+  recommendations  PartyRecommendation[]
+  notifications    Notification[]
+
+  @@unique([ownerId, normalizedName])
+  @@index([isPublic])
+  @@index([cuisine])
+  @@index([recipeKindId])
+  @@index([cookingMethodId])
+  @@map("recipes")
+}
+
+/// A recipe's ingredient line matched to the vocabulary.
+model RecipeIngredientCanonical {
+  id                    String               @id @default(uuid(7)) @db.Uuid
+  recipeId              String               @map("recipe_id") @db.Uuid
+  recipe                Recipe               @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  rawText               String               @map("raw_text")
+  canonicalIngredientId String               @map("canonical_ingredient_id") @db.Uuid
+  canonicalIngredient   IngredientVocabulary @relation(fields: [canonicalIngredientId], references: [id], onDelete: Cascade)
+  createdAt             DateTime             @default(now()) @map("created_at")
+
+  @@unique([recipeId, rawText, canonicalIngredientId])
+  @@index([canonicalIngredientId])
+  @@map("recipe_ingredients_canonical")
+}
+
+model RecipeFavorite {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  recipeId  String   @map("recipe_id") @db.Uuid
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([recipeId, userId])
+  @@index([userId])
+  @@map("recipe_favorites")
+}
+
+// ---------------------------------------------------------------------------
+// Meals and ratings
+// ---------------------------------------------------------------------------
+
+/// One time a recipe was cooked and eaten.
+model Meal {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  recipeId     String   @map("recipe_id") @db.Uuid
+  recipe       Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdById  String?  @map("created_by") @db.Uuid
+  createdBy    Profile? @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  title        String?
+  eatenOn      DateTime @default(dbgenerated("CURRENT_DATE")) @map("eaten_on") @db.Date
+  notes        String   @default("")
+  /// The first one is the cover.
+  photoPaths   String[] @default([]) @map("photo_paths")
+  effort       Int?     @db.SmallInt
+  repeatDesire Int?     @map("repeat_desire") @db.SmallInt
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  parties       MealParty[]
+  ratings       MealRating[]
+  invites       MealInvite[]
+  scoreTweaks   MealScoreTweak[]
+  notifications Notification[]
+
+  @@index([createdById, eatenOn(sort: Desc)])
+  @@index([recipeId])
+  @@map("meals")
+}
+
+/// A rating of a meal, by a person (`raterId`) or for one of their eaters
+/// (`eaterId`), never both.
+model MealRating {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  mealId    String   @map("meal_id") @db.Uuid
+  meal      Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  raterId   String?  @map("rater_id") @db.Uuid
+  rater     Profile? @relation(fields: [raterId], references: [id], onDelete: Cascade)
+  eaterId   String?  @map("eater_id") @db.Uuid
+  eater     Eater?   @relation(fields: [eaterId], references: [id], onDelete: Cascade)
+  /// Verdict, -1..5.
+  reaction  Int      @db.SmallInt
+  tags      String[] @default([])
+  /// How much was eaten, 0..3.
+  plate     Int?     @db.SmallInt
+  /// Would eat it again, 0..2.
+  again     Int?     @db.SmallInt
+  note      String?
+  /// Computed from reaction, tags, plate and again (rating model).
+  score     Decimal  @default(0) @db.Decimal(4, 3)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([mealId, raterId], where: raw("rater_id IS NOT NULL"))
+  @@unique([mealId, eaterId], where: raw("eater_id IS NOT NULL"))
+  @@index([mealId])
+  @@map("meal_ratings")
+}
+
+enum InviteStatus {
+  pending
+  accepted
+  declined
+
+  @@map("invite_status")
+}
+
+/// An invitation to rate a meal, to an account or (not yet signed up) an email.
+/// `inviteeEmail` is stored lower-cased.
+model MealInvite {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  mealId       String       @map("meal_id") @db.Uuid
+  meal         Meal         @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  inviterId    String?      @map("inviter_id") @db.Uuid
+  inviter      Profile?     @relation("MealInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  inviteeId    String?      @map("invitee_id") @db.Uuid
+  invitee      Profile?     @relation("MealInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+  inviteeEmail String?      @map("invitee_email")
+  status       InviteStatus @default(pending)
+  respondedAt  DateTime?    @map("responded_at")
+  remindedAt   DateTime?    @map("reminded_at")
+  remindCount  Int          @default(0) @map("remind_count")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  @@unique([mealId, inviteeId], where: raw("invitee_id IS NOT NULL"))
+  @@unique([mealId, inviteeEmail], where: raw("invitee_id IS NULL"))
+  @@index([inviteeId, status])
+  @@map("meal_invites")
+}
+
+/// AI-suggested tweaks to raise a meal's score for a party.
+model MealScoreTweak {
+  mealId      String   @id @map("meal_id") @db.Uuid
+  meal        Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  partyId     String   @map("party_id") @db.Uuid
+  party       Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  payload     Json
+  generatedAt DateTime @default(now()) @map("generated_at")
+
+  @@map("meal_score_tweaks")
+}
+
+// ---------------------------------------------------------------------------
+// Parties (dinner groups)
+// ---------------------------------------------------------------------------
+
+model Party {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String
+  about       String   @default("")
+  isPublic    Boolean  @default(false) @map("is_public")
+  /// 8 characters from ABCDEFGHJKMNPQRSTUVWXYZ23456789, made by the API.
+  inviteCode  String   @unique @map("invite_code")
+  /// The first one is the cover (the party avatar).
+  photoPaths  String[] @default([]) @map("photo_paths")
+  createdById String?  @map("created_by") @db.Uuid
+  createdBy   Profile? @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members         PartyMember[]
+  followers       PartyFollower[]
+  invites         PartyInvite[]
+  meals           MealParty[]
+  insight         PartyInsight?
+  recipeNotes     PartyRecipeNote[]
+  recommendations PartyRecommendation[]
+  scoreTweaks     MealScoreTweak[]
+  notifications   Notification[]
+
+  @@index([createdById])
+  @@index([isPublic])
+  @@map("parties")
+}
+
+model PartyMember {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  partyId  String   @map("party_id") @db.Uuid
+  party    Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  userId   String   @map("user_id") @db.Uuid
+  user     Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  @@unique([partyId, userId])
+  @@index([userId])
+  @@map("party_members")
+}
+
+/// Follows a public party without being a member.
+model PartyFollower {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  partyId   String   @map("party_id") @db.Uuid
+  party     Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([partyId, userId])
+  @@index([userId])
+  @@map("party_followers")
+}
+
+/// `inviteeEmail` is stored lower-cased.
+model PartyInvite {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  partyId      String       @map("party_id") @db.Uuid
+  party        Party        @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  inviterId    String?      @map("inviter_id") @db.Uuid
+  inviter      Profile?     @relation("PartyInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  inviteeId    String?      @map("invitee_id") @db.Uuid
+  invitee      Profile?     @relation("PartyInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+  inviteeEmail String?      @map("invitee_email")
+  status       InviteStatus @default(pending)
+  respondedAt  DateTime?    @map("responded_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  @@unique([partyId, inviteeId], where: raw("invitee_id IS NOT NULL"))
+  @@unique([partyId, inviteeEmail], where: raw("invitee_id IS NULL"))
+  @@index([inviteeId, status])
+  @@map("party_invites")
+}
+
+model MealParty {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  mealId    String   @map("meal_id") @db.Uuid
+  meal      Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  partyId   String   @map("party_id") @db.Uuid
+  party     Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([mealId, partyId])
+  @@index([partyId])
+  @@map("meal_parties")
+}
+
+/// A party's shared note on a recipe.
+model PartyRecipeNote {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  partyId     String   @map("party_id") @db.Uuid
+  party       Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  recipeId    String   @map("recipe_id") @db.Uuid
+  recipe      Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  body        String   @default("")
+  updatedById String?  @map("updated_by") @db.Uuid
+  updatedBy   Profile? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([partyId, recipeId])
+  @@index([recipeId])
+  @@map("party_recipe_notes")
+}
+
+/// AI-ranked recipes for a party.
+model PartyRecommendation {
+  partyId     String   @map("party_id") @db.Uuid
+  party       Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  recipeId    String   @map("recipe_id") @db.Uuid
+  recipe      Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  rank        Int      @db.SmallInt
+  reason      String   @default("")
+  generatedAt DateTime @default(now()) @map("generated_at")
+
+  @@id([partyId, recipeId])
+  @@index([partyId, rank])
+  @@map("party_recommendations")
+}
+
+// ---------------------------------------------------------------------------
+// Insights (AI-written, regenerated by the worker)
+// ---------------------------------------------------------------------------
+
+model PartyInsight {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  partyId         String   @unique @map("party_id") @db.Uuid
+  party           Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  summarySentence String?  @map("summary_sentence")
+  foodProfile     String?  @map("food_profile")
+  recommendations Json     @default("[]")
+  topIngredients  Json?    @map("top_ingredients")
+  waysOfCooking   Json?    @map("ways_of_cooking")
+  memberMatches   Json?    @map("member_matches")
+  healthAnalysis  Json?    @map("health_analysis")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("party_insights")
+}
+
+model ProfileInsight {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  profileId       String   @unique @map("profile_id") @db.Uuid
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  summarySentence String?  @map("summary_sentence")
+  foodProfile     String?  @map("food_profile")
+  recommendations Json     @default("[]")
+  topIngredients  Json?    @map("top_ingredients")
+  waysOfCooking   Json?    @map("ways_of_cooking")
+  healthAnalysis  Json?    @map("health_analysis")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("profile_insights")
+}
+
+// ---------------------------------------------------------------------------
+// Notifications and logs
+// ---------------------------------------------------------------------------
+
+enum NotificationKind {
+  rating_request
+  rating_received
+  party_invite
+  party_joined
+  party_followed
+  recipe_liked
+
+  @@map("notification_kind")
+}
+
+model Notification {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  user      Profile          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      NotificationKind
+  title     String
+  body      String
+  mealId    String?          @map("meal_id") @db.Uuid
+  meal      Meal?            @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  partyId   String?          @map("party_id") @db.Uuid
+  party     Party?           @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  recipeId  String?          @map("recipe_id") @db.Uuid
+  recipe    Recipe?          @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+enum GenerationType {
+  party_insight
+  member_match
+  recipe_health
+  recipe_photo
+  recipe_parse
+  recipe_embed
+  profile_insight
+  ingredient_canonicalize
+  recipe_steps
+  party_recommendation
+  recipe_tweaks
+  meal_photo
+
+  @@map("generation_type")
+}
+
+/// One AI call, for the admin generation log. `entityId` / `targetId` point at
+/// whatever the generation was for (a party, recipe, profile), so no FK.
+model GenerationLog {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  generationType GenerationType @map("generation_type")
+  entityId       String         @map("entity_id") @db.Uuid
+  targetId       String?        @map("target_id") @db.Uuid
+  prompt         String?
+  response       String?
+  status         String
+  errorMessage   String?        @map("error_message")
+  modelUsed      String?        @map("model_used")
+  durationMs     Int?           @map("duration_ms")
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@index([createdAt(sort: Desc)])
+  @@map("generation_logs")
+}

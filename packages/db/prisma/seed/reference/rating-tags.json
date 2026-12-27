@@ -1,0 +1,518 @@
+[
+    {
+        "id": "perfectlySeasoned",
+        "sort": 10,
+        "label": "Perfectly seasoned",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            5,
+            4
+        ],
+        "tag_group": "flavour",
+        "is_positive": true
+    },
+    {
+        "id": "bestYet",
+        "sort": 11,
+        "label": "Best one yet",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            5
+        ],
+        "tag_group": "feel",
+        "is_positive": true
+    },
+    {
+        "id": "tasty",
+        "sort": 12,
+        "label": "Tasty",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            4,
+            3
+        ],
+        "tag_group": "flavour",
+        "is_positive": true
+    },
+    {
+        "id": "comforting",
+        "sort": 13,
+        "label": "Comforting",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "feel",
+        "is_positive": true
+    },
+    {
+        "id": "fresh",
+        "sort": 14,
+        "label": "Fresh",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "feel",
+        "is_positive": true
+    },
+    {
+        "id": "solidWeeknight",
+        "sort": 15,
+        "label": "Solid weeknight",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            3
+        ],
+        "tag_group": "feel",
+        "is_positive": true
+    },
+    {
+        "id": "niceIdea",
+        "sort": 16,
+        "label": "Nice idea",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            2
+        ],
+        "tag_group": "feel",
+        "is_positive": true
+    },
+    {
+        "id": "needsTweak",
+        "sort": 20,
+        "label": "Needs one tweak",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            4,
+            3
+        ],
+        "tag_group": "feel",
+        "is_positive": false
+    },
+    {
+        "id": "neededSalt",
+        "sort": 21,
+        "label": "Needed salt",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            3,
+            2
+        ],
+        "tag_group": "flavour",
+        "is_positive": false
+    },
+    {
+        "id": "tooSalty",
+        "sort": 22,
+        "label": "Too salty",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "flavour",
+        "is_positive": false
+    },
+    {
+        "id": "tooSpicy",
+        "sort": 23,
+        "label": "Too spicy",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "flavour",
+        "is_positive": false
+    },
+    {
+        "id": "bland",
+        "sort": 24,
+        "label": "Bland",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            2,
+            1
+        ],
+        "tag_group": "flavour",
+        "is_positive": false
+    },
+    {
+        "id": "tooHeavy",
+        "sort": 25,
+        "label": "Too heavy",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "feel",
+        "is_positive": false
+    },
+    {
+        "id": "forgettable",
+        "sort": 26,
+        "label": "Forgettable",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            2
+        ],
+        "tag_group": "feel",
+        "is_positive": false
+    },
+    {
+        "id": "notMyThing",
+        "sort": 27,
+        "label": "Not my thing",
+        "trait": null,
+        "scored": true,
+        "verdicts": [
+            2,
+            1
+        ],
+        "tag_group": "feel",
+        "is_positive": false
+    },
+    {
+        "id": "cookedRight",
+        "sort": 30,
+        "label": "Cooked just right",
+        "trait": "cooked",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "cooking",
+        "is_positive": true
+    },
+    {
+        "id": "overcooked",
+        "sort": 31,
+        "label": "Overcooked",
+        "trait": "cooked",
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "cooking",
+        "is_positive": false
+    },
+    {
+        "id": "undercooked",
+        "sort": 32,
+        "label": "Undercooked",
+        "trait": "cooked",
+        "scored": true,
+        "verdicts": [
+            2,
+            1
+        ],
+        "tag_group": "cooking",
+        "is_positive": false
+    },
+    {
+        "id": "burnt",
+        "sort": 33,
+        "label": "Burnt",
+        "trait": "cooked",
+        "scored": true,
+        "verdicts": [
+            1
+        ],
+        "tag_group": "cooking",
+        "is_positive": false
+    },
+    {
+        "id": "crispy",
+        "sort": 40,
+        "label": "Crispy",
+        "trait": "crust",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "texture",
+        "is_positive": true
+    },
+    {
+        "id": "soggy",
+        "sort": 41,
+        "label": "Soggy",
+        "trait": "crust",
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "texture",
+        "is_positive": false
+    },
+    {
+        "id": "juicy",
+        "sort": 42,
+        "label": "Juicy",
+        "trait": "meat_fish",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "texture",
+        "is_positive": true
+    },
+    {
+        "id": "tender",
+        "sort": 43,
+        "label": "Tender",
+        "trait": "meat_fish",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "texture",
+        "is_positive": true
+    },
+    {
+        "id": "dry",
+        "sort": 44,
+        "label": "Dry",
+        "trait": "meat_fish",
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "texture",
+        "is_positive": false
+    },
+    {
+        "id": "tough",
+        "sort": 45,
+        "label": "Tough",
+        "trait": "meat_fish",
+        "scored": true,
+        "verdicts": [
+            2,
+            1
+        ],
+        "tag_group": "texture",
+        "is_positive": false
+    },
+    {
+        "id": "richSauce",
+        "sort": 46,
+        "label": "Rich sauce",
+        "trait": "saucy",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "flavour",
+        "is_positive": true
+    },
+    {
+        "id": "watery",
+        "sort": 47,
+        "label": "Watery",
+        "trait": "saucy",
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "texture",
+        "is_positive": false
+    },
+    {
+        "id": "perfectBite",
+        "sort": 48,
+        "label": "Perfect bite",
+        "trait": "starch",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "texture",
+        "is_positive": true
+    },
+    {
+        "id": "mushy",
+        "sort": 49,
+        "label": "Mushy",
+        "trait": "starch",
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "texture",
+        "is_positive": false
+    },
+    {
+        "id": "crunchy",
+        "sort": 50,
+        "label": "Crunchy",
+        "trait": "raw",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "texture",
+        "is_positive": true
+    },
+    {
+        "id": "wellDressed",
+        "sort": 51,
+        "label": "Well dressed",
+        "trait": "raw",
+        "scored": true,
+        "verdicts": [
+            5,
+            4
+        ],
+        "tag_group": "flavour",
+        "is_positive": true
+    },
+    {
+        "id": "wilted",
+        "sort": 52,
+        "label": "Wilted",
+        "trait": "raw",
+        "scored": true,
+        "verdicts": [
+            3,
+            2,
+            1
+        ],
+        "tag_group": "texture",
+        "is_positive": false
+    },
+    {
+        "id": "overdressed",
+        "sort": 53,
+        "label": "Overdressed",
+        "trait": "raw",
+        "scored": true,
+        "verdicts": [
+            2,
+            1
+        ],
+        "tag_group": "flavour",
+        "is_positive": false
+    },
+    {
+        "id": "smoky",
+        "sort": 54,
+        "label": "Smoky",
+        "trait": "smoky",
+        "scored": true,
+        "verdicts": [
+            5,
+            4,
+            3
+        ],
+        "tag_group": "flavour",
+        "is_positive": true
+    },
+    {
+        "id": "allergy",
+        "sort": 60,
+        "label": "Allergy",
+        "trait": null,
+        "scored": false,
+        "verdicts": [
+            -1
+        ],
+        "tag_group": "why",
+        "is_positive": false
+    },
+    {
+        "id": "notMyDiet",
+        "sort": 61,
+        "label": "Doesn't fit my diet",
+        "trait": null,
+        "scored": false,
+        "verdicts": [
+            -1
+        ],
+        "tag_group": "why",
+        "is_positive": false
+    },
+    {
+        "id": "tooSpicyForMe",
+        "sort": 62,
+        "label": "Too spicy for me",
+        "trait": null,
+        "scored": false,
+        "verdicts": [
+            -1
+        ],
+        "tag_group": "why",
+        "is_positive": false
+    },
+    {
+        "id": "disagrees",
+        "sort": 63,
+        "label": "Doesn't agree with me",
+        "trait": null,
+        "scored": false,
+        "verdicts": [
+            -1
+        ],
+        "tag_group": "why",
+        "is_positive": false
+    },
+    {
+        "id": "notCookedThrough",
+        "sort": 64,
+        "label": "Not cooked through",
+        "trait": null,
+        "scored": false,
+        "verdicts": [
+            -1
+        ],
+        "tag_group": "why",
+        "is_positive": false
+    }
+]

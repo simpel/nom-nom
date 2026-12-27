@@ -1,0 +1,10 @@
+{
+  "extends": "@nom-nom/typescript-config/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "prisma", "prisma.config.ts"]
+}
