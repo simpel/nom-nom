@@ -9,9 +9,11 @@ const request = z
   .refine((v) => Boolean(v.party_id) !== Boolean(v.code), { message: "Give party_id or code, not both." });
 
 /**
- * Files a pending invite for the caller from a party's invite link or code
+ * Files a pending invite for the caller from a party's invite code
  * (request_party_invite), so it lands in their inbox to accept or decline.
- * Knowing the link or code is the permission. Returns `{ party_id }`; a
+ * Knowing the code is the permission. A party id alone only works for a
+ * public party: ids leak (old notifications, removed members), and a removed
+ * member must not be able to walk back in with one. Returns `{ party_id }`; a
  * member, or someone already invited, gets it back as is. A declined or used
  * invite is replaced so the invitee is told again.
  */
@@ -20,7 +22,7 @@ export const POST = route(async ({ user, body }) => {
   const party = input.party_id
     ? await prisma.party.findUnique({ where: { id: input.party_id } })
     : await prisma.party.findUnique({ where: { inviteCode: normalizeCode(input.code!) } });
-  if (!party) throw notFound("That invite");
+  if (!party || (input.party_id && !party.isPublic)) throw notFound("That invite");
 
   await prisma.$transaction(async (tx) => {
     if (party.createdBy === user.id) return;

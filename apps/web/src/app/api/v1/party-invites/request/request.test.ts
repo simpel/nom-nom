@@ -29,14 +29,15 @@ describe("POST /api/v1/party-invites/request", () => {
     const bob = await makeUser("Bob");
     const party = await createParty(ada);
     const old = await prisma.partyInvite.create({ data: { partyId: party.id, inviterId: ada.id, inviteeId: bob.id, status: "declined" } });
+    const { inviteCode: code } = await prisma.party.findUniqueOrThrow({ where: { id: party.id } });
 
-    await call(POST, { as: bob, body: { party_id: party.id } });
+    await call(POST, { as: bob, body: { code } });
     const now = await prisma.partyInvite.findMany({ where: { partyId: party.id, inviteeId: bob.id } });
     expect(now).toHaveLength(1);
     expect(now[0].id).not.toBe(old.id);
     expect(now[0].status).toBe("pending");
 
-    const mine = await call(POST, { as: ada, body: { party_id: party.id } });
+    const mine = await call(POST, { as: ada, body: { code } });
     expect(mine.json.party_id).toBe(party.id);
     expect(await prisma.partyInvite.count({ where: { partyId: party.id, inviteeId: ada.id } })).toBe(0);
   });

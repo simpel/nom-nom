@@ -1,3 +1,4 @@
+import { hideEmailMatches } from "@/server/api/invite-privacy";
 import { z } from "zod";
 import { prisma, route } from "@/server/api/handler";
 import { badRequest } from "@/server/api/errors";
@@ -16,7 +17,9 @@ export const GET = route<Params>(async ({ user, params }) => {
   const party = await findVisibleParty(user, params.id);
   const [members, invites] = await Promise.all([
     prisma.partyMember.findMany({ where: { AND: [{ partyId: party.id }, visibleMembers(user.id)] } }),
-    prisma.partyInvite.findMany({ where: { AND: [{ partyId: party.id }, visibleInvites(user.id)] } }),
+    prisma.partyInvite
+      .findMany({ where: { AND: [{ partyId: party.id }, visibleInvites(user.id)] } })
+      .then((rows) => hideEmailMatches(rows, user.id)),
   ]);
   const people = [user.id, ...members.map((m) => m.userId)];
   for (const invite of invites) {

@@ -1,3 +1,4 @@
+import { hideEmailMatch } from "@/server/api/invite-privacy";
 import { z } from "zod";
 import { prisma, route } from "@/server/api/handler";
 import { badRequest, conflict } from "@/server/api/errors";
@@ -56,5 +57,5 @@ export const POST = route(async ({ user, body }) => {
   });
 
   sendPartyInviteEmailLater(invite);
-  return invite;
+  return hideEmailMatch(invite, user.id);
 });

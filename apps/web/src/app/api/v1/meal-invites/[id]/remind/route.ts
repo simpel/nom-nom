@@ -1,4 +1,5 @@
 import { route } from "@/server/api/handler";
+import { hideEmailMatch } from "@/server/api/invite-privacy";
 import { remindMealInvite } from "@/server/meals/invites";
 
 type Params = { id: string };
@@ -9,4 +10,7 @@ type Params = { id: string };
  * Returns the updated invite; 429 `{ code: "reminded_too_recently",
  * next_reminder_at }` inside the wait (the RPC's P0001).
  */
-export const POST = route<Params>(async ({ user, params }) => remindMealInvite(user, params.id));
+export const POST = route<Params>(async ({ user, params }) => {
+  const result = await remindMealInvite(user, params.id);
+  return result instanceof Response ? result : hideEmailMatch(result, user.id);
+});

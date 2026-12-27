@@ -56,7 +56,8 @@ export async function suggestTweaks(user: Caller, mealId: string, force: boolean
   const latest = Math.max(0, ...ratings.map((r) => r.updatedAt.getTime()));
 
   const cached = await prisma.mealScoreTweak.findUnique({ where: { mealId } });
-  if (!force && cached && latest <= cached.generatedAt.getTime()) {
+  // One row per meal: tips for another party (its ratings, names, notes) are not this party's.
+  if (!force && cached && cached.partyId === partyId && latest <= cached.generatedAt.getTime()) {
     return { ...(cached.payload as Tweaks), cached: true };
   }
 

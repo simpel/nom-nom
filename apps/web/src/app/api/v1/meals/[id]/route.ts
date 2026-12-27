@@ -1,3 +1,4 @@
+import { hideEmailMatches } from "@/server/api/invite-privacy";
 import { prisma, route } from "@/server/api/handler";
 import { memberOf, readableRecipes } from "@/server/api/access";
 import { badRequest, forbidden } from "@/server/api/errors";
@@ -20,7 +21,9 @@ export const GET = route<Params>(async ({ user, params }) => {
   const [recipe, ratings, invites, mealParties] = await Promise.all([
     prisma.recipe.findFirst({ where: { AND: [{ id: meal.recipeId }, readableRecipes(uid)] } }),
     prisma.mealRating.findMany({ where: { mealId: meal.id }, orderBy: { createdAt: "asc" } }),
-    prisma.mealInvite.findMany({ where: { mealId: meal.id, OR: [{ inviterId: uid }, { inviteeId: uid }] } }),
+    prisma.mealInvite
+      .findMany({ where: { mealId: meal.id, OR: [{ inviterId: uid }, { inviteeId: uid }] } })
+      .then((rows) => hideEmailMatches(rows, uid)),
     prisma.mealParty.findMany({
       where: {
         mealId: meal.id,

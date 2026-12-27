@@ -32,6 +32,9 @@ export async function addMember(db: Db, partyId: string, userId: string): Promis
  * transaction has committed. Returns null when they weren't a member.
  */
 export async function removeMember(db: Db, partyId: string, userId: string): Promise<{ partyDeleted: boolean } | null> {
+  // Lock the party first: two last members leaving at once would otherwise
+  // each still see the other and leave an empty party behind.
+  await db.$queryRaw`SELECT id FROM parties WHERE id = ${partyId}::uuid FOR UPDATE`;
   const { count } = await db.partyMember.deleteMany({ where: { partyId, userId } });
   if (count === 0) return null;
   const left = await db.partyMember.count({ where: { partyId } });

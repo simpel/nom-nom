@@ -82,7 +82,8 @@ export async function setUpNewAccount(prisma: PrismaClient, user: NewUser): Prom
 
 /**
  * Runs before a user row is deleted. Each party the user created goes to its
- * longest-standing other member, or is deleted when nobody else is in it.
+ * longest-standing other member, or is deleted when nobody else is in it,
+ * and so is any party they are the last member of.
  * Everything else follows from the foreign keys: private rows cascade, shared
  * ones (recipes, meals, ratings, invites) keep their data with the user's id
  * set to null.
@@ -110,5 +111,11 @@ export async function prepareUserDeletion(prisma: PrismaClient, userId: string):
         await tx.party.delete({ where: { id: party.id } });
       }
     }
+
+    // A party they joined and are the last member of would be left empty
+    // (the old cleanup_empty_party trigger deleted it).
+    await tx.party.deleteMany({
+      where: { members: { some: { userId }, none: { userId: { not: userId } } } },
+    });
   });
 }

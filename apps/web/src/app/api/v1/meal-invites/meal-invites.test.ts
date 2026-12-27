@@ -28,7 +28,9 @@ describe("POST /api/v1/meal-invites", () => {
     const [ada, bea] = await Promise.all([makeUser("Ada"), makeUser("Bea")]);
     const meal = await mealOf(ada);
     const linked = await call(POST, { as: ada, body: { meal_id: meal.id, invitee_email: `  ${bea.email.toUpperCase()} ` } });
-    expect(linked.json).toMatchObject({ invitee_id: bea.id, invitee_email: bea.email });
+    // Linked in the database; the inviter's copy hides the match (invite-privacy).
+    expect(linked.json).toMatchObject({ invitee_id: null, invitee_email: bea.email });
+    expect((await prisma.mealInvite.findUniqueOrThrow({ where: { id: linked.json.id } })).inviteeId).toBe(bea.id);
     expect(await notesOf(bea.id, meal.id)).toHaveLength(1);
 
     const email = `nobody-${meal.id}@example.com`;

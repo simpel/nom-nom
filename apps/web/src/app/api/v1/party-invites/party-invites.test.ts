@@ -27,7 +27,9 @@ describe("POST /api/v1/party-invites", () => {
 
     const res = await invite(ada, { party_id: party.id, invitee_email: ` ${bob.email.toUpperCase()} ` });
     expect(res.status).toBe(200);
-    expect(res.json).toMatchObject({ party_id: party.id, inviter_id: ada.id, invitee_id: bob.id, invitee_email: bob.email, status: "pending" });
+    // Linked in the database; the inviter's copy hides the match (invite-privacy).
+    expect(res.json).toMatchObject({ party_id: party.id, inviter_id: ada.id, invitee_id: null, invitee_email: bob.email, status: "pending" });
+    expect((await prisma.partyInvite.findUniqueOrThrow({ where: { id: res.json.id } })).inviteeId).toBe(bob.id);
     const notes = await inbox(bob.id, party.id);
     expect(notes).toHaveLength(1);
     expect(notes[0]).toMatchObject({ title: "Dinner Party Invitation", body: "Ada invited you to join Friday Feast." });

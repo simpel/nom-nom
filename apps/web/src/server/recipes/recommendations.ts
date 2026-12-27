@@ -44,7 +44,8 @@ export function candidates(partyId: string, uid: string, limit = 30) {
     select d.id, d.name, d.cuisine, d.ingredient_groups, d.health_score, d.effort::int as effort
     from recipes d cross join liked l left join disliked x on true
     where l.v is not null and d.embedding is not null and d.is_deleted = false
-      and (d.is_public = true or d.owner_id = ${uid}::uuid)
+      -- Picks are cached and shown to every member, so only recipes they can all read.
+      and d.is_public = true
       and d.id not in (select recipe_id from party_meals)
     order by (d.embedding <=> l.v) - 0.25 * coalesce(d.embedding <=> x.v, 0)
     limit ${limit}`;

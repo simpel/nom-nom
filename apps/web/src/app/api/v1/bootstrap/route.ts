@@ -1,3 +1,4 @@
+import { hideEmailMatches } from "@/server/api/invite-privacy";
 import { prisma, route } from "@/server/api/handler";
 import { memberOf, readableRecipes, visibleEaters, visibleMeals, visibleParties } from "@/server/api/access";
 import { readProfiles } from "@/server/api/profiles";
@@ -17,11 +18,13 @@ export const GET = route(async ({ user }) => {
     prisma.meal.findMany({ where: visibleMeals(uid) }),
     prisma.eater.findMany({ where: visibleEaters(uid) }),
     prisma.mealRating.findMany({ where: { meal: visibleMeals(uid) } }),
-    prisma.mealInvite.findMany({ where: { OR: [{ inviterId: uid }, { inviteeId: uid }] } }),
+    prisma.mealInvite.findMany({ where: { OR: [{ inviterId: uid }, { inviteeId: uid }] } }).then((r) => hideEmailMatches(r, uid)),
     prisma.notification.findMany({ where: { userId: uid }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] }),
     prisma.party.findMany({ where: visibleParties(uid, user.email) }),
     prisma.partyMember.findMany({ where: { OR: [{ userId: uid }, { party: memberOf(uid) }, publicParty] } }),
-    prisma.partyInvite.findMany({ where: { OR: [{ inviterId: uid }, { inviteeId: uid }, { party: memberOf(uid) }] } }),
+    prisma.partyInvite
+      .findMany({ where: { OR: [{ inviterId: uid }, { inviteeId: uid }, { party: memberOf(uid) }] } })
+      .then((r) => hideEmailMatches(r, uid)),
     prisma.partyFollower.findMany({ where: { OR: [{ userId: uid }, { party: memberOf(uid) }, publicParty] } }),
     prisma.mealParty.findMany({ where: { OR: [{ party: memberOf(uid) }, { meal: { createdBy: uid } }, publicParty] } }),
     prisma.recipeFavorite.findMany({ where: { userId: uid } }),

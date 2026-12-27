@@ -93,7 +93,7 @@ packages/
 ├── db/                 # @nom-nom/db: Prisma schema, migrations, seed (reference data + dev fixtures), client
 ├── eslint-config/
 └── typescript-config/
-docker-compose.yml      # Local Postgres (pgvector/pgvector:pg17) for packages/db: `pnpm db:up`
+docker-compose.yml      # Local Postgres (pgvector/pgvector:pg17) and MinIO (photos) for packages/db and apps/web: `pnpm db:up`
 ```
 
 ---
@@ -317,6 +317,8 @@ Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API 
 - The Prisma CLI prints which database it targets on every run. Check that line before `db:migrate` or `db:reset`.
 - CI (`ci.yml`) replays every migration from empty, fails if the schema and migrations disagree, seeds twice, and runs the web app's integration tests (`pnpm --filter web test`) against that database.
 - **Sign-in is Better Auth** (`apps/web/src/lib/auth.ts`, endpoints under `/api/auth`): 6-digit email codes (Resend; logged locally), Sign in with Apple via the native ID token, bearer tokens for the iOS app, cookies for the web admin. Its hooks call `setUpNewAccount` (profile + claim invites) and `prepareUserDeletion` (party handover) in `packages/db/src/accounts.ts`. Admins are the `ADMIN_EMAILS` addresses (role `admin`); guard admin code with `requireAdmin` / `adminGuard` from `apps/web/src/lib/admin-auth.ts`. The App Store reviewer signs in with `REVIEWER_CODE` and is never an admin. Settings: `apps/web/env.example`.
+- **The app's API is `/api/v1`** (route handlers in `apps/web/src/app/api/v1/`, logic in `apps/web/src/server/<module>/`). Wrap every handler in `route()` from `server/api/handler.ts` (sign-in required, errors as `{ error, code }`, rows sent snake_case like the database). Permissions are the where-builders in `server/api/access.ts` (the old RLS, ported); combine two with `AND: [a, b]`, never by spreading both. Use 404 for rows the caller may not see, 403 for rows they may see but not change. Clients never set owner ids, scores or timestamps. Side effects the old triggers had (notifications via `server/api/notify.ts`, party `updated_at`, invite linking) happen in the same transaction; background work goes through `enqueue` in `server/api/jobs.ts`. Each route has a colocated `*.test.ts` using `server/test/helpers.ts`; `pnpm --filter web test` needs `pnpm db:up`.
+- **Photos** are in one private S3 bucket (Hetzner Object Storage in production, MinIO locally via `pnpm db:up`) under `<area>/<ownerId>/<file>`, uploaded with `POST /api/v1/files` and read through short-lived signed URLs (`server/api/storage.ts`, `file-access.ts`). Rows store keys; check them with `keysBelongTo`.
 
 ### Supabase (legacy, until the cutover)
 
