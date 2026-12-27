@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { prisma } from "@nom-nom/db";
 import { auth } from "./auth";
+import { deleteAccount } from "@/server/account/delete-account";
 
 // Sign-in flows end to end through Better Auth's HTTP handler, the way the
 // iOS app and the web admin call it, against the real database.
@@ -84,10 +85,10 @@ describe("email code sign-in", () => {
       data: { id: randomUUID(), ownerId: host.userId, name: "Soup", normalizedName: `soup-${run}` },
     });
     const meal = await prisma.meal.create({
-      data: { id: randomUUID(), recipeId: recipe.id, createdById: host.userId },
+      data: { id: randomUUID(), recipeId: recipe.id, createdBy: host.userId },
     });
     const party = await prisma.party.create({
-      data: { id: randomUUID(), name: "Table", inviteCode: `T${run}`.slice(0, 8).toUpperCase(), createdById: host.userId },
+      data: { id: randomUUID(), name: "Table", inviteCode: `T${run}`.slice(0, 8).toUpperCase(), createdBy: host.userId },
     });
     await prisma.mealInvite.create({ data: { id: randomUUID(), mealId: meal.id, inviterId: host.userId, inviteeEmail: guest } });
     await prisma.partyInvite.create({ data: { id: randomUUID(), partyId: party.id, inviterId: host.userId, inviteeEmail: guest } });
@@ -96,6 +97,10 @@ describe("email code sign-in", () => {
 
     expect(await prisma.mealInvite.count({ where: { mealId: meal.id, inviteeId: userId } })).toBe(1);
     expect(await prisma.partyInvite.count({ where: { partyId: party.id, inviteeId: userId } })).toBe(1);
+    // They land in the inbox like an invite to an existing account would.
+    const inbox = await prisma.notification.findMany({ where: { userId }, orderBy: { kind: "asc" } });
+    expect(inbox.map((n) => n.kind)).toEqual(["rating_request", "party_invite"]);
+    expect(inbox[1].body).toBe(`host-${run} invited you to join Table.`);
   });
 });
 
@@ -124,13 +129,13 @@ describe("deleting an account", () => {
     const recipe = await prisma.recipe.create({
       data: { id: randomUUID(), ownerId: owner.userId, name: "Stew", normalizedName: `stew-${run}` },
     });
-    const meal = await prisma.meal.create({ data: { id: randomUUID(), recipeId: recipe.id, createdById: owner.userId } });
+    const meal = await prisma.meal.create({ data: { id: randomUUID(), recipeId: recipe.id, createdBy: owner.userId } });
     await prisma.mealRating.create({ data: { id: randomUUID(), mealId: meal.id, raterId: owner.userId, reaction: 4 } });
     const shared = await prisma.party.create({
-      data: { id: randomUUID(), name: "Shared", inviteCode: `S${run}`.slice(0, 8).toUpperCase(), createdById: owner.userId },
+      data: { id: randomUUID(), name: "Shared", inviteCode: `S${run}`.slice(0, 8).toUpperCase(), createdBy: owner.userId },
     });
     const alone = await prisma.party.create({
-      data: { id: randomUUID(), name: "Alone", inviteCode: `A${run}`.slice(0, 8).toUpperCase(), createdById: owner.userId },
+      data: { id: randomUUID(), name: "Alone", inviteCode: `A${run}`.slice(0, 8).toUpperCase(), createdBy: owner.userId },
     });
     await prisma.partyMember.createMany({
       data: [
@@ -140,15 +145,16 @@ describe("deleting an account", () => {
       ],
     });
 
-    const result = await call("/delete-user", { body: {}, token: owner.token });
-    expect(result.status).toBe(200);
+    // Better Auth's own route is off: it would skip the photo cleanup.
+    expect((await call("/delete-user", { body: {}, token: owner.token })).status).not.toBe(200);
+    await deleteAccount(owner.userId);
 
     expect(await prisma.user.count({ where: { id: owner.userId } })).toBe(0);
     expect(await prisma.profile.count({ where: { id: owner.userId } })).toBe(0);
-    expect((await prisma.party.findUnique({ where: { id: shared.id } }))?.createdById).toBe(member.userId);
+    expect((await prisma.party.findUnique({ where: { id: shared.id } }))?.createdBy).toBe(member.userId);
     expect(await prisma.party.count({ where: { id: alone.id } })).toBe(0);
     expect((await prisma.recipe.findUnique({ where: { id: recipe.id } }))?.ownerId).toBeNull();
-    expect((await prisma.meal.findUnique({ where: { id: meal.id } }))?.createdById).toBeNull();
+    expect((await prisma.meal.findUnique({ where: { id: meal.id } }))?.createdBy).toBeNull();
     expect(await prisma.mealRating.count({ where: { mealId: meal.id, raterId: null } })).toBe(1);
   });
 });

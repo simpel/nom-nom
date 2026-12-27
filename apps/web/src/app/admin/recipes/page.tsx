@@ -1,47 +1,37 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { prisma } from '@nom-nom/db'
 import RecipesListClient from './RecipesListClient'
 
 export default async function RecipesListPage() {
   await requireAdmin()
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-  const adminSupabase = createSupabaseClient(supabaseUrl, supabaseServiceKey)
+  // `embedding` is Unsupported in Prisma: read only whether it is set.
+  const [recipes, embedded] = await Promise.all([
+    prisma.recipe.findMany({
+      select: {
+        id: true, name: true, cuisine: true, effort: true, serves: true, healthScore: true, healthVerdict: true,
+        recipeKindId: true, cookingMethodId: true, createdAt: true, updatedAt: true,
+        _count: { select: { meals: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.$queryRaw<{ id: string }[]>`select id from recipes where embedding is not null`,
+  ])
+  const hasEmbedding = new Set(embedded.map(r => r.id))
 
-  const { data: recipes, error } = await adminSupabase
-    .from('recipes')
-    .select('id, name, cuisine, effort, serves, embedding, health_score, health_verdict, recipe_kind_id, cooking_method_id, created_at, updated_at')
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    console.error('Error fetching recipes:', error)
-  }
-
-  const { data: meals } = await adminSupabase
-    .from('meals')
-    .select('recipe_id')
-
-  const mealCountMap = new Map<string, number>()
-  if (meals) {
-    meals.forEach(m => {
-      mealCountMap.set(m.recipe_id, (mealCountMap.get(m.recipe_id) || 0) + 1)
-    })
-  }
-
-  const combinedData = (recipes || []).map(r => ({
+  const combinedData = recipes.map(r => ({
     id: r.id,
     name: r.name,
     cuisine: r.cuisine,
     effort: r.effort,
     serves: r.serves,
-    hasEmbedding: r.embedding !== null,
-    healthScore: r.health_score,
-    healthVerdict: r.health_verdict,
-    hasTaxonomy: r.recipe_kind_id !== null && r.cooking_method_id !== null,
-    createdAt: r.created_at,
-    updatedAt: r.updated_at,
-    mealCount: mealCountMap.get(r.id) || 0,
+    hasEmbedding: hasEmbedding.has(r.id),
+    healthScore: r.healthScore,
+    healthVerdict: r.healthVerdict,
+    hasTaxonomy: r.recipeKindId !== null && r.cookingMethodId !== null,
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+    mealCount: r._count.meals,
   }))
 
   return (

@@ -27,7 +27,7 @@ export default function UserDetailClient({ user }: { user: any }) {
       <div className="flex justify-between items-center bg-white p-6 rounded-lg shadow-sm border">
         <div>
           <h1 className="text-3xl font-bold">
-            {user.avatar_emoji ? `${user.avatar_emoji} ` : ''}{user.display_name || [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Unnamed'}
+            {user.display_name || [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Unnamed'}
           </h1>
           <p className="text-gray-500 mt-1">{user.email || 'No email on file'}</p>
           <div className="flex items-center gap-2 mt-2">

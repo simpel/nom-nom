@@ -1,30 +1,20 @@
 import { prisma } from '@nom-nom/db'
 import { requireAdmin } from '@/lib/admin-auth'
+import { listModels } from '@/server/admin/ai'
 import AiConfigForm from './AiConfigForm'
+import type { OpenAIModel } from './ModelSelect'
 
 export const dynamic = 'force-dynamic'
 
-async function getAvailableModels() {
-  // The model list is public; the key (same names the rest of the web app reads) is optional.
-  const apiKey = process.env.VERCEL_AI_GATEWAY || process.env.VERCEL_AI_GATEWAY_KEY
-    || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN
-
+/** OpenAI's model list, or why it is missing. */
+async function getAvailableModels(): Promise<{ models: OpenAIModel[]; note: string | null }> {
   try {
-    const res = await fetch('https://ai-gateway.vercel.sh/v1/models', {
-      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-      cache: 'no-store', // always the Gateway's current list
-    })
-
-    if (!res.ok) {
-      console.error('Failed to fetch AI gateway models:', res.status, await res.text())
-      return []
-    }
-
-    const json = await res.json()
-    return json.data || []
+    const ids = await listModels()
+    if (ids === null) return { models: [], note: 'OPENAI_API_KEY is not set, so the model list cannot be loaded; only saved models are shown.' }
+    return { models: ids.map(id => ({ id })), note: null }
   } catch (error) {
-    console.error('Error fetching AI gateway models:', error)
-    return []
+    console.error('Error fetching OpenAI models:', error)
+    return { models: [], note: 'Could not load the model list from OpenAI; only saved models are shown.' }
   }
 }
 
@@ -37,8 +27,8 @@ export default async function AiConfigPage() {
     updated_at: c.updatedAt.toISOString(),
   }))
 
-  // 2. Fetch available models from Vercel AI Gateway
-  const availableModels = await getAvailableModels()
+  // 2. The models the OpenAI key can use
+  const { models: availableModels, note } = await getAvailableModels()
 
   return (
     <div className="max-w-6xl mx-auto px-8 py-10">
@@ -49,9 +39,9 @@ export default async function AiConfigPage() {
         </p>
       </div>
 
-      {availableModels.length === 0 && (
+      {note && (
         <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Could not load the model list from the AI Gateway; only saved models are shown.
+          {note}
         </div>
       )}
 

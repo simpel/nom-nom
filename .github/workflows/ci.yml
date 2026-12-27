@@ -54,5 +54,12 @@ jobs:
         run: |
           pnpm --filter @nom-nom/db db:seed:dev
           pnpm --filter @nom-nom/db db:seed:dev
-      - name: Sign-in tests (Better Auth against the database)
+      - name: Photo storage (SeaweedFS, standing in for Hetzner Object Storage)
+        run: |
+          docker run -d --name storage -p 9442:8333 chrislusf/seaweedfs:latest \
+            server -s3 -dir=/data -master.volumeSizeLimitMB=64
+          for i in $(seq 1 60); do curl -sf -X PUT http://127.0.0.1:9442/nomnom-files && exit 0; sleep 1; done
+          docker logs storage
+          exit 1
+      - name: API and sign-in tests (against the database and storage)
         run: pnpm --filter web test

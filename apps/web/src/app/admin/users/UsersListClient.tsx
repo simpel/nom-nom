@@ -6,7 +6,6 @@ type UserRow = {
   id: string
   name: string
   email: string | null
-  avatarEmoji: string | null
   photoPath: string | null
   createdAt: string
   onboardingCompletedAt: string | null
@@ -119,7 +118,7 @@ export default function UsersListClient({ initialData }: { initialData: UserRow[
                 <tr key={u.id} className="border-b hover:bg-gray-50 transition-colors">
                   <td className="p-4">
                     <a href={`/admin/users/${u.id}`} className="font-medium text-blue-600 hover:underline">
-                      {u.avatarEmoji ? `${u.avatarEmoji} ` : ''}{u.name}
+                      {u.name}
                     </a>
                     <p className="text-xs text-gray-500 mt-1">{u.email || '—'}</p>
                   </td>

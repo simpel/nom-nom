@@ -8,7 +8,7 @@ type RecipeData = {
   id: string
   name: string
   cuisine: string | null
-  effort: string | null
+  effort: number | null
   serves: number | null
   hasEmbedding: boolean
   healthScore: number | null

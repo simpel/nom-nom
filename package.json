@@ -9,7 +9,7 @@
     "ios": "./scripts/ios-run.sh",
     "ios:install": "./scripts/ios-run.sh --no-launch",
     "check": "turbo run check",
-    "db:up": "docker compose up -d --wait db",
+    "db:up": "docker compose up -d --wait db storage && docker compose up storage-init",
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @nom-nom/db db:generate",
     "db:migrate": "pnpm --filter @nom-nom/db db:migrate",

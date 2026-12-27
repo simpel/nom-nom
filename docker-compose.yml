@@ -1,4 +1,4 @@
-# Local development database (`pnpm db:up`). Production runs on Coolify
+# Local development database and photo storage (`pnpm db:up`). Production runs on Coolify
 # (docker-compose.prod.yml, added at the cutover).
 name: nom-nom
 services:
@@ -18,5 +18,23 @@ services:
       timeout: 3s
       retries: 30
 
+  # S3-compatible photo storage (SeaweedFS), standing in for Hetzner Object
+  # Storage. Open locally: any access key works.
+  storage:
+    image: chrislusf/seaweedfs:latest
+    command: server -s3 -dir=/data -master.volumeSizeLimitMB=64
+    ports:
+      - "127.0.0.1:${S3_PORT:-9442}:8333"
+    volumes:
+      - s3:/data
+
+  # Creates the bucket once storage answers.
+  storage-init:
+    image: curlimages/curl:latest
+    depends_on: [storage]
+    entrypoint: >
+      sh -c "for i in $$(seq 1 60); do curl -sf -X PUT http://storage:8333/nomnom-files && exit 0; sleep 1; done; exit 1"
+
 volumes:
   db:
+  s3:

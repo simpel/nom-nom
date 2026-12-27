@@ -1,75 +1,50 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { prisma } from '@nom-nom/db'
+import { flavorProfile as loadFlavorProfile } from '@/server/admin/flavor-profile'
+import { suggestRecipesForParty } from '@/server/admin/party-suggestions'
+import { asRow, generationLogs, isoDate } from '@/server/admin/rows'
 import PartyDetailClient from './PartyDetailClient'
 
 export default async function PartyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin()
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-  const adminSupabase = createSupabaseClient(supabaseUrl, supabaseServiceKey)
-
   const { id } = await params;
 
-  const { data: party, error: partyError } = await adminSupabase
-    .from('parties')
-    .select('*')
-    .eq('id', id)
-    .single()
-  
-  if (partyError || !party) {
+  const partyRow = await prisma.party.findUnique({ where: { id } }).catch(() => null)
+  if (!partyRow) {
     return <div className="p-8">Party not found</div>
   }
+  const party = asRow(partyRow)
 
-  const { data: membersData } = await adminSupabase
-    .from('party_members')
-    .select('user_id')
-    .eq('party_id', id)
+  const [memberRows, insightRow, mealLinks, flavorProfile, recipeSuggestions, logs] = await Promise.all([
+    prisma.partyMember.findMany({ where: { partyId: id }, select: { user: { select: { id: true, displayName: true } } } }),
+    prisma.partyInsight.findUnique({ where: { partyId: id } }),
+    prisma.mealParty.findMany({
+      where: { partyId: id },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        meal: {
+          select: {
+            id: true, eatenOn: true, effort: true, repeatDesire: true,
+            recipe: { select: { id: true, name: true, cuisine: true, effort: true, healthScore: true } },
+            ratings: { select: { score: true, raterId: true, eaterId: true } },
+          },
+        },
+      },
+    }),
+    loadFlavorProfile('party', id),
+    suggestRecipesForParty(id, 5),
+    generationLogs(id),
+  ])
 
-  const memberIds = membersData?.map(m => m.user_id) || [];
-
-  const { data: membersResult } = memberIds.length > 0
-    ? await adminSupabase
-        .from('profiles')
-        .select('id, display_name')
-        .in('id', memberIds)
-    : { data: [] };
-
-  const members = membersResult || [];
-
-  const { data: insight } = await adminSupabase
-    .from('party_insights')
-    .select('*')
-    .eq('party_id', id)
-    .single()
-
-  const { data: mealsData } = await adminSupabase
-    .from('meal_parties')
-    .select(`
-      meal_id,
-      meals (
-        id,
-        eaten_on,
-        effort,
-        repeat_desire,
-        recipes (
-          id,
-          name,
-          cuisine,
-          effort,
-          health_score
-        ),
-        meal_ratings (
-          score,
-          rater_id,
-          eater_id
-        )
-      )
-    `)
-    .eq('party_id', id)
-    .order('created_at', { ascending: false })
-
-  const meals = mealsData?.map(md => md.meals).filter(Boolean) || [];
+  const members = memberRows.map(m => ({ id: m.user.id, display_name: m.user.displayName }))
+  const insight = insightRow ? asRow(insightRow) : null
+  const meals = mealLinks.map(({ meal: { recipe, ratings, eatenOn, ...meal } }) => ({
+    ...asRow(meal),
+    eaten_on: isoDate(eatenOn),
+    recipes: asRow(recipe),
+    meal_ratings: asRow(ratings),
+  }));
 
   // --- Calculate Advanced Metrics ---
   
@@ -200,11 +175,7 @@ export default async function PartyDetailPage({ params }: { params: Promise<{ id
     });
   }
 
-  // Ingredient flavor profile: server-aggregated over canonicalized ingredients
-  // (see get_flavor_profile / recipe_ingredients_canonical) instead of raw-text stats.
-  const { data: flavorProfile } = await adminSupabase
-    .rpc('get_flavor_profile', { p_scope: 'party', p_id: id })
-
+  // Ingredient flavor profile over canonicalized ingredients (recipe_ingredients_canonical).
   const CATEGORY_LABELS: Record<string, string> = {
     spice: 'Spices', herb: 'Herbs', protein: 'Proteins', produce: 'Produce',
     dairy: 'Dairy', grain: 'Grains', condiment: 'Condiments', other: 'Other',
@@ -256,15 +227,6 @@ export default async function PartyDetailPage({ params }: { params: Promise<{ id
     }
   };
 
-  const { data: recipeSuggestions } = await adminSupabase
-    .rpc('suggest_recipes_for_party', { p_party_id: id, p_match_count: 5 })
-
-  const { data: logs } = await adminSupabase
-    .from('generation_logs')
-    .select('*')
-    .eq('entity_id', id)
-    .order('created_at', { ascending: false })
-
   // Same staleness check the trigger-insight route uses to decide whether a
   // run is needed: has a member/meal/rating change (which bumps parties.updated_at)
   // happened since the insight was last generated?
@@ -278,9 +240,9 @@ export default async function PartyDetailPage({ params }: { params: Promise<{ id
     members,
     meals,
     chartData,
-    logs: logs || [],
+    logs,
     advancedMetrics,
-    recipeSuggestions: recipeSuggestions || []
+    recipeSuggestions
   }
 
   return (

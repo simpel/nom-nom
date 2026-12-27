@@ -1,78 +1,51 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { prisma } from '@nom-nom/db'
+import { flavorProfile as loadFlavorProfile } from '@/server/admin/flavor-profile'
+import { asRow, generationLogs, isPro, isoDate } from '@/server/admin/rows'
 import UserDetailClient from './UserDetailClient'
 
 const DAY_MS = 1000 * 60 * 60 * 24
 
 // meal_ratings.score: 0..1 from every answer the rater gave.
-function ratingScore(score: number | string | null | undefined) {
-  return score == null ? null : Number(score)
+function ratingScore(score: number | null | undefined) {
+  return score == null ? null : score
 }
 
 export default async function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin()
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-  const adminSupabase = createSupabaseClient(supabaseUrl, supabaseServiceKey)
-
   const { id } = await params
 
-  const { data: profile, error: profileError } = await adminSupabase
-    .from('profiles')
-    .select('*')
-    .eq('id', id)
-    .single()
-
-  if (profileError || !profile) {
+  const row = await prisma.profile.findUnique({ where: { id }, include: { user: { select: { email: true } } } }).catch(() => null)
+  if (!row) {
     return <div className="p-8">User not found</div>
   }
+  const { user: account, ...profileRow } = row
+  const profile = asRow(profileRow)
 
-  const { data: authUser } = await adminSupabase.auth.admin.getUserById(id)
+  const recipeFields = { name: true, cuisine: true, effort: true, healthScore: true } as const
+  const [mealRows, ratingRows, partyMemberships, favoriteRows, insightRow, logs, flavor] = await Promise.all([
+    prisma.meal.findMany({
+      where: { createdBy: id },
+      select: { id: true, eatenOn: true, recipe: { select: recipeFields } },
+      orderBy: { eatenOn: 'desc' },
+    }),
+    prisma.mealRating.findMany({
+      where: { raterId: id },
+      select: { mealId: true, score: true, meal: { select: { recipe: { select: recipeFields }, ratings: { select: { score: true } } } } },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.partyMember.findMany({ where: { userId: id }, select: { joinedAt: true, party: { select: { id: true, name: true, isPublic: true } } } }),
+    prisma.recipeFavorite.findMany({ where: { userId: id }, select: { recipe: { select: { id: true, name: true, cuisine: true } } } }),
+    prisma.profileInsight.findUnique({ where: { profileId: id } }),
+    generationLogs(id, 'profile_insight'),
+    loadFlavorProfile('person', id),
+  ])
 
-  const { data: loggedMeals } = await adminSupabase
-    .from('meals')
-    .select('id, eaten_on, recipes ( name, cuisine, effort, health_score )')
-    .eq('created_by', id)
-    .order('eaten_on', { ascending: false })
-
-  const { data: myRatings } = await adminSupabase
-    .from('meal_ratings')
-    .select('meal_id, score, created_at, meals ( eaten_on, recipes ( name, cuisine, effort, health_score ) )')
-    .eq('rater_id', id)
-    .order('created_at', { ascending: false })
-
-  const ratedMealIds = [...new Set((myRatings || []).map(r => r.meal_id))]
-
-  const { data: allRatingsOnThoseMeals } = ratedMealIds.length > 0
-    ? await adminSupabase
-        .from('meal_ratings')
-        .select('meal_id, score')
-        .in('meal_id', ratedMealIds)
-    : { data: [] }
-
-  const { data: partyMemberships } = await adminSupabase
-    .from('party_members')
-    .select('party_id, joined_at, parties ( id, name, is_public )')
-    .eq('user_id', id)
-
-  const { data: favorites } = await adminSupabase
-    .from('recipe_favorites')
-    .select('recipe_id, recipes ( id, name, cuisine )')
-    .eq('user_id', id)
-
-  const { data: insight } = await adminSupabase
-    .from('profile_insights')
-    .select('*')
-    .eq('profile_id', id)
-    .single()
-
-  const { data: logs } = await adminSupabase
-    .from('generation_logs')
-    .select('*')
-    .eq('entity_id', id)
-    .eq('generation_type', 'profile_insight')
-    .order('created_at', { ascending: false })
+  const loggedMeals = mealRows.map(m => ({ id: m.id, eaten_on: isoDate(m.eatenOn), recipes: m.recipe && { ...m.recipe, health_score: m.recipe.healthScore } }))
+  const myRatings = ratingRows.map(r => ({ meal_id: r.mealId, score: Number(r.score), meals: { recipes: r.meal.recipe } }))
+  const allRatingsOnThoseMeals = ratingRows.flatMap(r => r.meal.ratings.map(o => ({ meal_id: r.mealId, score: Number(o.score) })))
+  const insight = insightRow ? asRow(insightRow) : null
 
   // --- Engagement & retention ---
   const mealCount = loggedMeals?.length || 0
@@ -143,10 +116,8 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
     }))
     .sort((a, b) => b.count - a.count)
 
-  // Ingredient flavor profile: server-aggregated over canonicalized ingredients
-  // (see get_flavor_profile / recipe_ingredients_canonical) instead of raw-text stats.
-  const { data: flavorProfile } = await adminSupabase
-    .rpc('get_flavor_profile', { p_scope: 'person', p_id: id })
+  // Ingredient flavor profile over canonicalized ingredients (recipe_ingredients_canonical).
+  const flavorProfile = flavor
 
   const CATEGORY_LABELS: Record<string, string> = {
     spice: 'Spices', herb: 'Herbs', protein: 'Proteins', produce: 'Produce',
@@ -188,30 +159,27 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   }
 
   // --- Subscription / misc ---
-  const isPro = (profile.subscription_status === 'active' || profile.subscription_status === 'canceled')
-    && !!profile.subscription_expires_at
-    && new Date(profile.subscription_expires_at).getTime() > Date.now()
 
-  const parties = (partyMemberships || []).map((pm: any) => ({
-    id: pm.parties?.id,
-    name: pm.parties?.name,
-    isPublic: pm.parties?.is_public,
-    joinedAt: pm.joined_at
-  })).filter((p: any) => p.id)
+  const parties = partyMemberships.map(pm => ({
+    id: pm.party.id,
+    name: pm.party.name,
+    isPublic: pm.party.isPublic,
+    joinedAt: pm.joinedAt.toISOString()
+  }))
 
   const insightNeedsRefresh = !insight || (lastMealDate && new Date(lastMealDate) > new Date(insight.updated_at))
 
   const combinedUser = {
     ...profile,
-    email: authUser?.user?.email || null,
-    isPro,
+    email: account.email,
+    isPro: isPro(row),
     engagement,
     tasteProfile,
     parties,
-    favorites: (favorites || []).map((f: any) => f.recipes).filter(Boolean),
+    favorites: favoriteRows.map(f => f.recipe),
     insight,
     insightNeedsRefresh,
-    logs: logs || []
+    logs
   }
 
   return (

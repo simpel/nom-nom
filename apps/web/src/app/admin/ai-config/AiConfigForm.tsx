@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { updateAiConfig } from './actions'
 import { ALL_FEATURES, DEFAULTS } from './features'
-import ModelSelect, { type GatewayModel } from './ModelSelect'
+import ModelSelect, { type OpenAIModel } from './ModelSelect'
 
 type Config = {
   feature_id: string
@@ -32,7 +32,7 @@ export default function AiConfigForm({
   availableModels,
   currentConfigs,
 }: {
-  availableModels: GatewayModel[]
+  availableModels: OpenAIModel[]
   currentConfigs: Config[]
 }) {
   const [isPending, startTransition] = useTransition()
@@ -58,7 +58,7 @@ export default function AiConfigForm({
         <div>
           <h2 className="text-base font-semibold leading-6 text-gray-900">Feature Configurations</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Models come live from the AI Gateway. A feature without its own model uses the default for its kind.
+            Models come live from OpenAI's model list. A feature without its own model uses the default for its kind.
           </p>
         </div>
         <button
