@@ -1,18 +1,20 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/utils/supabase/client'
+import { authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
+// Admins sign in with an emailed 6-digit code (Better Auth email OTP). Only
+// accounts with role `admin` (ADMIN_EMAILS) get past /admin; anyone else is
+// sent back here.
 export default function LoginPage() {
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [step, setStep] = useState<'email' | 'code'>('email')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ type: 'error' | 'success', text: string } | null>(null)
-
-  const supabase = createClient()
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -20,19 +22,24 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const response = await supabase.auth.signInWithPassword({
-        email,
-        password
-      })
-
-      if (response.error) {
-        setMessage({ type: 'error', text: response.error.message })
+      if (step === 'email') {
+        const { error } = await authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' })
+        if (error) {
+          setMessage({ type: 'error', text: error.message ?? 'Could not send a code.' })
+        } else {
+          setStep('code')
+          setMessage({ type: 'success', text: `We sent a code to ${email}.` })
+        }
       } else {
-        setMessage({ type: 'success', text: 'Login successful! Redirecting...' })
-        window.location.href = '/admin'
+        const { error } = await authClient.signIn.emailOtp({ email, otp: code })
+        if (error) {
+          setMessage({ type: 'error', text: error.message ?? 'That code did not work.' })
+        } else {
+          window.location.href = '/admin'
+        }
       }
-    } catch (e: any) {
-      setMessage({ type: 'error', text: e.message || 'An unexpected error occurred.' })
+    } catch (e: unknown) {
+      setMessage({ type: 'error', text: e instanceof Error ? e.message : 'An unexpected error occurred.' })
     } finally {
       setLoading(false)
     }
@@ -58,7 +65,7 @@ export default function LoginPage() {
         <div className="w-full bg-white border border-slate-200 shadow-sm flex flex-col">
           <div className="p-6 pb-2">
             <p className="text-[15px] leading-relaxed text-slate-600 mb-4">
-              Enter your email and password to log in.
+              {step === 'email' ? 'Enter your email and we will send you a code.' : 'Enter the 6-digit code from the email.'}
             </p>
             {message && (
               <p className={`text-[15px] text-center font-medium mb-4 ${message.type === 'error' ? 'text-red-500' : 'text-green-600'}`}>
@@ -76,23 +83,29 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  readOnly={step === 'code'}
                   required
-                  placeholder="app@nomnom.casa"
+                  placeholder="you@nomnom.casa"
                   className="h-10 text-[15px]"
                 />
               </div>
               
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="h-10 text-[15px]"
-                />
-              </div>
+              {step === 'code' && (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="code">Code</Label>
+                  <Input
+                    id="code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    required
+                    className="h-10 text-[15px]"
+                  />
+                </div>
+              )}
             </div>
             
             <div className="border-t border-slate-200 p-4">
@@ -101,7 +114,7 @@ export default function LoginPage() {
                 className="w-full h-[46px] rounded-none bg-[#1A1A1A] hover:bg-black text-white font-medium text-[15px] border-0"
                 disabled={loading}
               >
-                {loading ? 'Logging in...' : 'Log in'}
+                {loading ? 'One moment…' : step === 'email' ? 'Email me a code' : 'Log in'}
               </Button>
             </div>
           </form>

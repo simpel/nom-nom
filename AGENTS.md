@@ -315,7 +315,8 @@ Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API 
 - **Seed**: `pnpm db:seed` loads the reference data every environment needs (categories, taxonomy terms, rating tags, default AI models) and is safe to re-run. `pnpm db:seed:dev` also loads the dev fixtures (`packages/db/prisma/seed/dev/*.json`) and refuses a non-local database.
 - **Reset**: `pnpm db:reset` drops and re-creates the local database from the migrations; then run `pnpm db:seed:dev`.
 - The Prisma CLI prints which database it targets on every run. Check that line before `db:migrate` or `db:reset`.
-- CI (`ci.yml`) replays every migration from empty, fails if the schema and migrations disagree, and seeds twice.
+- CI (`ci.yml`) replays every migration from empty, fails if the schema and migrations disagree, seeds twice, and runs the web app's integration tests (`pnpm --filter web test`) against that database.
+- **Sign-in is Better Auth** (`apps/web/src/lib/auth.ts`, endpoints under `/api/auth`): 6-digit email codes (Resend; logged locally), Sign in with Apple via the native ID token, bearer tokens for the iOS app, cookies for the web admin. Its hooks call `setUpNewAccount` (profile + claim invites) and `prepareUserDeletion` (party handover) in `packages/db/src/accounts.ts`. Admins are the `ADMIN_EMAILS` addresses (role `admin`); guard admin code with `requireAdmin` / `adminGuard` from `apps/web/src/lib/admin-auth.ts`. The App Store reviewer signs in with `REVIEWER_CODE` and is never an admin. Settings: `apps/web/env.example`.
 
 ### Supabase (legacy, until the cutover)
 

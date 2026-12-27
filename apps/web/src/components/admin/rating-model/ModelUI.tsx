@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { requireAdmin } from '@/utils/supabase/admin-auth'
+import { requireAdmin } from '@/lib/admin-auth'
 import { verdictLabel, type RatingTag } from '@/utils/rating-model'
 
 export const modelHref = {

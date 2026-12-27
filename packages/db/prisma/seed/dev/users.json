@@ -2,7 +2,7 @@
     {
         "id": "e0000000-0000-0000-0000-000000000001",
         "name": "Test Account",
-        "role": "admin",
+        "role": "user",
         "email": "app@nomnom.casa",
         "created_at": "2026-12-27T22:08:25.020339+00:00",
         "email_verified": true

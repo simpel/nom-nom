@@ -13,3 +13,5 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 export * from "../generated/prisma/client";
+
+export { setUpNewAccount, prepareUserDeletion } from "./accounts";

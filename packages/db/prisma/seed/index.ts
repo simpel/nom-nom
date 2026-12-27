@@ -3,7 +3,7 @@
  * taxonomy terms, rating tags, default AI models). Safe to re-run: rows are
  * upserted by key. Production runs it after `migrate deploy`.
  *
- * `pnpm db:seed:dev`: also the dev fixtures in ./dev (11 people, 5 parties,
+ * `pnpm db:seed:dev`: also the dev fixtures in ./dev (11 people, none of them admins: ADMIN_EMAILS decides that; 5 parties,
  * 40 recipes, 58 meals with ratings and notifications). Local databases only.
  * Photo paths in the fixtures point at objects that are not in local storage;
  * the app shows its no-photo fallback for them.

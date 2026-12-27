@@ -1,4 +1,4 @@
-import { adminGuard } from '@/utils/supabase/admin-auth';
+import { adminGuard } from '@/lib/admin-auth';
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';

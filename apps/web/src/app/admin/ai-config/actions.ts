@@ -1,7 +1,7 @@
 'use server'
 
-import { createClient } from '@/utils/supabase/server'
-import { getAdminUser } from '@/utils/supabase/admin-auth'
+import { prisma } from '@nom-nom/db'
+import { getAdminUser } from '@/lib/admin-auth'
 import { revalidatePath } from 'next/cache'
 import { ALL_FEATURES, DEFAULTS } from './features'
 
@@ -9,11 +9,7 @@ const FEATURE_IDS = new Set(ALL_FEATURES.map(f => f.id))
 const DEFAULT_IDS = new Set<string>(DEFAULTS.map(d => d.id))
 
 export async function updateAiConfig(formData: FormData) {
-  // The app check is for a clear error; the ai_feature_configs RLS policies
-  // (public.is_admin()) are what actually stop a non-admin from writing.
   if (!(await getAdminUser())) return { success: false, error: 'Admin access required.' }
-
-  const supabase = await createClient()
 
   // The form holds `model-<id>` -> model id. An empty feature value means "use the default".
   const updates: { feature_id: string; model_name: string | null }[] = []
@@ -31,15 +27,17 @@ export async function updateAiConfig(formData: FormData) {
     updates.push({ feature_id, model_name })
   }
 
-  if (updates.length > 0) {
-    const { error } = await supabase
-      .from('ai_feature_configs')
-      .upsert(updates, { onConflict: 'feature_id' })
-
-    if (error) {
-      console.error('Failed to update AI configs:', error)
-      return { success: false, error: error.message }
-    }
+  try {
+    await prisma.$transaction(updates.map(({ feature_id, model_name }) =>
+      prisma.aiFeatureConfig.upsert({
+        where: { featureId: feature_id },
+        create: { featureId: feature_id, modelName: model_name },
+        update: { modelName: model_name },
+      })
+    ))
+  } catch (error) {
+    console.error('Failed to update AI configs:', error)
+    return { success: false, error: 'Could not save the configuration.' }
   }
 
   revalidatePath('/admin/ai-config')

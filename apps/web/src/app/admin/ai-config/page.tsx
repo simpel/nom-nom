@@ -1,5 +1,5 @@
-import { createClient } from '@/utils/supabase/server'
-import { requireAdmin } from '@/utils/supabase/admin-auth'
+import { prisma } from '@nom-nom/db'
+import { requireAdmin } from '@/lib/admin-auth'
 import AiConfigForm from './AiConfigForm'
 
 export const dynamic = 'force-dynamic'
@@ -30,12 +30,12 @@ async function getAvailableModels() {
 
 export default async function AiConfigPage() {
   await requireAdmin()
-  const supabase = await createClient()
-
-  // 1. Fetch current configs from Postgres
-  const { data: configs, error: configError } = await supabase
-    .from('ai_feature_configs')
-    .select('*')
+  // 1. Current configs, in the row shape the form reads
+  const configs = (await prisma.aiFeatureConfig.findMany()).map(c => ({
+    feature_id: c.featureId,
+    model_name: c.modelName,
+    updated_at: c.updatedAt.toISOString(),
+  }))
 
   // 2. Fetch available models from Vercel AI Gateway
   const availableModels = await getAvailableModels()
@@ -49,11 +49,6 @@ export default async function AiConfigPage() {
         </p>
       </div>
 
-      {configError && (
-        <div className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          Could not read the current configuration ({configError.message}). Sign in again before saving.
-        </div>
-      )}
       {availableModels.length === 0 && (
         <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Could not load the model list from the AI Gateway; only saved models are shown.
@@ -62,7 +57,7 @@ export default async function AiConfigPage() {
 
       <AiConfigForm 
         availableModels={availableModels} 
-        currentConfigs={configs || []} 
+        currentConfigs={configs} 
       />
     </div>
   )

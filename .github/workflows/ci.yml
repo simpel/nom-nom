@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   # Replays every Prisma migration from empty, checks the schema matches them,
-  # then loads the reference data and the dev fixtures.
+  # loads the reference data and the dev fixtures, then runs the web app's
+  # integration tests against that database.
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -53,3 +54,5 @@ jobs:
         run: |
           pnpm --filter @nom-nom/db db:seed:dev
           pnpm --filter @nom-nom/db db:seed:dev
+      - name: Sign-in tests (Better Auth against the database)
+        run: pnpm --filter web test

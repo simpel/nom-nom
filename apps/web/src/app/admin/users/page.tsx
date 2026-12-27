@@ -1,4 +1,4 @@
-import { requireAdmin } from '@/utils/supabase/admin-auth'
+import { requireAdmin } from '@/lib/admin-auth'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import UsersListClient from './UsersListClient'
 
