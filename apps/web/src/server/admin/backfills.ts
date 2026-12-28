@@ -1,39 +1,21 @@
 import { prisma } from "@nom-nom/db";
 import { enqueue } from "@/server/api/jobs";
 import { asGroups, flattenIngredients } from "@/server/recipes/text";
-import { embed, toVector } from "./ai";
 import { analyzeHealth } from "@/server/recipes/health";
 import { saveHealth } from "@/server/recipes/health-save";
 
-/** The text a recipe is embedded from: name, cuisine, ingredients, instructions. */
-export function recipeEmbeddingText(r: { name: string; cuisine: string | null; ingredientGroups: unknown; instructions: string[] }) {
-  let text = r.name;
-  if (r.cuisine) text += `\nCuisine: ${r.cuisine}`;
-  const ingredients = flattenIngredients(asGroups(r.ingredientGroups)).map((i) => i.ingredient).filter(Boolean);
-  if (ingredients.length) text += `\nIngredients: ${ingredients.join(", ")}`;
-  if (r.instructions.length) text += `\nInstructions: ${r.instructions.join(" ")}`;
-  return text;
-}
-
-/** Embeds up to 100 recipes that have no embedding yet. */
+/**
+ * Queues an embedding for up to 100 recipes that have none: the same
+ * embed-recipe job the API queues when a recipe changes, so every embedding
+ * is made from the same text. The worker does the work.
+ */
 export async function backfillRecipeEmbeddings() {
-  const missing = await prisma.$queryRaw<{ id: string }[]>`select id from recipes where embedding is null limit 100`;
-  if (!missing.length) return { updated: 0, message: "All recipes have embeddings" };
-  const recipes = await prisma.recipe.findMany({
-    where: { id: { in: missing.map((r) => r.id) } },
-    select: { id: true, name: true, cuisine: true, ingredientGroups: true, instructions: true },
-  });
-  let updated = 0;
-  for (const recipe of recipes) {
-    try {
-      const vector = await embed(recipeEmbeddingText(recipe));
-      await prisma.$executeRaw`update recipes set embedding = ${toVector(vector)}::vector where id = ${recipe.id}::uuid`;
-      updated++;
-    } catch (error) {
-      console.error(`Embedding failed for recipe ${recipe.id}:`, error);
-    }
-  }
-  return { updated };
+  const missing = await prisma.$queryRaw<{ id: string }[]>`
+    select id from recipes where embedding is null and is_deleted = false limit 100`;
+  if (!missing.length) return { updated: 0, queued: 0, message: "All recipes have embeddings" };
+  for (const { id } of missing) await enqueue("embed-recipe", { recipeId: id });
+  // `updated` kept for the admin UI, which reports it.
+  return { updated: missing.length, queued: missing.length, message: `Queued ${missing.length} recipes for embedding` };
 }
 
 /**
