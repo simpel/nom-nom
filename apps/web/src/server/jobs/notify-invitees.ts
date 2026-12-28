@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@nom-nom/db";
 import { Resend } from "resend";
+import { emailSender } from "@/lib/email-sender";
 import { mealInviteEmail } from "./meal-invite-email-template";
 
 const data = z.object({ mealId: z.uuid(), mealInviteId: z.uuid() });
@@ -63,7 +64,7 @@ export async function run(input: Record<string, unknown>): Promise<void> {
   }
 
   const { error } = await new Resend(key).emails.send(
-    { from: process.env.EMAIL_FROM ?? "Nom Nom <app@nomnom.casa>", to: email, ...message },
+    { ...emailSender(), to: email, ...message },
     { idempotencyKey: `meal-invite/${invite.id}` },
   );
   if (!error) return;
