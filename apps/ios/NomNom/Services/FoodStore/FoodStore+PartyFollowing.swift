@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -35,30 +34,16 @@ extension FoodStore {
 
         // 2. Perform backend persistence
         do {
-            struct RPCFollow: Encodable { let p_party_id: String }
-            try await supabase.rpc("follow_party", params: RPCFollow(p_party_id: party.id.uuidString)).execute()
+            let follower: PartyFollower = try await API.post("/api/v1/parties/\(party.id)/follow", body: API.Empty())
+            if let idx = partyFollowers.firstIndex(where: { $0.id == optimisticFollower.id }) {
+                partyFollowers[idx] = follower
+            }
+            reindex()
             errorMessage = nil
         } catch {
-            do {
-                let follower: PartyFollower = try await supabase
-                    .from("party_followers")
-                    .insert(NewPartyFollower(party_id: party.id, user_id: userID))
-                    .select()
-                    .single()
-                    .execute()
-                    .value
-
-                if let idx = partyFollowers.firstIndex(where: { $0.id == optimisticFollower.id }) {
-                    partyFollowers[idx] = follower
-                }
-                reindex()
-                errorMessage = nil
-            } catch {
-                // If both fail, rollback optimistic state
-                partyFollowers.removeAll { $0.id == optimisticFollower.id }
-                reindex()
-                errorMessage = Self.describe(error)
-            }
+            partyFollowers.removeAll { $0.id == optimisticFollower.id }
+            reindex()
+            errorMessage = Self.describe(error)
         }
     }
 
@@ -72,25 +57,12 @@ extension FoodStore {
 
         // 2. Perform backend persistence
         do {
-            struct RPCUnfollow: Encodable { let p_party_id: String }
-            try await supabase.rpc("unfollow_party", params: RPCUnfollow(p_party_id: party.id.uuidString)).execute()
+            try await API.delete("/api/v1/parties/\(party.id)/follow")
             errorMessage = nil
         } catch {
-            do {
-                try await supabase
-                    .from("party_followers")
-                    .delete()
-                    .eq("party_id", value: party.id.uuidString)
-                    .eq("user_id", value: userID.uuidString)
-                    .execute()
-
-                errorMessage = nil
-            } catch {
-                // If both fail, rollback optimistic state
-                partyFollowers.append(contentsOf: removed)
-                reindex()
-                errorMessage = Self.describe(error)
-            }
+            partyFollowers.append(contentsOf: removed)
+            reindex()
+            errorMessage = Self.describe(error)
         }
     }
 
@@ -130,14 +102,7 @@ extension FoodStore {
                 photo_paths: newPhotoPaths
             )
 
-            let updated: Party = try await supabase
-                .from("parties")
-                .update(patch)
-                .eq("id", value: party.id.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Party = try await API.patch("/api/v1/parties/\(party.id)", body: patch)
 
             replaceLocal(party: updated)
             errorMessage = nil

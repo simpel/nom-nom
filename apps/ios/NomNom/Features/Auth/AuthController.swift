@@ -2,7 +2,6 @@ import AuthenticationServices
 import CryptoKit
 import Foundation
 import Observation
-import Supabase
 
 /// Session state for the whole app.
 ///
@@ -34,7 +33,7 @@ final class AuthController {
     /// A non-error line for the sign-in screen, e.g. confirming the account was deleted.
     var noticeMessage: String?
 
-    private var listener: Task<Void, Never>?
+    @ObservationIgnored private var listener: Task<Void, Never>?
 
     var userID: UUID? {
         if case .signedIn(let id) = phase { return id }
@@ -75,49 +74,46 @@ final class AuthController {
 
     // MARK: - Lifecycle
 
-    /// Starts mirroring the client's session into `phase`.
+    /// Restores a previous sign-in on launch and listens for the server
+    /// rejecting the session later (`API` posts `.apiSessionExpired` on a 401).
     ///
-    /// `authStateChanges` emits `.initialSession` as soon as it is subscribed to,
-    /// which is what restores a previous sign-in on launch, so there is no separate
-    /// "do we have a session" query to make.
+    /// A stored token is checked with `get-session` before the tabs show, so an
+    /// expired or revoked session lands on sign-in instead of failing every
+    /// request. Offline, the stored session is trusted until the server says no.
     func start() {
         guard listener == nil else { return }
         listener = Task { [weak self] in
-            // Actively resolve the persisted session first to avoid race condition on launch
-            do {
-                let initialSession = try await supabase.auth.session
-                if !initialSession.isExpired {
-                    self?.phase = .signedIn(userID: initialSession.user.id)
-                    self?.step = .email
-                } else {
-                    self?.phase = .signedOut
-                }
-            } catch {
-                self?.phase = .signedOut
+            await self?.restoreSession()
+            for await _ in NotificationCenter.default.notifications(named: .apiSessionExpired) {
+                self?.completeSignOut()
             }
+        }
+    }
 
-            for await (event, session) in supabase.auth.authStateChanges {
-                guard let self else { return }
-                switch event {
-                case .signedOut:
-                    self.phase = .signedOut
-                    self.step = .email
-                case .initialSession:
-                    if let session, !session.isExpired {
-                        self.phase = .signedIn(userID: session.user.id)
-                        self.step = .email
-                    }
-                default:
-                    // A stored session can come back already expired; treating that
-                    // as signed in shows the tabs and then fails every request.
-                    if let session, !session.isExpired {
-                        self.phase = .signedIn(userID: session.user.id)
-                        self.step = .email
-                    } else {
-                        self.phase = .signedOut
-                    }
-                }
+    private func restoreSession() async {
+        #if DEBUG
+        // Headless runs can't type a code: `-dev-token <token>` signs in with a
+        // token from the local server (see DevSelfCheck). Compiled out of release.
+        if let token = LaunchArgumentsParser.parse().devToken { TokenStore.save(token) }
+        #endif
+        guard TokenStore.token != nil else {
+            phase = .signedOut
+            return
+        }
+        do {
+            let current: AuthSession? = try await API.get("/api/auth/get-session")
+            if let current {
+                completeSignIn(userID: current.user.id)
+                SessionCache.userID = current.user.id
+            } else {
+                TokenStore.clear()
+                completeSignOut()
             }
+        } catch APIError.offline {
+            if let id = SessionCache.userID { completeSignIn(userID: id) } else { phase = .signedOut }
+        } catch {
+            TokenStore.clear()
+            completeSignOut()
         }
     }
 

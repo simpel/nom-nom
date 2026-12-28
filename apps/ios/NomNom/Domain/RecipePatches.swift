@@ -1,6 +1,7 @@
 import Foundation
 
-/// Insert payload for Supabase `recipes` table.
+/// Body for `POST /api/v1/recipes`. The server sets the owner and ignores the
+/// columns it owns (normalized name, health score, deleted flag).
 struct NewRecipe: Encodable {
     let owner_id: UUID?
     let name: String

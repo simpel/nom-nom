@@ -1,8 +1,7 @@
 import Foundation
-import Supabase
 
 /// Fetches the same server-aggregated ingredient taste profile the web admin dashboards
-/// render (`get_flavor_profile`), so this app doesn't recompute loved/polarizing/disliked
+/// render (`GET /api/v1/recipes/flavor-profile`, the old `get_flavor_profile`), so this app doesn't recompute loved/polarizing/disliked
 /// stats itself from raw ingredient text.
 extension FoodStore {
 
@@ -17,15 +16,9 @@ extension FoodStore {
     }
 
     private func fetchFlavorProfile(scope: String, id: UUID) async throws -> [FlavorProfileEntry] {
-        struct Params: Encodable {
-            let p_scope: String
-            let p_id: UUID
-        }
         do {
-            return try await supabase
-                .rpc("get_flavor_profile", params: Params(p_scope: scope, p_id: id))
-                .execute()
-                .value
+            return try await API.get("/api/v1/recipes/flavor-profile",
+                                     query: ["scope": scope, "id": id.uuidString.lowercased()])
         } catch {
             Self.log.error("Failed to fetch flavor profile (scope: \(scope, privacy: .public)): \(error.localizedDescription)")
             throw error

@@ -13,7 +13,7 @@ extension PhotoStripEditor {
     /// a photo of your own takes the AI photo back out.
     init(
         draft: Binding<FoodStore.PhotosDraft>,
-        bucket: String = SupabaseConfig.photoBucket,
+        bucket: String = StorageArea.photoBucket,
         maxCount: Int = FoodStore.PhotosDraft.maxCount,
         generatesAIPhoto: Binding<Bool>? = nil,
         onSelect: @escaping (Int) -> Void
@@ -66,7 +66,7 @@ extension PhotoStripEditor {
     ) {
         let draft = recipeDraft.wrappedValue
         let stored = draft.existingPhotoPaths.map {
-            PhotoStripEditorItem(id: "existing:\($0)", source: .remote(path: $0, bucket: SupabaseConfig.recipeBucket))
+            PhotoStripEditorItem(id: "existing:\($0)", source: .remote(path: $0, bucket: StorageArea.recipeBucket))
         }
         let added = draft.addedPhotoData.enumerated().map {
             PhotoStripEditorItem(id: "added:\($0.offset):\($0.element.hashValue)", source: .data($0.element))

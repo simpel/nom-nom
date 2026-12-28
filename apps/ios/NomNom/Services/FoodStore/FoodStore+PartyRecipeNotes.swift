@@ -1,16 +1,12 @@
 import Foundation
-import Supabase
 
 /// One note per party per recipe (`party_recipe_notes`): what a table has
 /// learned about a recipe. Written from the meal score sheet's tips, shown and edited on
 /// the recipe.
 extension FoodStore {
 
-    private struct NoteUpsert: Encodable {
-        let party_id: UUID
-        let recipe_id: UUID
+    private struct NoteBody: Encodable {
         let body: String
-        let updated_by: UUID
     }
 
     func partyRecipeNote(recipeID: UUID, partyID: UUID) -> PartyRecipeNote? {
@@ -20,12 +16,9 @@ extension FoodStore {
     /// Every party's note on this recipe the user can read (RLS keeps it to their parties).
     func loadPartyRecipeNotes(recipeID: UUID) async {
         do {
-            let notes: [PartyRecipeNote] = try await supabase
-                .from("party_recipe_notes")
-                .select()
-                .eq("recipe_id", value: recipeID.uuidString)
-                .execute()
-                .value
+            let notes: [PartyRecipeNote] = try await API.get(
+                "/api/v1/parties/recipe-notes", query: ["recipe_id": recipeID.uuidString.lowercased()]
+            )
             partyRecipeNotes.removeAll { $0.recipeID == recipeID }
             partyRecipeNotes.append(contentsOf: notes)
         } catch {
@@ -39,24 +32,12 @@ extension FoodStore {
         let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             if trimmed.isEmpty {
-                try await supabase
-                    .from("party_recipe_notes")
-                    .delete()
-                    .eq("party_id", value: partyID.uuidString)
-                    .eq("recipe_id", value: recipeID.uuidString)
-                    .execute()
+                try await API.delete("/api/v1/parties/\(partyID)/recipe-notes/\(recipeID)")
                 partyRecipeNotes.removeAll { $0.recipeID == recipeID && $0.partyID == partyID }
             } else {
-                let saved: PartyRecipeNote = try await supabase
-                    .from("party_recipe_notes")
-                    .upsert(
-                        NoteUpsert(party_id: partyID, recipe_id: recipeID, body: trimmed, updated_by: userID),
-                        onConflict: "party_id,recipe_id"
-                    )
-                    .select()
-                    .single()
-                    .execute()
-                    .value
+                let saved: PartyRecipeNote = try await API.put(
+                    "/api/v1/parties/\(partyID)/recipe-notes/\(recipeID)", body: NoteBody(body: trimmed)
+                )
                 partyRecipeNotes.removeAll { $0.recipeID == recipeID && $0.partyID == partyID }
                 partyRecipeNotes.append(saved)
             }

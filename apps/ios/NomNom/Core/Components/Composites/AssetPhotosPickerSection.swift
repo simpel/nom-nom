@@ -7,7 +7,7 @@ struct AssetPhotosPickerSection: View {
     @Binding var draft: FoodStore.PhotosDraft
     var title: String = "Photos"
     var caption: String? = "Optional"
-    var bucket: String = SupabaseConfig.photoBucket
+    var bucket: String = StorageArea.photoBucket
     var maxCount: Int = FoodStore.PhotosDraft.maxCount
     /// Offers "Generate with AI" (recipe covers): true while an AI photo will be made on save.
     var generatesAIPhoto: Binding<Bool>?

@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// ```swift
 /// MediaViewerSheet(.paths(meal.photoPaths), startIndex: index)
-/// MediaViewerSheet(.paths(recipe.recipePhotoPaths, bucket: SupabaseConfig.recipeBucket), startIndex: index, title: "Recipe page")
+/// MediaViewerSheet(.paths(recipe.recipePhotoPaths, bucket: StorageArea.recipeBucket), startIndex: index, title: "Recipe page")
 /// MediaViewerSheet(.photosDraft(draft, bucket: bucket), startIndex: index)
 /// ```
 struct MediaViewerSheet: View {

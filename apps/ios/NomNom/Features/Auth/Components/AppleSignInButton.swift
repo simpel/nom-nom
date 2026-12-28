@@ -6,7 +6,7 @@ import SwiftUI
 /// Standard "Sign in with Apple" black button.
 ///
 /// Requests identity token with secure SHA256 hashed nonce and forwards credentials
-/// to `AuthController` for Supabase authentication.
+/// to `AuthController`, which signs in with Better Auth.
 struct AppleSignInButton: View {
     @Environment(AuthController.self) private var auth
     @State private var currentNonce: String?

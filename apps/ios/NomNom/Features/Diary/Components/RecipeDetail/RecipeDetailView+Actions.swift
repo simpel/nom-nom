@@ -1,5 +1,4 @@
 import SwiftUI
-import Supabase
 
 // Loading, toolbar and owner actions for RecipeDetailView.
 extension RecipeDetailView {
@@ -66,13 +65,7 @@ extension RecipeDetailView {
             isLoadingRemote = true
             defer { isLoadingRemote = false }
             do {
-                let fetched: Recipe = try await supabase
-                    .from("recipes")
-                    .select()
-                    .eq("id", value: recipeID.uuidString)
-                    .single()
-                    .execute()
-                    .value
+                let fetched: Recipe = try await API.get("/api/v1/recipes/\(recipeID.uuidString.lowercased())")
                 store.upsertLocal(recipe: fetched)
                 fallbackRecipe = fetched
             } catch {
@@ -95,7 +88,7 @@ extension RecipeDetailView {
         }
 
         if let photoPath = self.recipe?.photoPaths.first ?? self.recipe?.recipePhotoPaths.first {
-            if let data = await PhotoCache.shared.data(for: photoPath, bucket: SupabaseConfig.recipeBucket),
+            if let data = await PhotoCache.shared.data(for: photoPath, bucket: StorageArea.recipeBucket),
                let uiImage = UIImage(data: data) {
                 shareImage = Image(uiImage: uiImage)
             }

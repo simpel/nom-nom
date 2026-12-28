@@ -1,24 +1,19 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
-    // MARK: - Category Management (Triggers in Supabase Handle Photos)
+    // MARK: - Category Management (the server generates and cleans up photos)
 
-    struct NewCategoryPayload: Encodable {
-        let slug: String
+    private struct CategoryNameBody: Encodable {
         let name: String
-        let photo_path: String?
     }
 
-    struct UpdateCategoryPayload: Encodable {
-        let slug: String?
-        let name: String?
-        let photo_path: String?
-        let updated_at: String
+    private struct RecipeCuisinePatch: Encodable {
+        let cuisine: String?
     }
 
-    /// Creates a new culinary category in Postgres. Supabase DB triggers automatically generate its photo.
+    /// Creates a category (`POST /api/v1/categories`), or returns the one with the
+    /// same slug. The server queues its photo.
     @discardableResult
     func createCategory(name: String) async throws -> CategoryRecord {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -26,43 +21,27 @@ extension FoodStore {
             throw NSError(domain: "NomNom", code: 400, userInfo: [NSLocalizedDescriptionKey: "Category name cannot be empty"])
         }
 
-        let slug = trimmed
-            .lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { !$0.isEmpty }
-            .joined(separator: "-")
-
+        let slug = Self.categorySlug(trimmed)
         if let existing = categories.first(where: { $0.slug.lowercased() == slug }) {
             return existing
         }
 
-        let payload = NewCategoryPayload(slug: slug, name: trimmed, photo_path: nil)
-        let inserted: CategoryRecord = try await supabase
-            .from("categories")
-            .insert(payload)
-            .select()
-            .single()
-            .execute()
-            .value
-
-        categories.append(inserted)
+        let inserted: CategoryRecord = try await API.post("/api/v1/categories", body: CategoryNameBody(name: trimmed))
+        if !categories.contains(where: { $0.id == inserted.id }) {
+            categories.append(inserted)
+        }
         return inserted
     }
 
-    /// Updates category name/slug in Postgres. Supabase DB triggers automatically handle photo replacement.
+    /// Renames a category (`PATCH /api/v1/categories/:id`). A new slug drops the old
+    /// photo and queues a new one on the server.
     func updateCategory(id: UUID, newName: String) async throws {
         guard let index = categories.firstIndex(where: { $0.id == id }) else { return }
         let oldCategory = categories[index]
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
-        let newSlug = trimmed
-            .lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { !$0.isEmpty }
-            .joined(separator: "-")
-
-        let slugChanged = oldCategory.slug != newSlug
+        let slugChanged = oldCategory.slug != Self.categorySlug(trimmed)
 
         // If slug changed, clear local cache for the old path
         if slugChanged, let oldPath = oldCategory.photoPath {
@@ -70,62 +49,45 @@ extension FoodStore {
             categoryPhotoPaths.removeValue(forKey: oldCategory.slug.lowercased())
         }
 
-        // Update category record in database (setting photo_path to nil if slug changed triggers generation)
-        let payload = UpdateCategoryPayload(
-            slug: newSlug,
-            name: trimmed,
-            photo_path: slugChanged ? nil : oldCategory.photoPath,
-            updated_at: ISO8601DateFormatter().string(from: .now)
+        let updated: CategoryRecord = try await API.patch(
+            "/api/v1/categories/\(id.uuidString.lowercased())",
+            body: CategoryNameBody(name: trimmed)
         )
-
-        let updated: CategoryRecord = try await supabase
-            .from("categories")
-            .update(payload)
-            .eq("id", value: id.uuidString)
-            .select()
-            .single()
-            .execute()
-            .value
-
-        categories[index] = updated
+        if let index = categories.firstIndex(where: { $0.id == id }) {
+            categories[index] = updated
+        }
 
         // Update any recipes that were using the old category name or slug
         if slugChanged {
-            struct RecipeCuisinePatch: Encodable {
-                let cuisine: String?
-            }
             for recipe in recipes where recipe.ownerID == userID && (recipe.cuisine?.lowercased() == oldCategory.slug.lowercased() || recipe.cuisine == oldCategory.name) {
-                if let updatedRecipe: Recipe = try? await supabase
-                    .from("recipes")
-                    .update(RecipeCuisinePatch(cuisine: trimmed))
-                    .eq("id", value: recipe.id.uuidString)
-                    .select()
-                    .single()
-                    .execute()
-                    .value {
+                if let updatedRecipe: Recipe = try? await API.patch(
+                    "/api/v1/recipes/\(recipe.id.uuidString.lowercased())",
+                    body: RecipeCuisinePatch(cuisine: trimmed)
+                ) {
                     upsertLocal(recipe: updatedRecipe)
                 }
             }
         }
     }
 
-    /// Deletes a category from Postgres. Supabase DB triggers automatically clean up the photo from storage.
+    /// Deletes a category (`DELETE /api/v1/categories/:id`, admins only). The server
+    /// removes its photo.
     func deleteCategory(id: UUID) async throws {
-        guard let index = categories.firstIndex(where: { $0.id == id }) else { return }
-        let category = categories[index]
+        guard let category = categories.first(where: { $0.id == id }) else { return }
+
+        try await API.delete("/api/v1/categories/\(id.uuidString.lowercased())")
 
         if let path = category.photoPath {
             PhotoCache.shared.forget(path)
         }
         categoryPhotoPaths.removeValue(forKey: category.slug.lowercased())
+        categories.removeAll { $0.id == id }
+    }
 
-        // Delete from database — Postgres trigger 'category_photo_cleanup_trigger' deletes storage object
-        try await supabase
-            .from("categories")
-            .delete()
-            .eq("id", value: id.uuidString)
-            .execute()
-
-        categories.remove(at: index)
+    private static func categorySlug(_ name: String) -> String {
+        name.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: "-")
     }
 }

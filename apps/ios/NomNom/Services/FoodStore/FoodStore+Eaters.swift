@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -7,15 +6,10 @@ extension FoodStore {
         let trimmed = name.trimmedName
         guard !trimmed.isEmpty else { return }
         do {
-            let created: Eater = try await supabase
-                .from("eaters")
-                .insert(NewEater(owner_id: userID,
-                                 name: trimmed,
-                                 sort_index: (myEaters.map(\.sortIndex).max() ?? -1) + 1))
-                .select()
-                .single()
-                .execute()
-                .value
+            let created: Eater = try await API.post("/api/v1/eaters",
+                                                    body: NewEater(owner_id: userID,
+                                                                   name: trimmed,
+                                                                   sort_index: (myEaters.map(\.sortIndex).max() ?? -1) + 1))
             eaters.append(created)
             reindex()
             errorMessage = nil
@@ -26,16 +20,10 @@ extension FoodStore {
 
     func update(eater: Eater) async {
         do {
-            let updated: Eater = try await supabase
-                .from("eaters")
-                .update(EaterPatch(name: eater.name.trimmedName,
-                                   is_active: eater.isActive,
-                                   sort_index: eater.sortIndex))
-                .eq("id", value: eater.id.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Eater = try await API.patch("/api/v1/eaters/\(eater.id.uuidString.lowercased())",
+                                                     body: EaterPatch(name: eater.name.trimmedName,
+                                                                      is_active: eater.isActive,
+                                                                      sort_index: eater.sortIndex))
             if let index = eaters.firstIndex(where: { $0.id == updated.id }) {
                 eaters[index] = updated
             }
@@ -52,11 +40,20 @@ extension FoodStore {
         await update(eater: deactivated)
     }
 
+    /// Sets the order of the viewer's eaters in one call (sort_index 0, 1, 2…).
     func reorderEaters(_ ordered: [Eater]) async {
-        for (index, eater) in ordered.enumerated() where eater.sortIndex != index {
-            var moved = eater
-            moved.sortIndex = index
-            await update(eater: moved)
+        guard ordered.enumerated().contains(where: { $0.element.sortIndex != $0.offset }) else { return }
+        do {
+            let updated: [Eater] = try await API.put(
+                "/api/v1/eaters/order", body: ["ids": ordered.map { $0.id.uuidString.lowercased() }]
+            )
+            for eater in updated {
+                if let index = eaters.firstIndex(where: { $0.id == eater.id }) { eaters[index] = eater }
+            }
+            reindex()
+            errorMessage = nil
+        } catch {
+            errorMessage = Self.describe(error)
         }
     }
 }

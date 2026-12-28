@@ -31,7 +31,7 @@ struct MealDetailHeader: View {
         Avatar(
             name: store.recipeName(forMeal: meal),
             photoPath: meal.photoPath,
-            bucket: SupabaseConfig.photoBucket,
+            bucket: StorageArea.photoBucket,
             assetName: Cuisine.assetImageName(for: store.recipe(meal.recipeID)?.cuisine),
             decorative: true
         )

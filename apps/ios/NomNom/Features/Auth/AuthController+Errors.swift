@@ -4,8 +4,8 @@ import Foundation
 
 extension AuthController {
     /// A failed deletion is worth its own wording. The generic handler below is
-    /// tuned for GoTrue's sign-in errors and would render a function failure as
-    /// "Edge Function returned a non-2xx status code: 500", which tells a person
+    /// tuned for sign-in errors and would render a server failure as a bare
+    /// status, which tells a person
     /// nothing about whether their account still exists. It does.
     static func describeDeletion(_ error: Error) -> String {
         let text = error.localizedDescription.lowercased()
@@ -20,7 +20,7 @@ extension AuthController {
         return "Couldn't delete your account — it's still there. Please try again."
     }
 
-    /// GoTrue's raw messages are aimed at developers. These are the three a person
+    /// The auth server's raw messages are aimed at developers. These are the three a person
     /// hits in normal use.
     static func describe(_ error: Error) -> String {
         let text = error.localizedDescription.lowercased()
@@ -32,7 +32,7 @@ extension AuthController {
         }
         if text.contains("could not connect") || text.contains("offline")
             || text.contains("network") || text.contains("connection") {
-            return "Can't reach the server. Check that Supabase is running."
+            return "Can't reach the server. Check your connection and try again."
         }
         return error.localizedDescription
     }

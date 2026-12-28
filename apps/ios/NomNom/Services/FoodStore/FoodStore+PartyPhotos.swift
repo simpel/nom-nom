@@ -1,29 +1,23 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
-    /// Uploads photos to the party bucket under `<party>/<uuid>.jpg` and returns their paths.
+    /// Uploads photos under `party-photos/<party>/…` and returns their keys.
     func uploadPartyPhotos(_ photos: [Data], partyID: UUID) async throws -> [String] {
         var paths: [String] = []
         for data in photos {
             guard let prepared = PhotoTools.prepare(data) else { continue }
-            let path = "\(partyID.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
-            _ = try await supabase.storage
-                .from(SupabaseConfig.partyBucket)
-                .upload(path, data: prepared, options: FileOptions(contentType: "image/jpeg"))
+            let path = try await API.upload(prepared, area: StorageArea.partyBucket, ownerID: partyID)
             PhotoCache.shared.put(prepared, for: path)
             paths.append(path)
         }
         return paths
     }
 
-    /// Resolves a photos draft to the party's new `photo_paths`: removed paths are
-    /// deleted from storage, added photos uploaded, order kept.
+    /// Resolves a photos draft to the party's new `photo_paths`: added photos uploaded,
+    /// order kept. Removed ones are deleted by the server when the PATCH drops them.
     func resolvePartyPhotos(_ draft: PhotosDraft, for party: Party) async throws -> [String] {
-        for path in draft.removedPaths {
-            await deletePartyObject(path)
-        }
+        for path in draft.removedPaths { PhotoCache.shared.forget(path) }
         var paths: [String] = []
         for item in draft.items {
             switch item {
@@ -43,14 +37,7 @@ extension FoodStore {
         do {
             let added = try await uploadPartyPhotos(Array(photos.prefix(room)), partyID: party.id)
             guard !added.isEmpty else { return }
-            let updated: Party = try await supabase
-                .from("parties")
-                .update(PartyPatch(photo_paths: party.photoPaths + added))
-                .eq("id", value: party.id.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Party = try await API.patch("/api/v1/parties/\(party.id)", body: PartyPatch(photo_paths: party.photoPaths + added))
             replaceLocal(party: updated)
             errorMessage = nil
         } catch {
@@ -76,28 +63,13 @@ extension FoodStore {
                 guard !paths.isEmpty else { return }
                 dropped.append(paths.removeFirst())
             }
-            let updated: Party = try await supabase
-                .from("parties")
-                .update(PartyPatch(photo_paths: paths))
-                .eq("id", value: party.id.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Party = try await API.patch("/api/v1/parties/\(party.id)", body: PartyPatch(photo_paths: paths))
+            // The server deletes the photos the PATCH dropped.
             replaceLocal(party: updated)
-            for path in dropped { await deletePartyObject(path) }
+            for path in dropped { PhotoCache.shared.forget(path) }
             errorMessage = nil
         } catch {
             errorMessage = Self.describe(error)
-        }
-    }
-
-    func deletePartyObject(_ path: String) async {
-        PhotoCache.shared.forget(path)
-        do {
-            _ = try await supabase.storage.from(SupabaseConfig.partyBucket).remove(paths: [path])
-        } catch {
-            Self.log.error("could not remove party photo \(path, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }
     }
 

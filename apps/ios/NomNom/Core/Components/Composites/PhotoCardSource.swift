@@ -5,7 +5,7 @@ import UIKit
 /// photo → cuisine category photo → the `sunken` no-photo tile.
 enum PhotoCardSource {
     /// Stored photos; the first is shown. `cuisine` picks the category fallback.
-    case remote(paths: [String], bucket: String = SupabaseConfig.photoBucket, cuisine: String? = nil)
+    case remote(paths: [String], bucket: String = StorageArea.photoBucket, cuisine: String? = nil)
     /// A picture already in memory (a fresh capture or a draft).
     case image(UIImage)
     /// Raw image bytes (a PhotosPicker draft); nil falls back to the cuisine photo.
@@ -18,7 +18,7 @@ enum PhotoCardSource {
     case none(cuisine: String? = nil)
 
     /// One stored photo.
-    static func remote(path: String?, bucket: String = SupabaseConfig.photoBucket, cuisine: String? = nil) -> PhotoCardSource {
+    static func remote(path: String?, bucket: String = StorageArea.photoBucket, cuisine: String? = nil) -> PhotoCardSource {
         .remote(paths: path.map { [$0] } ?? [], bucket: bucket, cuisine: cuisine)
     }
 
@@ -39,7 +39,7 @@ enum PhotoCardSource {
             let isGenerating = paths.isEmpty && store?.generatingPhotoRecipeIDs.contains(recipe.id) == true
             return PhotoCardResolvedSource(
                 path: path,
-                bucket: inRecipeBucket ? SupabaseConfig.recipeBucket : SupabaseConfig.photoBucket,
+                bucket: inRecipeBucket ? StorageArea.recipeBucket : StorageArea.photoBucket,
                 cuisine: recipe.cuisine,
                 isGenerating: isGenerating
             )
@@ -47,7 +47,7 @@ enum PhotoCardSource {
             let isGenerating = meal.photoPaths.isEmpty && store?.generatingPhotoMealIDs.contains(meal.id) == true
             return PhotoCardResolvedSource(
                 path: meal.photoPaths.first,
-                bucket: SupabaseConfig.photoBucket,
+                bucket: StorageArea.photoBucket,
                 cuisine: store?.recipe(meal.recipeID)?.cuisine,
                 isGenerating: isGenerating
             )
@@ -61,7 +61,7 @@ enum PhotoCardSource {
 struct PhotoCardResolvedSource: Equatable {
     var image: UIImage?
     var path: String?
-    var bucket: String = SupabaseConfig.photoBucket
+    var bucket: String = StorageArea.photoBucket
     var cuisine: String?
     var isGenerating: Bool = false
 

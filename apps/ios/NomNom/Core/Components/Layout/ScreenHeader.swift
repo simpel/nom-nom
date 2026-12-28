@@ -169,7 +169,7 @@ private struct ScreenHeaderGallery: View {
                     ScreenHeader(
                         "The Friday Feast Club",
                         summary: "A weekly gathering of home cooks, every Friday night.",
-                        avatar: Avatar(name: "The Friday Feast Club", bucket: SupabaseConfig.partyBucket),
+                        avatar: Avatar(name: "The Friday Feast Club", bucket: StorageArea.partyBucket),
                         actions: [.init(title: "Add meal") {}]
                     )
                     ScreenHeader(

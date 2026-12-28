@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 /// Extracted recipe structure returned by the AI parsing service.
 struct ParsedRecipeResult: Decodable {
@@ -74,7 +73,7 @@ extension FoodStore {
         let images: [ImageInput]
     }
 
-    /// Calls the `parse-recipe` edge function via Vercel AI Gateway with multiple photo inputs.
+    /// Reads a recipe off one or more photos (`POST /api/v1/ai/parse-recipe`).
     func parseRecipeFromPhotos(_ photoDataList: [Data]) async throws -> ParsedRecipeResult {
         let imagesPayload = photoDataList.map { data in
             ParseRecipePayload.ImageInput(
@@ -85,12 +84,11 @@ extension FoodStore {
 
         let payload = ParseRecipePayload(images: imagesPayload)
 
-        let result: ParsedRecipeResult = try await supabase.functions.invoke(
-            "parse-recipe",
-            options: FunctionInvokeOptions(body: payload)
-        )
-
-        return result
+        do {
+            return try await API.post("/api/v1/ai/parse-recipe", body: payload)
+        } catch let error as APIError where error.code == "ai_failed" {
+            throw StoreError(errorDescription: "Could not clearly identify a recipe in these photos. Try taking well-lit photos closer to the text.")
+        }
     }
 
     struct GenerateRecipeImagePayload: Encodable {
@@ -122,7 +120,7 @@ extension FoodStore {
         }
     }
 
-    /// Invokes the `generate-recipe-photo` Edge Function to create an editorial photo for an unphotographed recipe.
+    /// Asks `POST /api/v1/ai/generate-recipe-photo` for an editorial photo for an unphotographed recipe.
     @discardableResult
     func generateRecipeImage(for recipe: Recipe) async throws -> GenerateRecipeImageResult {
         generatingPhotoRecipeIDs.insert(recipe.id)
@@ -130,7 +128,7 @@ extension FoodStore {
         Self.log.info("Generating AI recipe image for '\(recipe.name, privacy: .public)' (id: \(recipe.id, privacy: .public))")
 
         let payload = GenerateRecipeImagePayload(
-            recipe_id: recipe.id.uuidString,
+            recipe_id: recipe.id.uuidString.lowercased(),
             expected_cover: (self.recipe(recipe.id) ?? recipe).photoPaths.first ?? "",
             name: recipe.name,
             cuisine: recipe.cuisine,
@@ -138,10 +136,7 @@ extension FoodStore {
             instructions: recipe.instructions
         )
 
-        let result: GenerateRecipeImageResult = try await supabase.functions.invoke(
-            "generate-recipe-photo",
-            options: FunctionInvokeOptions(body: payload)
-        )
+        let result: GenerateRecipeImageResult = try await API.post("/api/v1/ai/generate-recipe-photo", body: payload)
 
         // A photo the person picked meanwhile cancelled this; it must not be covered.
         try Task.checkCancellation()

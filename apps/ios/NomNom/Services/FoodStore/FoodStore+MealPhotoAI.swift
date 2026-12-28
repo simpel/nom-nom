@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
     struct GenerateMealImagePayload: Encodable {
@@ -10,9 +9,10 @@ extension FoodStore {
         let instructions: [String]
     }
 
-    /// Invokes `generate-meal-photo`: the meal's recipe plated and laid for eating
-    /// (cutlery, a napkin and a drink) on the same oak table as recipe photos. The function
-    /// saves it to `meal-photos` and puts it first in `meals.photo_paths`.
+    /// `POST /api/v1/ai/generate-meal-photo`: the meal's recipe plated and laid for eating
+    /// (cutlery, a napkin and a drink) on the same oak table as recipe photos. The server
+    /// saves it under `meal-photos/<meal>/` and puts it first in `meals.photo_paths`.
+    /// It reads only `meal_id`; the rest of the payload is ignored.
     @discardableResult
     func generateMealImage(for meal: Meal, recipe: Recipe) async throws -> GenerateRecipeImageResult {
         generatingPhotoMealIDs.insert(meal.id)
@@ -20,17 +20,14 @@ extension FoodStore {
         Self.log.info("Generating AI meal image for meal \(meal.id, privacy: .public) ('\(recipe.name, privacy: .public)')")
 
         let payload = GenerateMealImagePayload(
-            meal_id: meal.id.uuidString,
+            meal_id: meal.id.uuidString.lowercased(),
             name: meal.title ?? recipe.name,
             cuisine: recipe.cuisine,
             ingredient_groups: recipe.ingredientGroups,
             instructions: recipe.instructions
         )
 
-        let result: GenerateRecipeImageResult = try await supabase.functions.invoke(
-            "generate-meal-photo",
-            options: FunctionInvokeOptions(body: payload)
-        )
+        let result: GenerateRecipeImageResult = try await API.post("/api/v1/ai/generate-meal-photo", body: payload)
 
         if let path = result.photoPath {
             if let b64 = result.imageBase64, let data = Data(base64Encoded: b64) {

@@ -20,9 +20,6 @@ struct EmailSignInView: View {
                     codeStep(sentTo: address)
                 }
 
-                #if DEBUG
-                developmentHint
-                #endif
             }
             .padding(.horizontal, DS.Spacing.s6)
             .padding(.bottom, DS.Spacing.s11)
@@ -123,14 +120,6 @@ struct EmailSignInView: View {
             }
             .disabled(auth.isWorking)
 
-            #if DEBUG
-            if ReviewerAccount.isReviewerEmail(address) {
-                AppButton("Fill reviewer code (\(ReviewerAccount.code))", variant: .secondary, appearance: .outline, size: .sm) {
-                    code = ReviewerAccount.code
-                    verify(code: ReviewerAccount.code)
-                }
-            }
-            #endif
         }
         .animation(DS.Motion.state, value: auth.errorMessage)
     }
@@ -148,15 +137,4 @@ struct EmailSignInView: View {
         Task { await auth.verify(code: targetCode) }
     }
 
-    #if DEBUG
-    /// Debug-only shortcut: a pressable ListRow in a list Card.
-    private var developmentHint: some View {
-        Card(layout: .list) {
-            ListRow("Fill test account", meta: ReviewerAccount.email) {
-                email = ReviewerAccount.email
-                send()
-            }
-        }
-    }
-    #endif
 }

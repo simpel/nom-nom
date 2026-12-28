@@ -24,11 +24,19 @@ extension OnboardingView {
     /// The app was opened from a party's invite link: file the invite now, so it waits
     /// in the party step's list. Only while the party step is still ahead.
     func claimInviteLink() {
-        guard step != .party, step != .pickParty, let url = notifications.pendingURL,
-              case .partyInvite(let partyID) = DeepLink(url: url) else { return }
-        notifications.pendingURL = nil
-        partyChoice = .invites
-        Task { await store.requestPartyInvite(partyID: partyID) }
+        guard step != .party, step != .pickParty, let url = notifications.pendingURL else { return }
+        switch DeepLink(url: url) {
+        case .partyInvite(let partyID):
+            notifications.pendingURL = nil
+            partyChoice = .invites
+            Task { await store.requestPartyInvite(partyID: partyID) }
+        case .partyInviteCode(let code):
+            notifications.pendingURL = nil
+            partyChoice = .invites
+            Task { await store.requestPartyInvite(linkCode: code) }
+        default:
+            return
+        }
     }
 
     func accept(_ invite: PartyInvite) {

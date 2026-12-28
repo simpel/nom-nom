@@ -1,18 +1,11 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
     
-    /// Fetches the cached insights for a given party.
+    /// Fetches the cached insights for a given party; nil (a 204) while there are none.
     func fetchInsights(for partyID: UUID) async throws -> PartyInsights? {
         do {
-            let result: [PartyInsights] = try await supabase
-                .from("party_insights")
-                .select()
-                .eq("party_id", value: partyID)
-                .execute()
-                .value
-            return result.first
+            return try await API.get("/api/v1/parties/\(partyID.uuidString.lowercased())/insights")
         } catch {
             Self.log.error("Failed to fetch party insights for \(partyID, privacy: .public): \(error.localizedDescription)")
             throw error

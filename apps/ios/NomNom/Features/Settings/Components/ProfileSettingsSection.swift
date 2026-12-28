@@ -14,7 +14,7 @@ struct ProfileSettingsSection: View {
             AssetPhotosPickerSection(
                 draft: $photoDraft,
                 title: "Profile photo",
-                bucket: SupabaseConfig.profileBucket,
+                bucket: StorageArea.profileBucket,
                 maxCount: 1
             )
 

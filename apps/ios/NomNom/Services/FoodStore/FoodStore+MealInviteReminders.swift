@@ -1,8 +1,7 @@
 import Foundation
-import Supabase
 
-/// "Remind {name}" on the unrated rater sheet: one nudge a day per invite, through the
-/// `remind_meal_invite` RPC, which files a fresh `rating_request` notification (and so
+/// "Remind {name}" on the unrated rater sheet: one nudge a day per invite, through
+/// `POST /api/v1/meal-invites/:id/remind`, which files a fresh `rating_request` notification (and so
 /// a push, unless the invitee has push off).
 extension FoodStore {
 
@@ -61,13 +60,10 @@ extension FoodStore {
 
     /// Sends one reminder. Returns false (with `errorMessage` set) when it can't.
     func remindToRate(invite: MealInvite) async -> Bool {
-        struct Params: Encodable { let p_invite_id: String }
         do {
-            let updated: MealInvite = try await supabase
-                .rpc("remind_meal_invite", params: Params(p_invite_id: invite.id.uuidString))
-                .single()
-                .execute()
-                .value
+            let updated: MealInvite = try await API.post(
+                "/api/v1/meal-invites/\(invite.id.uuidString.lowercased())/remind", body: API.Empty()
+            )
             if let index = invites.firstIndex(where: { $0.id == updated.id }) {
                 invites[index] = updated
             } else {
@@ -76,7 +72,7 @@ extension FoodStore {
             reindex()
             errorMessage = nil
             return true
-        } catch let error as PostgrestError where error.code == "P0001" {
+        } catch let error as APIError where error.status == 429 {
             errorMessage = "You can send one reminder a day."
             return false
         } catch {

@@ -4,7 +4,7 @@ extension PhotoCardSource {
     /// A category's photo: its generated cover in the category bucket, falling back to
     /// the cuisine's category photograph, then the no-photo tile.
     static func category(_ category: CategoryItem) -> PhotoCardSource {
-        .remote(path: category.photoPath, bucket: SupabaseConfig.categoryBucket, cuisine: category.name)
+        .remote(path: category.photoPath, bucket: StorageArea.categoryBucket, cuisine: category.name)
     }
 }
 

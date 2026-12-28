@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -18,30 +17,14 @@ extension FoodStore {
     func saveMyRating(mealID: UUID, answers: RatingAnswers) async -> Bool {
         guard let reaction = answers.reaction else { return false }
         do {
-            if let existing = rating(for: .account(userID), on: mealID) {
-                let updated: MealRating = try await supabase
-                    .from("meal_ratings")
-                    .update(RatingPatch(reaction: reaction, answers: answers))
-                    .eq("id", value: existing.id.uuidString)
-                    .select()
-                    .single()
-                    .execute()
-                    .value
-                upsertLocal(rating: updated)
-            } else {
-                let created: MealRating = try await supabase
-                    .from("meal_ratings")
-                    .insert(NewRating(mealID: mealID, raterID: userID, reaction: reaction, answers: answers))
-                    .select()
-                    .single()
-                    .execute()
-                    .value
-                upsertLocal(rating: created)
-            }
-
-            if let invite = invites.first(where: { $0.mealID == mealID && $0.inviteeID == userID }),
-               invite.status != .accepted {
-                try await setInviteStatus(invite, to: .accepted)
+            // One call creates or replaces the row and accepts the viewer's invite.
+            let saved: SavedRating = try await API.put(
+                "/api/v1/ratings",
+                body: NewRating(mealID: mealID, raterID: userID, reaction: reaction, answers: answers)
+            )
+            upsertLocal(rating: saved.rating)
+            if let invite = saved.invite, let index = invites.firstIndex(where: { $0.id == invite.id }) {
+                invites[index] = invite
             }
             reindex()
             errorMessage = nil
@@ -51,6 +34,12 @@ extension FoodStore {
             errorMessage = Self.describe(error)
             return false
         }
+    }
+
+    /// `PUT /api/v1/ratings`: the saved row and the invite it accepted, if any.
+    private struct SavedRating: Decodable {
+        let rating: MealRating
+        let invite: MealInvite?
     }
 
     func myRating(forMeal mealID: UUID) -> Reaction? {
@@ -128,14 +117,7 @@ extension FoodStore {
                 let notes: String
             }
             let patch = ChefDetailsPatch(effort: effort?.rawValue, notes: notes)
-            let updatedMeal: Meal = try await supabase
-                .from("meals")
-                .update(patch)
-                .eq("id", value: mealID.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updatedMeal: Meal = try await API.patch("/api/v1/meals/\(mealID.uuidString.lowercased())", body: patch)
             upsertLocal(meal: updatedMeal)
 
             // Sync effort to recipe if the recipe doesn't have one and user is the cook
@@ -143,14 +125,8 @@ extension FoodStore {
                 struct RecipeEffortPatch: Encodable {
                     let effort: Int?
                 }
-                let updatedRecipe: Recipe = try await supabase
-                    .from("recipes")
-                    .update(RecipeEffortPatch(effort: effort.rawValue))
-                    .eq("id", value: recipe.id.uuidString)
-                    .select()
-                    .single()
-                    .execute()
-                    .value
+                let updatedRecipe: Recipe = try await API.patch("/api/v1/recipes/\(recipe.id.uuidString.lowercased())",
+                                                                body: RecipeEffortPatch(effort: effort.rawValue))
                 upsertLocal(recipe: updatedRecipe)
             }
 

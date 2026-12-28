@@ -53,7 +53,7 @@ struct MealDetailView: View {
                 didAttemptFetch = true
             }
             if let photoPath = meal?.photoPaths.first ?? store.recipe(meal?.recipeID ?? UUID())?.photoPaths.first {
-                if let data = await PhotoCache.shared.data(for: photoPath, bucket: SupabaseConfig.photoBucket),
+                if let data = await PhotoCache.shared.data(for: photoPath, bucket: StorageArea.photoBucket),
                    let uiImage = UIImage(data: data) {
                     shareImage = Image(uiImage: uiImage)
                 }
@@ -101,7 +101,7 @@ struct MealDetailView: View {
         .sheet(item: photoBinding($selectedRecipePhotoIndex)) { wrapper in
             let paths = MealDetailContent.recipePhotoPaths(meal.flatMap { store.recipe($0.recipeID) })
             if !paths.isEmpty {
-                MediaViewerSheet(.paths(paths, bucket: SupabaseConfig.recipeBucket), startIndex: wrapper.index, title: "Recipe")
+                MediaViewerSheet(.paths(paths, bucket: StorageArea.recipeBucket), startIndex: wrapper.index, title: "Recipe")
             }
         }
         .navigationDestination(item: $pushedMealID) { id in

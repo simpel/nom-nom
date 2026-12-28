@@ -14,7 +14,7 @@ export type InviteEmailResult =
  */
 export async function sendPartyInviteEmail(invite: PartyInvite): Promise<InviteEmailResult> {
   const [party, inviter, invitee] = await Promise.all([
-    prisma.party.findUnique({ where: { id: invite.partyId }, select: { name: true } }),
+    prisma.party.findUnique({ where: { id: invite.partyId }, select: { name: true, inviteCode: true } }),
     invite.inviterId
       ? prisma.profile.findUnique({ where: { id: invite.inviterId }, select: { firstName: true, lastName: true, displayName: true } })
       : null,
@@ -41,7 +41,10 @@ export async function sendPartyInviteEmail(invite: PartyInvite): Promise<InviteE
     inviteeEmail: email,
     isExistingUser: Boolean(invitee),
     // /invite is the path the universal-link config and the web landing page serve.
-    actionUrl: `https://www.nomnom.casa/invite?party_id=${invite.partyId}`,
+    // The code, not the id: a private party only takes join requests by its code.
+    actionUrl: party?.inviteCode
+      ? `https://www.nomnom.casa/invite?code=${encodeURIComponent(party.inviteCode)}`
+      : `https://www.nomnom.casa/invite?party_id=${invite.partyId}`,
   });
 
   const key = process.env.RESEND_API_KEY;

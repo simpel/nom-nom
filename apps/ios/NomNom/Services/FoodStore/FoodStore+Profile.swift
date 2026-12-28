@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -15,38 +14,26 @@ extension FoodStore {
         let cleanDisplay = (displayName ?? "\(cleanFirst) \(cleanLast)").trimmedName
 
         do {
-            var uploadedPath: String? = myProfile?.photoPath
+            // `.keep` leaves the photo alone; the server drops a replaced or removed one.
+            var photo: ProfileNamesBody.Photo = .keep
 
             if let newPhotoData, let prepared = PhotoTools.prepare(newPhotoData) {
-                let path = "\(userID.uuidString.lowercased())/avatar.jpg"
+                let path = try await API.upload(prepared, area: StorageArea.profileBucket, ownerID: userID)
                 PhotoCache.shared.put(prepared, for: path)
-                _ = try? await supabase.storage
-                    .from(SupabaseConfig.profileBucket)
-                    .upload(path, data: prepared, options: FileOptions(contentType: "image/jpeg", upsert: true))
-                uploadedPath = path
+                photo = .set(path)
             } else if removePhoto {
                 if let oldPath = myProfile?.photoPath {
-                    _ = try? await supabase.storage
-                        .from(SupabaseConfig.profileBucket)
-                        .remove(paths: [oldPath])
                     PhotoCache.shared.forget(oldPath)
                 }
-                uploadedPath = nil
+                photo = .remove
             }
 
-            let updated: Profile = try await supabase
-                .from("profiles")
-                .update(ProfilePatch(
-                    first_name: cleanFirst,
-                    last_name: cleanLast,
-                    display_name: cleanDisplay,
-                    photo_path: uploadedPath
-                ))
-                .eq("id", value: userID.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Profile = try await API.patch("/api/v1/me", body: ProfileNamesBody(
+                firstName: cleanFirst,
+                lastName: cleanLast,
+                displayName: cleanDisplay,
+                photo: photo
+            ))
             profiles[updated.id] = updated
             errorMessage = nil
         } catch {
@@ -59,14 +46,7 @@ extension FoodStore {
     func completeOnboarding() async {
         guard myProfile?.onboardingCompletedAt == nil else { return }
         do {
-            let updated: Profile = try await supabase
-                .from("profiles")
-                .update(OnboardingCompletionPatch())
-                .eq("id", value: userID.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Profile = try await API.patch("/api/v1/me", body: OnboardingCompletionPatch())
             profiles[updated.id] = updated
             errorMessage = nil
         } catch {
@@ -106,14 +86,7 @@ extension FoodStore {
         }
 
         do {
-            let updated: Profile = try await supabase
-                .from("profiles")
-                .update(patch)
-                .eq("id", value: userID.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Profile = try await API.patch("/api/v1/me", body: patch)
             profiles[updated.id] = updated
             errorMessage = nil
         } catch {
@@ -133,19 +106,47 @@ extension FoodStore {
             profiles[userID] = current
         }
         do {
-            let updated: Profile = try await supabase
-                .from("profiles")
-                .update(UnitSystemPatch(unit_system: system.rawValue))
-                .eq("id", value: userID.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Profile = try await API.patch("/api/v1/me", body: UnitSystemPatch(unit_system: system.rawValue))
             profiles[updated.id] = updated
             errorMessage = nil
         } catch {
             profiles[userID] = previous
             errorMessage = Self.describe(error)
+        }
+    }
+}
+
+/// `PATCH /api/v1/me` for names and photo. The photo key is left out to keep the
+/// current one and sent as `null` to remove it (the synthesized encoder would
+/// drop a nil, so removing would do nothing).
+private struct ProfileNamesBody: Encodable {
+    enum Photo {
+        case keep
+        case set(String)
+        case remove
+    }
+
+    let firstName: String
+    let lastName: String
+    let displayName: String
+    let photo: Photo
+
+    enum CodingKeys: String, CodingKey {
+        case firstName = "first_name"
+        case lastName = "last_name"
+        case displayName = "display_name"
+        case photoPath = "photo_path"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(firstName, forKey: .firstName)
+        try container.encode(lastName, forKey: .lastName)
+        try container.encode(displayName, forKey: .displayName)
+        switch photo {
+        case .keep: break
+        case .set(let path): try container.encode(path, forKey: .photoPath)
+        case .remove: try container.encodeNil(forKey: .photoPath)
         }
     }
 }

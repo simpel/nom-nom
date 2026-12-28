@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -18,38 +17,21 @@ extension FoodStore {
             return existing
         }
 
-        do {
-            let created: Recipe = try await supabase
-                .from("recipes")
-                .insert(NewRecipe(
-                    ownerID: userID,
-                    name: name,
-                    cuisine: cuisine,
-                    cuisineID: cuisineID,
-                    cookingMethodID: cookingMethodID,
-                    serves: serves,
-                    recipeKindID: recipeKindID,
-                    isPublic: isPublic
-                ))
-                .select()
-                .single()
-                .execute()
-                .value
-            recipes.append(created)
-            reindex()
-            return created
-        } catch let error as PostgrestError where error.code == "23505" {
-            let raced: Recipe = try await supabase
-                .from("recipes")
-                .select()
-                .eq("owner_id", value: userID.uuidString)
-                .eq("normalized_name", value: key)
-                .single()
-                .execute()
-                .value
-            upsertLocal(recipe: raced)
-            return raced
-        }
+        // The server returns the caller's recipe with this name when one exists
+        // (bringing back one they deleted), so a race needs no second lookup.
+        let created: Recipe = try await API.post("/api/v1/recipes", body: NewRecipe(
+            ownerID: nil,
+            name: name,
+            cuisine: cuisine,
+            cuisineID: cuisineID,
+            cookingMethodID: cookingMethodID,
+            serves: serves,
+            recipeKindID: recipeKindID,
+            isPublic: isPublic
+        ))
+        upsertLocal(recipe: created)
+        reindex()
+        return created
     }
 
     func rename(recipe: Recipe, to newName: String) async {
@@ -57,17 +39,11 @@ extension FoodStore {
         let trimmed = newName.trimmedName
         guard !trimmed.isEmpty, trimmed != recipe.name else { return }
         do {
-            let updated: Recipe = try await supabase
-                .from("recipes")
-                .update(RecipeNamePatch(name: trimmed))
-                .eq("id", value: recipe.id.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Recipe = try await API.patch("/api/v1/recipes/\(recipe.id.uuidString.lowercased())",
+                                                      body: RecipeNamePatch(name: trimmed))
             upsertLocal(recipe: updated)
             errorMessage = nil
-        } catch let error as PostgrestError where error.code == "23505" {
+        } catch let error as APIError where error.status == 409 {
             errorMessage = "You already have a recipe called “\(trimmed)”."
         } catch {
             errorMessage = Self.describe(error)
@@ -85,18 +61,16 @@ extension FoodStore {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
 
+        // The server removes photos the PATCH drops from the recipe.
         for path in draft.removedPhotoPaths {
-            await deleteRecipeObject(path)
+            PhotoCache.shared.forget(path)
         }
         var newPaths: [String] = []
         for p in draft.existingPhotoPaths where !newPaths.contains(p) {
             newPaths.append(p)
         }
         for data in draft.addedPhotoData {
-            let path = "\(recipe.id.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
-            _ = try await supabase.storage
-                .from(SupabaseConfig.recipeBucket)
-                .upload(path, data: data, options: FileOptions(contentType: "image/jpeg"))
+            let path = try await API.upload(data, area: StorageArea.recipeBucket, ownerID: recipe.id)
             PhotoCache.shared.put(data, for: path)
             if !newPaths.contains(path) {
                 newPaths.append(path)
@@ -125,9 +99,7 @@ extension FoodStore {
               recipe.serves != servesToSave ||
               recipe.isPublic != isPublicToSave else { return }
 
-        let updated: Recipe = try await supabase
-            .from("recipes")
-            .update(RecipeContentPatch(
+        let updated: Recipe = try await API.patch("/api/v1/recipes/\(recipe.id.uuidString.lowercased())", body: RecipeContentPatch(
                 ingredientGroups: cleanGroups,
                 instructions: cleanInstructions,
                 recipe_photo_paths: newPaths,
@@ -143,11 +115,6 @@ extension FoodStore {
                 healthBreakdown: healthBreakdownToSave,
                 recipeKindID: recipeKindIDToSave
             ))
-            .eq("id", value: recipe.id.uuidString)
-            .select()
-            .single()
-            .execute()
-            .value
         upsertLocal(recipe: updated)
         if ingredientsChanged {
             Self.log.info("Reset health score for recipe \(recipe.id, privacy: .public) due to modified ingredients or instructions.")
@@ -160,7 +127,7 @@ extension FoodStore {
     func deleteRecipeObject(_ path: String) async {
         PhotoCache.shared.forget(path)
         do {
-            _ = try await supabase.storage.from(SupabaseConfig.recipeBucket).remove(paths: [path])
+            try await API.deleteFiles([path])
         } catch {
             Self.log.error("could not remove recipe photo \(path, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }
@@ -168,8 +135,9 @@ extension FoodStore {
 
     func applyCoverPhotos(_ draft: PhotosDraft, to recipe: Recipe) async throws {
         guard recipe.ownerID == userID else { return }
+        // The server removes photos the PATCH drops from the recipe.
         for path in draft.removedPaths {
-            await deleteRecipeObject(path)
+            PhotoCache.shared.forget(path)
         }
 
         var newPaths: [String] = []
@@ -180,10 +148,7 @@ extension FoodStore {
                     newPaths.append(path)
                 }
             case .added(_, let data):
-                let path = "\(recipe.id.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
-                _ = try await supabase.storage
-                    .from(SupabaseConfig.recipeBucket)
-                    .upload(path, data: data, options: FileOptions(contentType: "image/jpeg"))
+                let path = try await API.upload(data, area: StorageArea.recipeBucket, ownerID: recipe.id)
                 PhotoCache.shared.put(data, for: path)
                 if !newPaths.contains(path) {
                     newPaths.append(path)
@@ -192,14 +157,8 @@ extension FoodStore {
         }
 
         if newPaths != recipe.photoPaths {
-            let updated: Recipe = try await supabase
-                .from("recipes")
-                .update(RecipePhotosPatch(photo_paths: newPaths))
-                .eq("id", value: recipe.id.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Recipe = try await API.patch("/api/v1/recipes/\(recipe.id.uuidString.lowercased())",
+                                                      body: RecipePhotosPatch(photo_paths: newPaths))
             upsertLocal(recipe: updated)
         }
     }
@@ -225,14 +184,13 @@ extension FoodStore {
     func delete(recipe: Recipe) async {
         guard recipe.ownerID == userID else { return }
         do {
-            try await supabase.from("recipes").update(["is_deleted": true]).eq("id", value: recipe.id.uuidString).execute()
-            
-            // Soft-delete locally
-            if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
+            // The server hides a recipe meals still point at and removes one nobody cooked.
+            try await API.delete("/api/v1/recipes/\(recipe.id.uuidString.lowercased())")
+            if (mealsByRecipe[recipe.id] ?? []).isEmpty {
+                recipes.removeAll { $0.id == recipe.id }
+            } else if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
                 recipes[index].isDeleted = true
             }
-
-            
             reindex()
             errorMessage = nil
         } catch {

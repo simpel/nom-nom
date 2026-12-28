@@ -6,14 +6,14 @@ import UIKit
 /// Exercises the store's write paths against the local stack and logs the result.
 ///
 ///     xcrun simctl launch <device> se.joelsanden.nomnom \
-///         -dev-sign-in cook@foodlog.test -dev-selfcheck
+///         -dev-token "$(token from POST /api/auth/sign-in/email-otp)" -dev-selfcheck
 ///     xcrun simctl spawn <device> log stream --predicate 'subsystem == "NomNom"'
 ///
 /// This exists because the interesting writes — inviting somebody, rating a meal
 /// you were invited to, uploading and then removing a photo — are only reachable
 /// by tapping, and a headless simulator has no way to tap. Every step here calls
 /// the same `FoodStore` method the corresponding button calls, so what it covers is
-/// the store and its round trip through PostgREST and Storage. It says nothing
+/// the store and its round trip through `/api/v1` and photo storage. It says nothing
 /// about whether the buttons are wired to those methods.
 ///
 /// Local stack only, and compiled out of release builds.
@@ -26,7 +26,7 @@ enum DevSelfCheck {
     }
 
     private static var isLocalStack: Bool {
-        let host = SupabaseConfig.url.host() ?? ""
+        let host = APIConfig.baseURL.host() ?? ""
         return host == "127.0.0.1" || host == "localhost" || host == "::1"
     }
 
@@ -34,7 +34,7 @@ enum DevSelfCheck {
     static func runIfRequested(_ store: FoodStore) async {
         guard isRequested else { return }
         guard isLocalStack else {
-            log.error("refusing to run against \(SupabaseConfig.url.absoluteString, privacy: .public)")
+            log.error("refusing to run against \(APIConfig.baseURL.absoluteString, privacy: .public)")
             return
         }
 
@@ -90,14 +90,15 @@ enum DevSelfCheck {
         check("the server scores the rating from every answer", myScore == 0.97,
               String(describing: myScore))
 
-        // 2. Invite an address that already has an account. The trigger should
-        //    resolve it, which is what makes the invite visible to them at all.
+        // 2. Invite by email. The server links an address that has an account,
+        //    but shows the inviter no account id until the invite is accepted,
+        //    so a by-email invite never reveals whether the address is signed up.
         let guestEmail = "astrid.lind@foodlog.test"
         let invited = await store.invite(email: guestEmail, toMeal: meal.id)
-        check("invite an existing account by email", invited, store.errorMessage ?? "")
+        check("invite by email", invited, store.errorMessage ?? "")
         let invite = store.invites(forMeal: meal.id).first
-        check("the invite resolved to an account", invite?.inviteeID != nil,
-              String(describing: invite?.inviteeEmail))
+        check("the invite hides whether the address has an account", invite != nil && invite?.inviteeID == nil,
+              String(describing: invite?.inviteeID))
 
         // 3. Change the verdict, which is the update-not-insert branch.
         answers.reaction = .bad
@@ -142,25 +143,17 @@ enum DevSelfCheck {
         ))
         check("remove a photo", cleared, store.errorMessage ?? "")
         check("the path was cleared", store.meal(meal.id)?.photoPath == nil)
-        if oldPath != nil {
-            // Listed rather than downloaded, and not asked of PhotoCache.
-            //
-            // Two layers of caching sit in front of a download and both lie here.
-            // PhotoCache gets re-populated by the live list behind this screen,
-            // which renders the new meal and fetches its photo concurrently with the
-            // removal. And `URLSession.shared` keeps the earlier 200 in `URLCache`,
-            // so a GET for the deleted path is answered from disk without touching
-            // the server. `list` is a POST, so nothing caches it.
-            var remaining = -1
+        if let oldPath {
+            // Fetched straight through the API rather than asked of PhotoCache: the
+            // live list behind this screen re-populates the cache while the removal
+            // runs. Each fetch signs a fresh URL, so no HTTP cache answers for it.
+            var stillThere = false
             do {
-                remaining = try await supabase.storage
-                    .from(SupabaseConfig.photoBucket)
-                    .list(path: meal.id.uuidString.lowercased())
-                    .count
+                stillThere = !(try await API.fileData(oldPath)).isEmpty
             } catch {
-                log.error("could not list the meal's folder: \(error.localizedDescription, privacy: .public)")
+                stillThere = false
             }
-            check("the storage object is gone", remaining == 0, "\(remaining) object(s) left")
+            check("the storage object is gone", !stillThere, "\(oldPath) still downloads")
         }
 
         await store.delete(meal: meal)

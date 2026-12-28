@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		82277D363056B73500EF5972 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 82277D353056B73500EF5972 /* RevenueCat */; };
 		82277D383056B73500EF5972 /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = 82277D373056B73500EF5972 /* RevenueCatUI */; };
-		FA0000010000000000000012 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = FA0000010000000000000011 /* Supabase */; };
 		FA0000010000000000000016 /* Inject in Frameworks */ = {isa = PBXBuildFile; productRef = FA0000010000000000000017 /* Inject */; };
 		FA000001000000000000001E /* Parsing in Frameworks */ = {isa = PBXBuildFile; productRef = FA000001000000000000001D /* Parsing */; };
 /* End PBXBuildFile section */
@@ -31,7 +30,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FA0000010000000000000012 /* Supabase in Frameworks */,
 				FA0000010000000000000016 /* Inject in Frameworks */,
 				82277D383056B73500EF5972 /* RevenueCatUI in Frameworks */,
 				82277D363056B73500EF5972 /* RevenueCat in Frameworks */,
@@ -78,7 +76,6 @@
 			);
 			name = NomNom;
 			packageProductDependencies = (
-				FA0000010000000000000011 /* Supabase */,
 				FA0000010000000000000017 /* Inject */,
 				FA000001000000000000001D /* Parsing */,
 				82277D353056B73500EF5972 /* RevenueCat */,
@@ -120,7 +117,6 @@
 			mainGroup = FA0000010000000000000004;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				FA0000010000000000000010 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 				FA0000010000000000000018 /* XCRemoteSwiftPackageReference "Inject" */,
 				FA000001000000000000001C /* XCRemoteSwiftPackageReference "swift-parsing" */,
 				82277D343056B73500EF5972 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
@@ -344,14 +340,6 @@
 				minimumVersion = 5.89.0;
 			};
 		};
-		FA0000010000000000000010 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/supabase/supabase-swift.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.55.1;
-			};
-		};
 		FA0000010000000000000018 /* XCRemoteSwiftPackageReference "Inject" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/krzysztofzablocki/Inject.git";
@@ -380,11 +368,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 82277D343056B73500EF5972 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
 			productName = RevenueCatUI;
-		};
-		FA0000010000000000000011 /* Supabase */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = FA0000010000000000000010 /* XCRemoteSwiftPackageReference "supabase-swift" */;
-			productName = Supabase;
 		};
 		FA0000010000000000000017 /* Inject */ = {
 			isa = XCSwiftPackageProductDependency;
