@@ -1,16 +1,15 @@
 import Foundation
-import Supabase
 
-/// Fetches meal photos out of the private `meal-photos` bucket, once each.
+/// Fetches photos out of the private bucket, once each.
 ///
-/// A private bucket has no plain URL to hand to `AsyncImage`: every read is an
-/// authenticated request carrying the user's token, which the storage policy checks
-/// against the meal id in the object path. So the app downloads bytes itself and
-/// has to do its own caching — without it, scrolling the calendar would re-download
-/// a photo for every cell that came back on screen.
+/// A photo key (`<area>/<owner>/<file>`) has no plain URL to hand to `AsyncImage`:
+/// `GET /api/v1/files/<key>` checks the caller may see it and redirects to a
+/// short-lived signed URL. So the app downloads bytes itself and does its own
+/// caching; without it, scrolling the calendar would re-download a photo for
+/// every cell that came back on screen.
 ///
-/// Cache entries never need invalidating. A replaced photo is written to a brand
-/// new `<meal_id>/<uuid>.jpg`, so a path always refers to the same bytes.
+/// Cache entries never need invalidating. A replaced photo is uploaded under a
+/// brand new key, so a key always refers to the same bytes.
 @MainActor
 final class PhotoCache {
     static let shared = PhotoCache()
@@ -41,7 +40,8 @@ final class PhotoCache {
         memory.object(forKey: path as NSString) as Data?
     }
 
-    func data(for path: String, bucket: String = SupabaseConfig.photoBucket) async -> Data? {
+    /// `bucket` is kept for call sites; the key already names its area.
+    func data(for path: String, bucket: String = StorageArea.photoBucket) async -> Data? {
         if let hit = cached(path) { return hit }
 
         if let onDisk = readFromDisk(path) {
@@ -55,25 +55,10 @@ final class PhotoCache {
 
         let task = Task<Data?, Never> {
             do {
-                let data = try await supabase.storage
-                    .from(bucket)
-                    .download(path: path)
-                return data
+                return try await API.fileData(path)
             } catch {
-                let otherBuckets = [
-                    SupabaseConfig.photoBucket,
-                    SupabaseConfig.recipeBucket,
-                    SupabaseConfig.partyBucket,
-                    SupabaseConfig.profileBucket
-                ].filter { $0 != bucket }
-
-                for fallbackBucket in otherBuckets {
-                    if let fallbackData = try? await supabase.storage.from(fallbackBucket).download(path: path) {
-                        return fallbackData
-                    }
-                }
                 #if DEBUG
-                print("[PhotoCache] download failed for \(path) from \(bucket): \(error)")
+                print("[PhotoCache] download failed for \(path): \(error)")
                 #endif
                 return nil
             }

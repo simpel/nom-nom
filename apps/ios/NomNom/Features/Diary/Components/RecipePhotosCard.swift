@@ -17,7 +17,7 @@ struct RecipePhotosCard: View {
                                 selectedPhotoIndex = index
                             } label: {
                                 PhotoCard(
-                                    .remote(path: path, bucket: SupabaseConfig.recipeBucket),
+                                    .remote(path: path, bucket: StorageArea.recipeBucket),
                                     size: .sm,
                                     badge: .custom(Badge("Page \(index + 1)", variant: .secondary, appearance: .elevated, size: .sm)),
                                     accessibilityLabel: "Recipe page \(index + 1)"
@@ -33,7 +33,7 @@ struct RecipePhotosCard: View {
                 set: { selectedPhotoIndex = $0?.index }
             )) { wrapper in
                 MediaViewerSheet(
-                    .paths(recipe.recipePhotoPaths, bucket: SupabaseConfig.recipeBucket),
+                    .paths(recipe.recipePhotoPaths, bucket: StorageArea.recipeBucket),
                     startIndex: wrapper.index,
                     title: "Recipe Page"
                 )

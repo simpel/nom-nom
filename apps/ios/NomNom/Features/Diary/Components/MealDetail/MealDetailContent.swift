@@ -135,7 +135,7 @@ struct MealDetailContent: View {
     /// The meal's photos, then the recipe's (recipe pages first, de-duplicated).
     static func photos(for meal: Meal, recipe: Recipe?) -> [PhotoCardSource] {
         meal.photoPaths.map { PhotoCardSource.remote(path: $0) }
-            + recipePhotoPaths(recipe).map { PhotoCardSource.remote(path: $0, bucket: SupabaseConfig.recipeBucket) }
+            + recipePhotoPaths(recipe).map { PhotoCardSource.remote(path: $0, bucket: StorageArea.recipeBucket) }
     }
 
     static func recipePhotoPaths(_ recipe: Recipe?) -> [String] {

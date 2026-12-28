@@ -131,7 +131,7 @@ struct PartyDetailView: View {
         )) { wrapper in
             if !partyPhotos.isEmpty {
                 MediaViewerSheet(
-                    .paths(partyPhotos, bucket: SupabaseConfig.partyBucket),
+                    .paths(partyPhotos, bucket: StorageArea.partyBucket),
                     startIndex: wrapper.index,
                     title: "Party"
                 )

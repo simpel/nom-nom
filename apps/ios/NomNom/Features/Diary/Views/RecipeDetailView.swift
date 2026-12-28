@@ -96,7 +96,7 @@ struct RecipeDetailView: View {
             set: { selectedPhotoIndex = $0?.index }
         )) { wrapper in
             if !allPhotos.isEmpty {
-                MediaViewerSheet(.paths(allPhotos, bucket: SupabaseConfig.recipeBucket), startIndex: wrapper.index)
+                MediaViewerSheet(.paths(allPhotos, bucket: StorageArea.recipeBucket), startIndex: wrapper.index)
             }
         }
         .sheet(isPresented: $showHealthRationale) {
@@ -123,7 +123,7 @@ struct RecipeDetailView: View {
                 )
 
                 PhotoStrip(
-                    photos: allPhotos.map { .remote(path: $0, bucket: SupabaseConfig.recipeBucket, cuisine: recipe.cuisine) },
+                    photos: allPhotos.map { .remote(path: $0, bucket: StorageArea.recipeBucket, cuisine: recipe.cuisine) },
                     onAddPhoto: isOwner ? { showAddPhoto = true } : nil,
                     addOffersAI: true,
                     isGenerating: store.generatingPhotoRecipeIDs.contains(recipe.id),

@@ -6,6 +6,8 @@ struct LaunchConfiguration: Equatable {
     var initialTab: Int?
     var seedSampleData: Bool = false
     var devSelfCheck: Bool = false
+    /// Debug only: a session token to sign in with, for headless runs (`-dev-token <token>`).
+    var devToken: String?
 }
 
 enum LaunchArgumentsParser {
@@ -25,6 +27,11 @@ enum LaunchArgumentsParser {
                 config.seedSampleData = true
             case "-dev-selfcheck":
                 config.devSelfCheck = true
+            case "-dev-token":
+                if i + 1 < arguments.count {
+                    config.devToken = arguments[i + 1]
+                    i += 1
+                }
             default:
                 break
             }

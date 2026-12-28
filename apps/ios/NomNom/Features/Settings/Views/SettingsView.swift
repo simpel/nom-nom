@@ -49,7 +49,7 @@ struct SettingsView: View {
                 }
             }
 
-            Text("Debug builds only — adds a few months of made-up meals so the suggestions have something to work with. Writes to whichever Supabase this build points at.")
+            Text("Debug builds only — adds a few months of made-up meals so the suggestions have something to work with. Writes to whichever backend this build points at.")
                 .textStyle(.sansSm, tone: .tertiary)
         }
     }

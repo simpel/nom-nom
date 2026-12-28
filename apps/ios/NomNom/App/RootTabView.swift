@@ -164,6 +164,7 @@ struct RootTabView: View {
         switch link {
         case .party(let id): activePartyID = id
         case .partyInvite(let id): openInvite(toParty: id)
+        case .partyInviteCode(let code): openInvite(code: code)
         case .viewMeal(let id): activeViewMealID = id
         case .viewRecipe(let id): activeViewRecipeID = id
         }
@@ -179,6 +180,24 @@ struct RootTabView: View {
         Task {
             guard await store.requestPartyInvite(partyID: partyID) != nil else { return }
             showingInbox = true
+        }
+    }
+
+    /// The same for a link with the party's invite code: a party already joined opens
+    /// straight away; otherwise the server files the invite and says which party it is.
+    private func openInvite(code: String) {
+        let normalized = code.uppercased().filter { $0.isLetter || $0.isNumber }
+        if let known = store.parties.first(where: { $0.inviteCode == normalized }), store.isMember(of: known.id) {
+            activePartyID = known.id
+            return
+        }
+        Task {
+            guard let partyID = await store.requestPartyInvite(linkCode: code) else { return }
+            if store.isMember(of: partyID) {
+                activePartyID = partyID
+            } else {
+                showingInbox = true
+            }
         }
     }
 

@@ -1,8 +1,7 @@
 import Foundation
-import Supabase
 
-/// "Make it land next time" tips for a party meal, from the `suggest-recipe-tweaks` edge
-/// function (Nom Nom Pro). The function keeps its own cache per meal; the store keeps the
+/// "Make it land next time" tips for a party meal, from `POST /api/v1/ai/suggest-recipe-tweaks`
+/// (Nom Nom Pro). The server keeps its own cache per meal; the store keeps the
 /// last answer in memory so reopening the sheet doesn't call it again.
 /// Why the tips didn't load, as the sheet explains it.
 enum RecipeTweaksFailure: Error, Equatable {
@@ -16,14 +15,15 @@ enum RecipeTweaksFailure: Error, Equatable {
     case unavailable
 
     init(_ error: Error) {
-        if case FunctionsError.httpError(let code, _) = error {
-            switch code {
+        switch error as? APIError {
+        case .server(let status, _, _):
+            switch status {
             case 402: self = .notPro
             case 404, 409: self = .nothingToGoOn
             default: self = .unavailable
             }
-        } else {
-            self = .offline
+        case .decoding: self = .unavailable
+        case .offline, nil: self = .offline
         }
     }
 
@@ -69,9 +69,9 @@ extension FoodStore {
         if !force, let cached = recipeTweaksByMeal[meal.id] { return cached }
         let tweaks: RecipeTweaks
         do {
-            tweaks = try await supabase.functions.invoke(
-                "suggest-recipe-tweaks",
-                options: FunctionInvokeOptions(body: TweaksRequest(meal_id: meal.id.uuidString.lowercased(), force: force))
+            tweaks = try await API.post(
+                "/api/v1/ai/suggest-recipe-tweaks",
+                body: TweaksRequest(meal_id: meal.id.uuidString.lowercased(), force: force)
             )
         } catch {
             Self.log.error("suggest-recipe-tweaks failed: \(error.localizedDescription, privacy: .public)")

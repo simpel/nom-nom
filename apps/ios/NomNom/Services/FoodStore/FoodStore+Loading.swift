@@ -1,5 +1,36 @@
 import Foundation
-import Supabase
+
+/// `GET /api/v1/bootstrap`: every list `load()` needs in one answer, plus the
+/// profiles those rows mention.
+private struct Bootstrap: Decodable {
+    let recipes: [Recipe]
+    let meals: [Meal]
+    let eaters: [Eater]
+    let ratings: [MealRating]
+    let invites: [MealInvite]
+    let notifications: [AppNotification]
+    let parties: [Party]
+    let partyMembers: [PartyMember]
+    let partyInvites: [PartyInvite]
+    let partyFollowers: [PartyFollower]
+    let mealParties: [MealParty]
+    let recipeFavorites: [RecipeFavorite]
+    let categories: [CategoryRecord]
+    let taxonomyTerms: [TaxonomyTermRecord]
+    let ratingTags: [RatingTagOption]
+    let profiles: [Profile]
+
+    enum CodingKeys: String, CodingKey {
+        case recipes, meals, eaters, ratings, invites, notifications, parties, categories, profiles
+        case partyMembers = "party_members"
+        case partyInvites = "party_invites"
+        case partyFollowers = "party_followers"
+        case mealParties = "meal_parties"
+        case recipeFavorites = "recipe_favorites"
+        case taxonomyTerms = "taxonomy_terms"
+        case ratingTags = "rating_tags"
+    }
+}
 
 extension FoodStore {
 
@@ -16,28 +47,14 @@ extension FoodStore {
         }
 
         do {
-            async let recipes: [Recipe] = supabase.from("recipes").select().execute().value
-            async let meals: [Meal] = supabase.from("meals").select().execute().value
-            async let eaters: [Eater] = supabase.from("eaters").select().execute().value
-            async let ratings: [MealRating] = supabase.from("meal_ratings").select().execute().value
-            async let invites: [MealInvite] = supabase.from("meal_invites").select().execute().value
-            async let inbox: [AppNotification] = supabase.from("notifications").select().execute().value
-            async let parties: [Party] = supabase.from("parties").select().execute().value
-            async let partyMembers: [PartyMember] = supabase.from("party_members").select().execute().value
-            async let partyInvites: [PartyInvite] = supabase.from("party_invites").select().execute().value
-            async let partyFollowers: [PartyFollower] = supabase.from("party_followers").select().execute().value
-            async let mealParties: [MealParty] = supabase.from("meal_parties").select().execute().value
-            async let recipeFavorites: [RecipeFavorite] = supabase.from("recipe_favorites").select().execute().value
-            async let categories: [CategoryRecord] = supabase.from("categories").select().execute().value
-            async let taxonomyTerms: [TaxonomyTermRecord] = supabase.from("taxonomy_terms").select().execute().value
-            async let ratingTags: [RatingTagOption] = supabase.from("rating_tags").select().order("sort").execute().value
+            let boot: Bootstrap = try await API.get("/api/v1/bootstrap")
 
-            self.recipes = try await recipes
-            self.meals = try await meals
-            self.eaters = try await eaters
-            self.ratings = try await ratings
-            self.invites = try await invites
-            var rawInbox = try await inbox
+            self.recipes = boot.recipes
+            self.meals = boot.meals
+            self.eaters = boot.eaters
+            self.ratings = boot.ratings
+            self.invites = boot.invites
+            var rawInbox = boot.notifications
             rawInbox.sort { $0.createdAt > $1.createdAt }
             var uniqueInbox: [AppNotification] = []
             var seenPartyInvites: Set<UUID> = []
@@ -49,22 +66,23 @@ extension FoodStore {
                 uniqueInbox.append(note)
             }
             self.notifications = uniqueInbox
-            self.parties = try await parties
-            self.partyMembers = try await partyMembers
-            self.partyInvites = try await partyInvites
-            self.partyFollowers = try await partyFollowers
-            self.mealParties = try await mealParties
-            self.recipeFavorites = try await recipeFavorites
-            self.categories = (try? await categories) ?? []
+            self.parties = boot.parties
+            self.partyMembers = boot.partyMembers
+            self.partyInvites = boot.partyInvites
+            self.partyFollowers = boot.partyFollowers
+            self.mealParties = boot.mealParties
+            self.recipeFavorites = boot.recipeFavorites
+            self.categories = boot.categories
             for cat in self.categories {
                 if let photoPath = cat.photoPath {
                     self.categoryPhotoPaths[cat.slug.lowercased()] = photoPath
                 }
             }
-            let loadedTerms = (try? await taxonomyTerms) ?? []
+            let loadedTerms = boot.taxonomyTerms
             self.taxonomyTerms = Dictionary(uniqueKeysWithValues: loadedTerms.map { ($0.id, $0) })
-            self.ratingTags = (try? await ratingTags) ?? []
+            self.ratingTags = boot.ratingTags
 
+            for profile in boot.profiles { profiles[profile.id] = profile }
             reindex()
             try await loadProfiles()
             errorMessage = nil
@@ -90,12 +108,10 @@ extension FoodStore {
         let missing = wanted.subtracting(profiles.keys)
         guard !missing.isEmpty else { return }
 
-        let fetched: [Profile] = try await supabase
-            .from("profiles")
-            .select()
-            .in("id", values: missing.map(\.uuidString))
-            .execute()
-            .value
+        let fetched: [Profile] = try await API.get(
+            "/api/v1/profiles",
+            query: ["ids": missing.map { $0.uuidString.lowercased() }.sorted().joined(separator: ",")]
+        )
 
         for profile in fetched { profiles[profile.id] = profile }
     }

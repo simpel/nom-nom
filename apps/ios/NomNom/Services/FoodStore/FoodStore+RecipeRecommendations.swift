@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -19,14 +18,14 @@ extension FoodStore {
         }
     }
 
-    /// Asks `recommend-party-recipes` for the party's picks (the function serves its own
+    /// Asks `POST /api/v1/ai/recommend-party-recipes` for the party's picks (the server serves its own
     /// 24h cache). Any failure leaves the previous picks alone; an empty answer clears them
     /// so the Recipes tab falls back to safe bets.
     func refreshRecommendations(forParty partyID: UUID, force: Bool = false) async {
         do {
-            let response: RecommendResponse = try await supabase.functions.invoke(
-                "recommend-party-recipes",
-                options: FunctionInvokeOptions(body: RecommendRequest(party_id: partyID.uuidString, force: force))
+            let response: RecommendResponse = try await API.post(
+                "/api/v1/ai/recommend-party-recipes",
+                body: RecommendRequest(party_id: partyID.uuidString.lowercased(), force: force)
             )
             partyRecommendations[partyID] = response.recommendations
         } catch {

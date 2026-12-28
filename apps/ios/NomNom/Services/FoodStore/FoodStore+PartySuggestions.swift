@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -12,7 +11,6 @@ extension FoodStore {
         isLoadingPartySuggestions = true
         defer { isLoadingPartySuggestions = false }
 
-        struct Params: Encodable { let p_limit: Int; let p_offset: Int }
         // The server leaves out parties you have since followed or joined, so drop them here
         // too; otherwise the offset would skip one row per follow.
         partySuggestions.removeAll { suggestion in
@@ -20,17 +18,17 @@ extension FoodStore {
         }
         let offset = reset ? 0 : partySuggestions.count
         do {
-            let page: [PartySuggestion] = try await supabase
-                .rpc("suggest_parties", params: Params(p_limit: Self.partySuggestionPageSize, p_offset: offset))
-                .execute()
-                .value
+            let page: [PartySuggestion] = try await API.get(
+                "/api/v1/parties/suggestions",
+                query: ["limit": String(Self.partySuggestionPageSize), "offset": String(offset)]
+            )
             if reset { partySuggestions = [] }
             let known = Set(partySuggestions.map(\.partyID))
             partySuggestions.append(contentsOf: page.filter { !known.contains($0.partyID) })
             partySuggestionsHasMore = page.count == Self.partySuggestionPageSize
         } catch {
             // Suggestions are a nicety: stop paging rather than surface an error banner.
-            Self.log.error("suggest_parties failed: \(error.localizedDescription, privacy: .public)")
+            Self.log.error("party suggestions failed: \(error.localizedDescription, privacy: .public)")
             partySuggestionsHasMore = false
         }
     }

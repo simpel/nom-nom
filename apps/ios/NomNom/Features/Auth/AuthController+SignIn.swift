@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 /// Sign in with Apple and the email one-time code flow.
 extension AuthController {
@@ -13,26 +12,16 @@ extension AuthController {
         defer { isWorking = false }
 
         do {
-            let session = try await supabase.auth.signInWithIdToken(
-                credentials: .init(
-                    provider: .apple,
-                    idToken: idToken,
-                    nonce: nonce
-                )
-            )
-
-            // fullName is provided only on the first sign-in (account creation),
-            // so we update profile metadata when present.
+            // The name comes only on the first sign-in (account creation);
+            // Better Auth stores it on the user, and the new profile takes it.
+            var user: AppleSignIn.User?
             if let fullName {
-                let formatted = PersonNameComponentsFormatter.localizedString(from: fullName, style: .default).trimmingCharacters(in: .whitespacesAndNewlines)
-                if !formatted.isEmpty {
-                    _ = try? await supabase.auth.update(
-                        user: UserAttributes(data: ["full_name": .string(formatted)])
-                    )
-                }
+                let name = AppleSignIn.Name(firstName: fullName.givenName, lastName: fullName.familyName)
+                if name.firstName != nil || name.lastName != nil { user = AppleSignIn.User(name: name) }
             }
-
-            completeSignIn(userID: session.user.id)
+            let body = AppleSignIn(idToken: .init(token: idToken, nonce: nonce, user: user))
+            let answer: AuthSignIn = try await API.post("/api/auth/sign-in/social", body: body)
+            signedIn(answer)
         } catch {
             #if DEBUG
             print("Sign in with Apple error: \(error)")
@@ -55,17 +44,11 @@ extension AuthController {
         noticeMessage = nil
         defer { isWorking = false }
 
-        // The reviewer test account uses a static code and does not dispatch email.
-        if ReviewerAccount.isReviewerEmail(email) {
-            awaitCode(sentTo: email)
-            return
-        }
 
         do {
-            // shouldCreateUser: signing in and signing up are the same gesture here
-            // — there is no separate registration step, and the trigger on
-            // auth.users creates the profile and claims any waiting invites.
-            try await supabase.auth.signInWithOTP(email: email, shouldCreateUser: true)
+            // Signing in and signing up are the same gesture: a new address gets
+            // an account, its profile and any invites waiting for it.
+            try await API.post("/api/auth/email-otp/send-verification-otp", body: ["email": email, "type": "sign-in"])
             awaitCode(sentTo: email)
         } catch {
             errorMessage = Self.describe(error)
@@ -87,27 +70,20 @@ extension AuthController {
         defer { isWorking = false }
 
         do {
-            if ReviewerAccount.isReviewerEmail(email) {
-                guard ReviewerAccount.isReviewerCode(code) else {
-                    errorMessage = "That code didn't work. Please check and try again."
-                    return
-                }
-                let session = try await supabase.auth.signIn(email: email, password: ReviewerAccount.password)
-                completeSignIn(userID: session.user.id)
-                return
-            }
-
-            // `.email` covers both halves of the flow. GoTrue mails a signup
-            // confirmation to an address it has never seen and a magic link to one
-            // it has, and verifying with the generic email type accepts either —
-            // so the client doesn't have to know whether this is a new account.
-            let authResponse = try await supabase.auth.verifyOTP(email: email, token: code, type: .email)
-            completeSignIn(userID: authResponse.user.id)
+            let answer: AuthSignIn = try await API.post("/api/auth/sign-in/email-otp", body: ["email": email, "otp": code])
+            signedIn(answer)
         } catch {
             #if DEBUG
             print("Auth verification error: \(error)")
             #endif
             errorMessage = Self.describe(error)
         }
+    }
+
+    /// Keeps the token (also read from `set-auth-token` by `API`) and shows the tabs.
+    private func signedIn(_ answer: AuthSignIn) {
+        if let token = answer.token { TokenStore.save(token) }
+        SessionCache.userID = answer.user.id
+        completeSignIn(userID: answer.user.id)
     }
 }

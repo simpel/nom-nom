@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -11,233 +10,41 @@ extension FoodStore {
     func fetchMealIfMissing(_ id: UUID) async {
         guard mealByID[id] == nil else { return }
         do {
-            let fetched: Meal = try await supabase
-                .from("meals")
-                .select()
-                .eq("id", value: id.uuidString)
-                .single()
-                .execute()
-                .value
-            async let fetchedRecipe: [Recipe] = supabase
-                .from("recipes").select().eq("id", value: fetched.recipeID.uuidString).execute().value
-            async let fetchedRatings: [MealRating] = supabase
-                .from("meal_ratings").select().eq("meal_id", value: id.uuidString).execute().value
-            async let fetchedInvites: [MealInvite] = supabase
-                .from("meal_invites").select().eq("meal_id", value: id.uuidString).execute().value
-
-            meals.append(fetched)
-            for recipe in (try? await fetchedRecipe) ?? [] where recipeByID[recipe.id] == nil {
+            let fetched: MealBundle = try await API.get("/api/v1/meals/\(id.uuidString.lowercased())")
+            meals.append(fetched.meal)
+            if let recipe = fetched.recipe, recipeByID[recipe.id] == nil {
                 recipes.append(recipe)
             }
-            for rating in (try? await fetchedRatings) ?? [] where !ratings.contains(where: { $0.id == rating.id }) {
+            for rating in fetched.ratings where !ratings.contains(where: { $0.id == rating.id }) {
                 ratings.append(rating)
             }
-            for invite in (try? await fetchedInvites) ?? [] where !invites.contains(where: { $0.id == invite.id }) {
+            for invite in fetched.invites where !invites.contains(where: { $0.id == invite.id }) {
                 invites.append(invite)
             }
+            for row in fetched.mealParties where !mealParties.contains(where: { $0.id == row.id }) {
+                mealParties.append(row)
+            }
+            for profile in fetched.profiles { profiles[profile.id] = profile }
             reindex()
-            try? await loadProfiles()
             errorMessage = nil
         } catch {
             Self.log.error("fetchMealIfMissing failed for \(id): \(error.localizedDescription)")
         }
     }
 
-    struct PhotosDraft: Equatable {
-        static let maxCount: Int = 5
+    /// `GET /api/v1/meals/:id`: the meal and what the app shows beside it.
+    private struct MealBundle: Decodable {
+        let meal: Meal
+        let recipe: Recipe?
+        let ratings: [MealRating]
+        let invites: [MealInvite]
+        let mealParties: [MealParty]
+        let profiles: [Profile]
 
-        enum Item: Equatable, Identifiable {
-            case existing(path: String)
-            case added(id: UUID, data: Data)
-
-            var id: String {
-                switch self {
-                case .existing(let path): return "existing:\(path)"
-                case .added(let id, _): return "added:\(id.uuidString)"
-                }
-            }
+        enum CodingKeys: String, CodingKey {
+            case meal, recipe, ratings, invites, profiles
+            case mealParties = "meal_parties"
         }
-
-        var items: [Item] = []
-        var removedPaths: [String] = []
-
-        init(items: [Item] = [], removedPaths: [String] = []) {
-            var uniqueItems: [Item] = []
-            var seenPaths = Set<String>()
-            var seenData = Set<Data>()
-            for item in items {
-                switch item {
-                case .existing(let path):
-                    if !seenPaths.contains(path) {
-                        seenPaths.insert(path)
-                        uniqueItems.append(item)
-                    }
-                case .added(_, let data):
-                    if !seenData.contains(data) {
-                        seenData.insert(data)
-                        uniqueItems.append(item)
-                    }
-                }
-                if uniqueItems.count == Self.maxCount { break }
-            }
-            self.items = uniqueItems
-            self.removedPaths = removedPaths
-        }
-
-        init(existingPaths: [String] = [], addedData: [Data] = [], removedPaths: [String] = []) {
-            var uniqueItems: [Item] = []
-            var seenPaths = Set<String>()
-            for path in existingPaths where !seenPaths.contains(path) {
-                seenPaths.insert(path)
-                uniqueItems.append(.existing(path: path))
-                if uniqueItems.count == Self.maxCount { break }
-            }
-            var seenData = Set<Data>()
-            for data in addedData where !seenData.contains(data) {
-                seenData.insert(data)
-                uniqueItems.append(.added(id: UUID(), data: data))
-                if uniqueItems.count == Self.maxCount { break }
-            }
-            self.items = uniqueItems
-            self.removedPaths = removedPaths
-        }
-
-        var existingPaths: [String] {
-            get {
-                items.compactMap {
-                    if case .existing(let path) = $0 { return path }
-                    return nil
-                }
-            }
-            set {
-                let added = items.filter { if case .added = $0 { return true } else { return false } }
-                var seen = Set<String>()
-                let uniqueNew = newValue.filter { seen.insert($0).inserted }
-                items = uniqueNew.map { .existing(path: $0) } + added
-            }
-        }
-
-        var addedData: [Data] {
-            get {
-                items.compactMap {
-                    if case .added(_, let data) = $0 { return data }
-                    return nil
-                }
-            }
-            set {
-                let existing = items.filter { if case .existing = $0 { return true } else { return false } }
-                var newItems = existing
-                var seen = Set<Data>()
-                for data in newValue where seen.insert(data).inserted {
-                    newItems.append(.added(id: UUID(), data: data))
-                    if newItems.count == Self.maxCount { break }
-                }
-                items = newItems
-            }
-        }
-
-        var isEmpty: Bool {
-            items.isEmpty
-        }
-
-        var count: Int {
-            items.count
-        }
-
-        func contains(data: Data) -> Bool {
-            items.contains { item in
-                if case .added(_, let existingData) = item {
-                    return existingData == data
-                }
-                return false
-            }
-        }
-
-        mutating func move(from source: IndexSet, to destination: Int) {
-            items.move(fromOffsets: source, toOffset: destination)
-        }
-
-        mutating func swap(_ i: Int, _ j: Int) {
-            guard items.indices.contains(i), items.indices.contains(j) else { return }
-            items.swapAt(i, j)
-        }
-
-        mutating func append(_ data: Data) {
-            guard items.count < Self.maxCount else { return }
-            guard !contains(data: data) else { return }
-            items.append(.added(id: UUID(), data: data))
-        }
-
-        mutating func remove(at index: Int) {
-            guard items.indices.contains(index) else { return }
-            let removed = items.remove(at: index)
-            if case .existing(let path) = removed {
-                removedPaths.append(path)
-            }
-        }
-    }
-
-    struct RecipeDraft: Equatable {
-        static let maxCount: Int = 5
-
-        var ingredientGroups: [IngredientGroup] = []
-        var instructions: [String] = []
-        var existingPhotoPaths: [String] = []
-        var addedPhotoData: [Data] = []
-        var removedPhotoPaths: [String] = []
-        var effort: EffortLevel? = nil
-        var cuisine: String? = nil
-        var cuisineID: UUID? = nil
-        var cookingMethodID: UUID? = nil
-        var recipeKindID: UUID? = nil
-        var serves: Int? = nil
-        var isPublic: Bool = true
-
-        var totalPhotosCount: Int {
-            existingPhotoPaths.count + addedPhotoData.count
-        }
-
-        var canAddPhoto: Bool {
-            totalPhotosCount < Self.maxCount
-        }
-
-        mutating func addPhotoData(_ data: Data) {
-            guard canAddPhoto else { return }
-            guard !addedPhotoData.contains(data) else { return }
-            addedPhotoData.append(data)
-        }
-
-        mutating func removePhoto(at index: Int) {
-            let storedCount = existingPhotoPaths.count
-            if index < storedCount {
-                let path = existingPhotoPaths.remove(at: index)
-                removedPhotoPaths.append(path)
-            } else if addedPhotoData.indices.contains(index - storedCount) {
-                addedPhotoData.remove(at: index - storedCount)
-            }
-        }
-
-        var hasContent: Bool {
-            if effort != nil || cuisine != nil || serves != nil || !isPublic || recipeKindID != nil || cookingMethodID != nil { return true }
-            let hasIngredients = ingredientGroups.allIngredients.contains { !$0.isEmpty }
-            let hasInstructions = instructions.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            return hasIngredients || hasInstructions || totalPhotosCount > 0
-        }
-    }
-
-    struct MealDraft: Equatable {
-        var mealID: UUID?
-        var recipeName: String
-        /// Optional name for this serving; blank means the recipe's name is used.
-        var mealTitle: String = ""
-        var linkedRecipeID: UUID?
-        var eatenOn: Date
-        var notes: String
-        var photos: PhotosDraft = PhotosDraft()
-        var effort: EffortLevel? = nil
-        var repeatDesire: RotationGoal? = nil
-        var servedParties: Set<UUID>? = nil
-        var recipe: RecipeDraft? = nil
     }
 
     @discardableResult
@@ -259,28 +66,19 @@ extension FoodStore {
 
             let meal: Meal
             if let id = draft.mealID {
-                meal = try await supabase
-                    .from("meals")
-                    .update(MealPatch(recipeID: recipe.id, title: draft.mealTitle.nilIfBlank, eatenOn: draft.eatenOn, notes: draft.notes, effort: draft.effort, repeatDesire: draft.repeatDesire))
-                    .eq("id", value: id.uuidString)
-                    .select()
-                    .single()
-                    .execute()
-                    .value
+                meal = try await API.patch(
+                    "/api/v1/meals/\(id.uuidString.lowercased())",
+                    body: MealPatch(recipeID: recipe.id, title: draft.mealTitle.nilIfBlank, eatenOn: draft.eatenOn,
+                                    notes: draft.notes, effort: draft.effort, repeatDesire: draft.repeatDesire)
+                )
             } else {
-                meal = try await supabase
-                    .from("meals")
-                    .insert(NewMeal(recipeID: recipe.id,
-                                    title: draft.mealTitle.nilIfBlank,
-                                    createdBy: userID,
-                                    eatenOn: draft.eatenOn,
-                                    notes: draft.notes,
-                                    effort: draft.effort,
-                                    repeatDesire: draft.repeatDesire))
-                    .select()
-                    .single()
-                    .execute()
-                    .value
+                meal = try await API.post("/api/v1/meals", body: NewMeal(recipeID: recipe.id,
+                                                                         title: draft.mealTitle.nilIfBlank,
+                                                                         createdBy: userID,
+                                                                         eatenOn: draft.eatenOn,
+                                                                         notes: draft.notes,
+                                                                         effort: draft.effort,
+                                                                         repeatDesire: draft.repeatDesire))
             }
             upsertLocal(meal: meal)
 
@@ -303,38 +101,22 @@ extension FoodStore {
         }
     }
 
+    /// Sets the parties a meal was served to in one call; the server adds and
+    /// removes rows and answers with the meal's rows.
     func applyMealParties(_ partyIDs: Set<UUID>, to mealID: UUID) async throws {
         let current = Set((mealPartiesByMeal[mealID] ?? []).map(\.partyID))
-        let toAdd = partyIDs.subtracting(current)
-        let toRemove = current.subtracting(partyIDs)
-
-        if !toAdd.isEmpty {
-            let newRows = toAdd.map { NewMealParty(meal_id: mealID, party_id: $0) }
-            let created: [MealParty] = try await supabase
-                .from("meal_parties")
-                .insert(newRows)
-                .select()
-                .execute()
-                .value
-            mealParties.append(contentsOf: created)
-        }
-
-        if !toRemove.isEmpty {
-            try await supabase
-                .from("meal_parties")
-                .delete()
-                .eq("meal_id", value: mealID.uuidString)
-                .in("party_id", values: toRemove.map(\.uuidString))
-                .execute()
-            mealParties.removeAll { $0.mealID == mealID && toRemove.contains($0.partyID) }
-        }
+        guard current != partyIDs else { return }
+        let rows: [MealParty] = try await API.put(
+            "/api/v1/meals/\(mealID.uuidString.lowercased())/parties",
+            body: ["party_ids": partyIDs.map { $0.uuidString.lowercased() }]
+        )
+        mealParties.removeAll { $0.mealID == mealID }
+        mealParties.append(contentsOf: rows)
     }
 
+    /// Uploads the added photos under `meal-photos/<meal>/` and stores the new
+    /// order on the meal. The server deletes the keys the meal no longer lists.
     func applyPhotos(_ draft: PhotosDraft, to meal: Meal) async throws {
-        for path in draft.removedPaths {
-            await deleteObject(path)
-        }
-
         var newPaths: [String] = []
         for item in draft.items {
             switch item {
@@ -343,10 +125,7 @@ extension FoodStore {
                     newPaths.append(path)
                 }
             case .added(_, let data):
-                let path = "\(meal.id.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
-                _ = try await supabase.storage
-                    .from(SupabaseConfig.photoBucket)
-                    .upload(path, data: data, options: FileOptions(contentType: "image/jpeg"))
+                let path = try await API.upload(data, area: StorageArea.photoBucket, ownerID: meal.id)
                 PhotoCache.shared.put(data, for: path)
                 if !newPaths.contains(path) {
                     newPaths.append(path)
@@ -355,31 +134,29 @@ extension FoodStore {
         }
 
         if newPaths != meal.photoPaths {
-            let updated: Meal = try await supabase
-                .from("meals")
-                .update(MealPhotosPatch(photoPaths: newPaths))
-                .eq("id", value: meal.id.uuidString)
-                .select()
-                .single()
-                .execute()
-                .value
+            let updated: Meal = try await API.patch("/api/v1/meals/\(meal.id.uuidString.lowercased())",
+                                                    body: MealPhotosPatch(photoPaths: newPaths))
             upsertLocal(meal: updated)
         }
+        // Removed photos that were never on the row (or a row the patch left as is).
+        let orphaned = draft.removedPaths.filter { !newPaths.contains($0) }
+        for path in orphaned { await deleteObject(path) }
     }
 
     func deleteObject(_ path: String) async {
         PhotoCache.shared.forget(path)
         do {
-            _ = try await supabase.storage.from(SupabaseConfig.photoBucket).remove(paths: [path])
+            try await API.deleteFiles([path])
         } catch {
             Self.log.error("could not remove \(path, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }
     }
 
+    /// Deletes the meal; the server removes its ratings, invites, party rows and photos.
     func delete(meal: Meal) async {
         do {
-            for path in meal.photoPaths { await deleteObject(path) }
-            try await supabase.from("meals").delete().eq("id", value: meal.id.uuidString).execute()
+            try await API.delete("/api/v1/meals/\(meal.id.uuidString.lowercased())")
+            for path in meal.photoPaths { PhotoCache.shared.forget(path) }
             meals.removeAll { $0.id == meal.id }
             ratings.removeAll { $0.mealID == meal.id }
             invites.removeAll { $0.mealID == meal.id }

@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 /// A store failure already put into words (`FoodStore.errorMessage`), thrown so a
 /// `FormSession.save` commit can treat every store API the same way.
@@ -24,34 +23,30 @@ extension FoodStore {
     }
 
     static func describe(_ error: Error) -> String {
-        if let error = error as? PostgrestError {
-            switch error.code {
-            case "42501":
-                return "The server refused that — you don't have access to it."
-            case "23505":
-                return "That already exists."
-            case "23514":
-                return "The server rejected those values."
-            default:
-                return error.message
-            }
+        if let error = error as? StoreError, let message = error.errorDescription {
+            return message
         }
 
-        if let functionsError = error as? FunctionsError {
-            switch functionsError {
-            case .httpError(let code, let data):
-                if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                   let msg = json["error"] as? String {
-                    return formatGatewayError(msg, code: code)
+        if let error = error as? APIError {
+            switch error {
+            case .offline:
+                return "Can't reach the server. Check your connection and try again."
+            case .decoding:
+                return error.errorDescription ?? "Something went wrong. Please try again."
+            case .server(let status, let code, let message):
+                switch (status, code) {
+                case (400, "invalid"):
+                    return "The server rejected those values."
+                case (429, _):
+                    return "The AI service is currently busy. Please wait a moment and try again."
+                case (502, "ai_failed"):
+                    return "The AI couldn't make sense of that. Please try again."
+                case (502, _), (503, _), (504, _):
+                    return "Could not reach the server. Please try again."
+                default:
+                    // The API answers errors as one human sentence (`{ error, code }`).
+                    return message
                 }
-                if let text = String(data: data, encoding: .utf8), !text.isEmpty {
-                    return formatGatewayError(text, code: code)
-                }
-                return "Server error (\(code)). Please try again."
-            case .relayError:
-                return "Could not connect to the cloud function. Check that Supabase is running."
-            @unknown default:
-                break
             }
         }
 
@@ -59,26 +54,9 @@ extension FoodStore {
         if text.contains("could not connect") || text.contains("offline")
             || text.contains("network") || text.contains("connection")
             || text.contains("appears to be offline") {
-            return "Can't reach the server. Check your connection or local Supabase."
+            return "Can't reach the server. Check your connection and try again."
         }
 
         return error.localizedDescription
-    }
-
-    private static func formatGatewayError(_ raw: String, code: Int) -> String {
-        let lower = raw.lowercased()
-        if code == 401 || lower.contains("unauthorized") || lower.contains("api key") {
-            return "AI Gateway authentication error. Please verify the VERCEL_AI_GATEWAY secret."
-        }
-        if code == 429 || lower.contains("rate limit") || lower.contains("quota") {
-            return "The AI service is currently busy. Please wait a moment and try again."
-        }
-        if code == 502 || code == 503 || lower.contains("bad gateway") {
-            return "Could not reach the AI model. Please try again."
-        }
-        if lower.contains("json") || lower.contains("parse") {
-            return "Could not clearly identify a recipe in these photos. Try taking well-lit photos closer to the text."
-        }
-        return raw
     }
 }

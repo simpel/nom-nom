@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 
 extension FoodStore {
 
@@ -23,13 +22,8 @@ extension FoodStore {
         reindex()
 
         do {
-            let created: RecipeFavorite = try await supabase
-                .from("recipe_favorites")
-                .insert(NewRecipeFavorite(recipe_id: recipe.id, user_id: userID))
-                .select()
-                .single()
-                .execute()
-                .value
+            let created: RecipeFavorite = try await API.post("/api/v1/recipe-favorites",
+                                                             body: ["recipe_id": recipe.id.uuidString.lowercased()])
 
             if let idx = recipeFavorites.firstIndex(where: { $0.id == optimisticFavorite.id }) {
                 recipeFavorites[idx] = created
@@ -53,12 +47,8 @@ extension FoodStore {
         reindex()
 
         do {
-            try await supabase
-                .from("recipe_favorites")
-                .delete()
-                .eq("recipe_id", value: recipe.id.uuidString)
-                .eq("user_id", value: userID.uuidString)
-                .execute()
+            // `id` is the recipe's: the server deletes the caller's favourite of it.
+            try await API.delete("/api/v1/recipe-favorites/\(recipe.id.uuidString.lowercased())")
 
             errorMessage = nil
         } catch {

@@ -25,7 +25,7 @@ struct PartyFormFields: View {
         AssetPhotosPickerSection(
             draft: $photoDraft,
             title: "Photos",
-            bucket: SupabaseConfig.partyBucket,
+            bucket: StorageArea.partyBucket,
             maxCount: FoodStore.PhotosDraft.maxCount
         )
 

@@ -54,7 +54,7 @@ struct Avatar: View {
         photoPath: String? = nil,
         photoData: Data? = nil,
         text: String? = nil,
-        bucket: String = SupabaseConfig.profileBucket,
+        bucket: String = StorageArea.profileBucket,
         assetName: String? = nil,
         size: AvatarSize = .md,
         decorative: Bool = false
@@ -70,19 +70,19 @@ struct Avatar: View {
     }
 
     init(profile: Profile, size: AvatarSize = .md, decorative: Bool = false) {
-        self.init(name: profile.shownName, photoPath: profile.photoPath, bucket: SupabaseConfig.profileBucket,
+        self.init(name: profile.shownName, photoPath: profile.photoPath, bucket: StorageArea.profileBucket,
                   size: size, decorative: decorative)
     }
 
     init(party: Party, size: AvatarSize = .md, decorative: Bool = false) {
-        self.init(name: party.name, photoPath: party.photoPath, bucket: SupabaseConfig.partyBucket,
+        self.init(name: party.name, photoPath: party.photoPath, bucket: StorageArea.partyBucket,
                   size: size, decorative: decorative)
     }
 
     /// A category's photo: its generated cover, else the cuisine's photograph, else initials
     /// (the same order as `PhotoCardSource.category`).
     init(category: CategoryItem, size: AvatarSize = .md, decorative: Bool = false) {
-        self.init(name: category.displayName, photoPath: category.photoPath, bucket: SupabaseConfig.categoryBucket,
+        self.init(name: category.displayName, photoPath: category.photoPath, bucket: StorageArea.categoryBucket,
                   assetName: category.assetImageName, size: size, decorative: decorative)
     }
 
@@ -165,7 +165,7 @@ private struct AvatarGallery: View {
             HStack(spacing: DS.Spacing.s3) {
                 ForEach(AvatarSize.allCases, id: \.self) { Avatar(name: "Anna", size: $0) }
             }
-            Avatar(name: "Taco Night", text: "TN", bucket: SupabaseConfig.partyBucket, size: .lg)
+            Avatar(name: "Taco Night", text: "TN", bucket: StorageArea.partyBucket, size: .lg)
             Avatar(name: "Carbonara", size: .xl).loading()
         }
         .padding(DS.Spacing.s4)

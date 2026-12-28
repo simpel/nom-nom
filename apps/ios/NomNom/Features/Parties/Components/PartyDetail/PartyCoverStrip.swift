@@ -24,7 +24,7 @@ struct PartyCoverStrip: View {
     var body: some View {
         if !party.photoPaths.isEmpty || canAdd {
             PhotoStrip(
-                photos: party.photoPaths.map { .remote(path: $0, bucket: SupabaseConfig.partyBucket) },
+                photos: party.photoPaths.map { .remote(path: $0, bucket: StorageArea.partyBucket) },
                 format: .landscape,
                 onAddPhoto: canAdd ? addPhoto : nil,
                 onSelect: onSelect

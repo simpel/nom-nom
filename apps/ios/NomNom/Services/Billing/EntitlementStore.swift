@@ -4,7 +4,8 @@ import RevenueCat
 
 /// Source of truth for Nom Nom Pro entitlement state.
 ///
-/// Ties RevenueCat's `appUserID` to the signed-in Supabase user via `signIn`/`signOut`
+/// Ties RevenueCat's `appUserID` to the signed-in user's id (lowercase, as the server
+/// stores it, so the RevenueCat webhook finds the profile) via `signIn`/`signOut`
 /// (called from `RootView` as `AuthController.userID` changes), and stays current
 /// afterwards via `PurchasesDelegate` pushes.
 @Observable
@@ -47,7 +48,7 @@ final class EntitlementStore: NSObject, PurchasesDelegate {
     }
 
     func signIn(userID: UUID) async {
-        if let (info, _) = try? await Purchases.shared.logIn(userID.uuidString) {
+        if let (info, _) = try? await Purchases.shared.logIn(userID.uuidString.lowercased()) {
             apply(info)
         }
     }
