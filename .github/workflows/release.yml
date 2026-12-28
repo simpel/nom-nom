@@ -1,17 +1,32 @@
 name: Release
 # Versioned releases from Conventional Commits. On every push to main, release-please (shared workflow in
 # simpel/workflows) opens or updates a release PR that bumps the version and writes CHANGELOG.md. Merging that PR
-# creates the vX.Y.Z tag and GitHub release.
+# creates the vX.Y.Z tag and GitHub release; only then is the image built and deployed to production.
+# Other pushes to main deploy nothing.
 #
-# Building the image to GHCR and deploying it to Coolify (simpel/workflows coolify-deploy.yml) is added here at
-# the cutover, like simpel/camic-health's release.yml. Until then the web app still deploys through Vercel.
+# The image is built here, pushed to GHCR tagged with the git SHA (and the version), and Coolify pulls and runs
+# it (web + worker) via the shared coolify-deploy workflow. The server never builds. Same setup as camic-health.
+#
+# Run by hand (workflow_dispatch):
+#   - with `sha`: rollback. Skips the build and redeploys that image, which must already be in GHCR.
+#   - without `sha`: builds the selected branch's head and deploys it (redeploy without a new release).
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full git SHA of an image already in GHCR (rollback). Leave empty to build and deploy the branch head.
+        required: false
+        type: string
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     permissions:
       contents: write
       pull-requests: write
@@ -20,3 +35,58 @@ jobs:
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+  publish-image:
+    needs: release-please
+    # After a release, or by hand without a rollback SHA. !cancelled() lets it run when release-please was skipped.
+    if: >-
+      !cancelled() && (
+        needs.release-please.outputs.releases_created == 'true' ||
+        (github.event_name == 'workflow_dispatch' && inputs.sha == '')
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Deploys go by SHA; the version tag (vX.Y.Z, releases only) is a label for humans.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: runner
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ needs.release-please.outputs.tag_name && format('{0}:{1}', env.IMAGE, needs.release-please.outputs.tag_name) || '' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: [release-please, publish-image]
+    # After a build, or alone for a rollback.
+    if: >-
+      !cancelled() && (
+        needs.publish-image.result == 'success' ||
+        (github.event_name == 'workflow_dispatch' && inputs.sha != '')
+      )
+    concurrency:
+      group: release-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    uses: simpel/workflows/.github/workflows/coolify-deploy.yml@main
+    with:
+      sha: ${{ inputs.sha || github.sha }}
+      environment: production
+      images: ghcr.io/${{ github.repository }}
+      health-urls: https://www.nomnom.casa/api/health
+    secrets: inherit

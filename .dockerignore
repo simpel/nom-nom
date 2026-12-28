@@ -1,0 +1,23 @@
+**/node_modules
+**/.next
+**/.turbo
+**/.vercel
+**/dist
+**/generated/prisma
+**/.env*
+**/*.pem
+**/*.p8
+.git
+.github
+.claude
+.superset
+# Only their package.json, which the frozen lockfile expects.
+apps/ios/*
+!apps/ios/package.json
+apps/supabase/*
+!apps/supabase/package.json
+design-system
+docs
+keys
+Dockerfile
+.dockerignore

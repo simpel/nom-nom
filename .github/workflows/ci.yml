@@ -72,3 +72,20 @@ jobs:
           kill -TERM %1; wait || true
           cat worker.log
           grep -q "running .* queues" worker.log
+
+  # The production image (Dockerfile) still builds. Not pushed: release.yml does that after a release.
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: runner
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
