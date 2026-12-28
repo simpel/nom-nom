@@ -63,3 +63,12 @@ jobs:
           exit 1
       - name: API and sign-in tests (against the database and storage)
         run: pnpm --filter web test
+      - name: Worker bundle builds and starts
+        working-directory: apps/web
+        run: |
+          pnpm build:worker
+          node dist/worker.mjs > worker.log 2>&1 &
+          for i in $(seq 1 30); do grep -q "running .* queues" worker.log && break; sleep 1; done
+          kill -TERM %1; wait || true
+          cat worker.log
+          grep -q "running .* queues" worker.log
