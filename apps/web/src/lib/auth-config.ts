@@ -7,7 +7,6 @@ export type AuthConfig = {
   adminEmails: Set<string>;
   reviewer: { email: string; code: string } | undefined;
   resendApiKey: string | undefined;
-  emailFrom: string;
   production: boolean;
 };
 
@@ -39,7 +38,6 @@ export function authConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig {
     adminEmails,
     reviewer,
     resendApiKey: env.RESEND_API_KEY,
-    emailFrom: env.EMAIL_FROM ?? "Nom Nom <app@nomnom.casa>",
     production: env.NODE_ENV === "production",
   };
 }

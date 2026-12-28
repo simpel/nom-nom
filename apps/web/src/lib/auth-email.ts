@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { signInCodeEmail } from "@/emails/sign-in-code";
 import type { AuthConfig } from "./auth-config";
+import { emailSender } from "./email-sender";
 
 /**
  * Emails a sign-in code through Resend. Without RESEND_API_KEY outside
@@ -26,7 +27,7 @@ export async function sendSignInCode({
   const message = signInCodeEmail({ code, siteUrl: config.baseURL ?? "https://www.nomnom.casa" });
   const resend = new Resend(config.resendApiKey);
   void resend.emails
-    .send({ from: config.emailFrom, to: email, ...message })
+    .send({ ...emailSender(), to: email, ...message })
     .then(({ error }) => {
       if (error) console.error(`[auth] sign-in code email failed: ${error.message}`);
     })

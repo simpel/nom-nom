@@ -70,7 +70,12 @@ describe("push-notification job, email half", () => {
 
     expect(send).toHaveBeenCalledTimes(1);
     const [message, options] = send.mock.calls[0];
-    expect(message).toMatchObject({ to: ada.email, subject: "New rating · Nom Nom" });
+    expect(message).toMatchObject({
+      from: "Nom Nom <notifications@mail.nomnom.casa>",
+      replyTo: "app@nomnom.casa",
+      to: ada.email,
+      subject: "New rating · Nom Nom",
+    });
     expect(message.html).toContain("&lt;Bob&gt; rated Soup &amp; bread.");
     expect(options).toEqual({ idempotencyKey: `notification/${note.id}` });
   });

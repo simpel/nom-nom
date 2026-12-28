@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Footer } from '@/components/Footer';
+import { CONTACT_EMAIL } from '@/lib/email-sender';
 
 export const metadata: Metadata = {
   title: 'Support — Nom Nom',
   description:
     'Contact Nom Nom support, get help with your sign-in code, or delete your account.',
 };
-
-const SUPPORT_EMAIL = 'app@nomnom.casa';
 
 export default function SupportPage() {
   return (
@@ -25,8 +24,8 @@ export default function SupportPage() {
               <h2>Contact</h2>
               <p>
                 Email{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}?subject=Nom%20Nom%20Support`}>
-                  {SUPPORT_EMAIL}
+                <a href={`mailto:${CONTACT_EMAIL}?subject=Nom%20Nom%20Support`}>
+                  {CONTACT_EMAIL}
                 </a>{' '}
                 with your device model, iOS version and what happened.
                 Screenshots help.
@@ -56,8 +55,8 @@ export default function SupportPage() {
               </ol>
               <p>
                 Can&apos;t open the app? Email{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}?subject=Account%20deletion%20request`}>
-                  {SUPPORT_EMAIL}
+                <a href={`mailto:${CONTACT_EMAIL}?subject=Account%20deletion%20request`}>
+                  {CONTACT_EMAIL}
                 </a>{' '}
                 from the address you signed up with. What gets deleted is
                 listed in the <a href="/privacy">Privacy Policy</a>.

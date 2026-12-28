@@ -1,5 +1,6 @@
 import { prisma, type PartyInvite } from "@nom-nom/db";
 import { Resend } from "resend";
+import { emailSender } from "@/lib/email-sender";
 import { partyInviteEmail } from "./invite-email-template";
 
 export type InviteEmailResult =
@@ -59,7 +60,7 @@ export async function sendPartyInviteEmail(invite: PartyInvite): Promise<InviteE
 
   try {
     const { data, error } = await new Resend(key).emails.send({
-      from: process.env.EMAIL_FROM ?? "Nom Nom <app@nomnom.casa>",
+      ...emailSender(),
       to: email,
       ...message,
     });

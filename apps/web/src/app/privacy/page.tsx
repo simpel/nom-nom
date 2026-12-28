@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Footer } from '@/components/Footer';
+import { CONTACT_EMAIL } from '@/lib/email-sender';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — Nom Nom',
   description:
     'What Nom Nom collects, who processes it, who can see it, and how to delete it.',
 };
-
-const CONTACT_EMAIL = 'app@nomnom.casa';
 
 export default function PrivacyPage() {
   return (
