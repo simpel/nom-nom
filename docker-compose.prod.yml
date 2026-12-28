@@ -1,0 +1,123 @@
+# The one Coolify Docker Compose resource for Nom Nom, like camic-health and bibi.
+# CI builds the image (.github/workflows/release.yml), pushes it to GHCR and sets
+# IMAGE_TAG to the git SHA; the server never builds. `web` applies pending
+# migrations and the reference data before it serves (docker-entrypoint.sh);
+# `worker` starts once web is healthy.
+# In Coolify, put the domains on `web` with the container port:
+#   https://www.nomnom.casa:3000,https://nomnom.casa:3000
+# Secrets are set in Coolify, never here. Names are mirrored in simpel/infra
+# (coolify/apps/nom-nom.mjs).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# Settings both app containers need.
+x-app-env: &app-env
+  DATABASE_URL: postgresql://nomnom:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/nomnom
+  OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY}
+  RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY}
+  EMAIL_FROM: ${EMAIL_FROM:?set EMAIL_FROM}
+  S3_ENDPOINT: ${S3_ENDPOINT:?set S3_ENDPOINT}
+  S3_REGION: ${S3_REGION:?set S3_REGION}
+  S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY}
+  APNS_KEY_ID: ${APNS_KEY_ID:-}
+  APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+  APNS_PRIVATE_KEY: ${APNS_PRIVATE_KEY:-}
+  APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-se.joelsanden.nomnom}
+
+services:
+  # pgvector: the plain postgres image fails on the `vector` migration.
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    mem_limit: 512m
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - max_connections=40
+    environment:
+      POSTGRES_USER: nomnom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: nomnom
+    volumes:
+      - nomnom-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nomnom -d nomnom"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  web:
+    image: ghcr.io/simpel/nom-nom:${IMAGE_TAG:?set IMAGE_TAG to the git sha}
+    restart: unless-stopped
+    mem_limit: 768m
+    expose:
+      - "3000"
+    environment:
+      <<: *app-env
+      RUN_MIGRATIONS: "1"
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL}
+      AUTH_TRUSTED_ORIGINS: ${AUTH_TRUSTED_ORIGINS:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:?set ADMIN_EMAILS}
+      REVIEWER_EMAIL: ${REVIEWER_EMAIL:-}
+      REVIEWER_CODE: ${REVIEWER_CODE:-}
+      APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-se.joelsanden.nomnom}
+      REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:?set REVENUECAT_WEBHOOK_SECRET}
+      REVENUECAT_ACCEPT_SANDBOX: ${REVENUECAT_ACCEPT_SANDBOX:-}
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *logging
+
+  # pg-boss jobs: pushes, emails, embeddings, AI photos, the daily party insights.
+  worker:
+    image: ghcr.io/simpel/nom-nom:${IMAGE_TAG:?set IMAGE_TAG to the git sha}
+    restart: unless-stopped
+    mem_limit: 384m
+    working_dir: /worker
+    command: ["node", "dist/worker.mjs"]
+    # The image's health check probes the web server; the worker has none.
+    healthcheck:
+      disable: true
+    stop_grace_period: 70s
+    environment:
+      <<: *app-env
+    depends_on:
+      web: { condition: service_healthy }
+    logging: *logging
+
+  # Nightly pg_dump to simpel-backups/nomnom/db/, kept 30 days (simpel/infra, backup/README.md).
+  backup:
+    image: ghcr.io/simpel/pg-backup:1
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      BACKUP_NAME: nomnom
+      PGHOST: db
+      PGUSER: nomnom
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PGDATABASE: nomnom
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:?set BACKUP_S3_BUCKET}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:?set BACKUP_S3_ENDPOINT}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:?set BACKUP_S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:?set BACKUP_S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-hel1}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
+      BACKUP_FAILURE_URL: ${BACKUP_FAILURE_URL:-}
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *logging
+
+volumes:
+  nomnom-db:
