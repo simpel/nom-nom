@@ -1,5 +1,6 @@
 import type { Notification, NotificationKind } from "@nom-nom/db";
 import { Resend } from "resend";
+import { emailSender } from "@/lib/email-sender";
 
 // Kinds that are emailed here. Invite kinds are not: the invite emails
 // (notify-invitees, party invites) own them, so they aren't sent twice.
@@ -68,7 +69,7 @@ export async function sendNotificationEmail(note: Notification, to: string): Pro
   }
 
   const { error } = await new Resend(key).emails.send(
-    { from: process.env.EMAIL_FROM ?? "Nom Nom <app@nomnom.casa>", to, ...message },
+    { ...emailSender(), to, ...message },
     { idempotencyKey: `notification/${note.id}` },
   );
   if (!error) return;
