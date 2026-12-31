@@ -22,6 +22,13 @@ extension FoodStore {
         }
     }
 
+    /// Shows the alert when the account's one AI photo a day is used up. Other
+    /// failures of a background photo stay silent.
+    func showDailyLimit(_ error: Error) {
+        guard (error as? APIError)?.code == "daily_limit" else { return }
+        errorMessage = Self.describe(error)
+    }
+
     static func describe(_ error: Error) -> String {
         if let error = error as? StoreError, let message = error.errorDescription {
             return message

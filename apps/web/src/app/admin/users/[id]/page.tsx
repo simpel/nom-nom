@@ -174,7 +174,10 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
     ...profile,
     email: account.email,
     isPro: isPro(row),
-    aiRecipeUsedToday: !!row.aiRecipeUsedAt && row.aiRecipeUsedAt >= startOfDay(),
+    aiLimits: {
+      recipe: { limited: row.aiRecipeLimited, usedToday: !!row.aiRecipeUsedAt && row.aiRecipeUsedAt >= startOfDay() },
+      photo: { limited: row.aiPhotoLimited, usedToday: !!row.aiPhotoUsedAt && row.aiPhotoUsedAt >= startOfDay() },
+    },
     engagement,
     tasteProfile,
     parties,

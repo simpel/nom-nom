@@ -131,7 +131,7 @@ struct RecipeDetailView: View {
                 )
                 .addPhotoSheet(
                     isPresented: $showAddPhoto,
-                    onGenerate: { store.startRecipePhotoGeneration(for: recipe) },
+                    onGenerate: { store.startRecipePhotoGeneration(for: recipe, requested: true) },
                     onPick: { photos in
                         guard let photo = photos.first else { return }
                         Task { await store.setRecipeCover(photo, for: recipe) }

@@ -111,7 +111,9 @@ struct MealDetailView: View {
             isPresented: $showingPhotoPicker,
             onGenerate: {
                 guard let meal, let recipe = store.recipe(meal.recipeID) else { return }
-                Task { try? await store.generateMealImage(for: meal, recipe: recipe) }
+                Task {
+                    do { try await store.generateMealImage(for: meal, recipe: recipe) } catch { store.showDailyLimit(error) }
+                }
             },
             onPick: { photos in
                 guard let meal, let data = photos.first else { return }

@@ -140,10 +140,12 @@ model Profile {
   subscriptionExpiresAt DateTime? @map("subscription_expires_at")
   revenuecatAppUserId   String?   @unique @map("revenuecat_app_user_id") @db.Uuid
 
-  /// One AI recipe a day, set per person at /admin/users/:id, and when a
-  /// limited person last used theirs.
+  /// One AI recipe and one AI photo a day, each set per person at
+  /// /admin/users/:id, and when a limited person last used theirs.
   aiRecipeLimited Boolean   @default(false) @map("ai_recipe_limited")
   aiRecipeUsedAt  DateTime? @map("ai_recipe_used_at")
+  aiPhotoLimited  Boolean   @default(false) @map("ai_photo_limited")
+  aiPhotoUsedAt   DateTime? @map("ai_photo_used_at")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

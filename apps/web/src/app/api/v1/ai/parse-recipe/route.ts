@@ -1,5 +1,5 @@
 import { route } from "@/server/api/handler";
-import { withDailyRecipeLimit } from "@/server/recipes/daily-limit";
+import { withDailyLimit } from "@/server/recipes/daily-limit";
 import { parseRecipe, parseRecipeBody } from "@/server/recipes/parse-recipe";
 
 /**
@@ -9,5 +9,5 @@ import { parseRecipe, parseRecipeBody } from "@/server/recipes/parse-recipe";
  */
 export const POST = route(async ({ user, body }) => {
   const { images } = await body(parseRecipeBody);
-  return Response.json(await withDailyRecipeLimit(user.id, () => parseRecipe(images)));
+  return Response.json(await withDailyLimit("recipe", user.id, () => parseRecipe(images)));
 });
