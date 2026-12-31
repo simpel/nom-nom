@@ -2,6 +2,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { prisma } from '@nom-nom/db'
 import { flavorProfile as loadFlavorProfile } from '@/server/admin/flavor-profile'
 import { asRow, generationLogs, isPro, isoDate } from '@/server/admin/rows'
+import { startOfDay } from '@/server/recipes/daily-limit'
 import UserDetailClient from './UserDetailClient'
 
 const DAY_MS = 1000 * 60 * 60 * 24
@@ -173,6 +174,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
     ...profile,
     email: account.email,
     isPro: isPro(row),
+    aiRecipeUsedToday: !!row.aiRecipeUsedAt && row.aiRecipeUsedAt >= startOfDay(),
     engagement,
     tasteProfile,
     parties,

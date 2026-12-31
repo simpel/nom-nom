@@ -5,6 +5,7 @@ import Link from 'next/link'
 import GenerationLogsClient from '@/components/admin/GenerationLogsClient'
 import { generateProfileInsightAction } from '../../actions'
 import { toast } from 'sonner'
+import AiRecipeLimitCard from './AiRecipeLimitCard'
 
 export default function UserDetailClient({ user }: { user: any }) {
   const router = useRouter()
@@ -65,6 +66,8 @@ export default function UserDetailClient({ user }: { user: any }) {
           </button>
         </div>
       </div>
+
+      <AiRecipeLimitCard userId={user.id} limited={user.ai_recipe_limited} usedToday={user.aiRecipeUsedToday} />
 
       {/* Engagement & Retention */}
       <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">

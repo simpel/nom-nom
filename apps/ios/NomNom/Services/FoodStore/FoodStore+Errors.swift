@@ -37,6 +37,8 @@ extension FoodStore {
                 switch (status, code) {
                 case (400, "invalid"):
                     return "The server rejected those values."
+                case (429, "daily_limit"):
+                    return message
                 case (429, _):
                     return "The AI service is currently busy. Please wait a moment and try again."
                 case (502, "ai_failed"):

@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { prisma } from '@nom-nom/db'
 import { requireAdmin } from '@/lib/admin-auth'
 import { backfillHealthScores, backfillRecipeEmbeddings } from '@/server/admin/backfills'
 import { generatePartyInsightsForParty, processStalePartyInsights } from '@/server/admin/party-insights'
@@ -35,6 +36,15 @@ export async function generateProfileInsightAction(profileId: string) {
   if (!result.success) throw new Error(result.error || 'Failed to generate insight')
 
   revalidatePath('/admin/users')
+  revalidatePath(`/admin/users/${profileId}`)
+  return { success: true }
+}
+
+/** Turns the one-AI-recipe-a-day limit on or off for one person. */
+export async function setAiRecipeLimitAction(profileId: string, limited: boolean) {
+  await requireAdmin()
+  await prisma.profile.update({ where: { id: profileId }, data: { aiRecipeLimited: limited === true } })
+
   revalidatePath(`/admin/users/${profileId}`)
   return { success: true }
 }
