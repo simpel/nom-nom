@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma, route } from "@/server/api/handler";
+import { db, route } from "@/server/api/handler";
 import { badRequest } from "@/server/api/errors";
 import { categoryPhotosFor } from "@/server/recipes/categories";
 import { categorySlug, tidy } from "@/server/recipes/text";
@@ -15,9 +15,9 @@ export const POST = route(async ({ body: read }) => {
   const { name } = await read(body);
   const slug = categorySlug(name);
   if (!slug) throw badRequest("A category needs a name.");
-  const existing = await prisma.category.findUnique({ where: { slug } });
+  const existing = await db.orm.public.Category.first({ slug });
   if (existing) return existing;
-  const category = await prisma.category.create({ data: { slug, name } });
+  const category = await db.orm.public.Category.create({ slug, name });
   await categoryPhotosFor([category.id]);
   return category;
 });

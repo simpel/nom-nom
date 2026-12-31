@@ -5,6 +5,8 @@ import './globals.css';
 import './site.css';
 import { cn } from "@/lib/utils";
 import { Toaster } from 'sonner';
+import { DevSwitcher } from '@/components/dev/DevSwitcher';
+import { devSignInEnabled } from '@/server/dev/enabled';
 
 // The exact Newsreader cuts the iOS app bundles (apps/ios/NomNom/Core/Fonts):
 // the 16pt text cut for serif-xs/sm, the 72pt display cut for serif-md and up.
@@ -79,6 +81,7 @@ export default function RootLayout({
         </a>
         {children}
         <Toaster />
+        {devSignInEnabled() && <DevSwitcher />}
       </body>
     </html>
   );

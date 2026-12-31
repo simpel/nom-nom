@@ -81,7 +81,7 @@ extension AuthController {
     }
 
     /// Keeps the token (also read from `set-auth-token` by `API`) and shows the tabs.
-    private func signedIn(_ answer: AuthSignIn) {
+    func signedIn(_ answer: AuthSignIn) {
         if let token = answer.token { TokenStore.save(token) }
         SessionCache.userID = answer.user.id
         completeSignIn(userID: answer.user.id)

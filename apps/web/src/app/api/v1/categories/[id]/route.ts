@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idParam, prisma, route } from "@/server/api/handler";
+import { db, idParam, route } from "@/server/api/handler";
 import { badRequest, forbidden, notFound } from "@/server/api/errors";
 import { enqueue } from "@/server/api/jobs";
 import { categoryPhotosFor } from "@/server/recipes/categories";
@@ -17,14 +17,16 @@ export const PATCH = route<Params>(async ({ params, body: read }) => {
   const { name } = await read(body);
   const slug = categorySlug(name);
   if (!slug) throw badRequest("A category needs a name.");
-  const before = await prisma.category.findUnique({ where: { id } });
+  const before = await db.orm.public.Category.first({ id });
   if (!before) throw notFound("That category");
 
   const slugChanged = slug !== before.slug;
-  const updated = await prisma.category.update({
-    where: { id },
-    data: { name, slug, ...(slugChanged ? { photoPath: null } : {}) },
+  const updated = await db.orm.public.Category.where({ id }).updateFirst({
+    name,
+    slug,
+    ...(slugChanged ? { photoPath: null } : {}),
   });
+  if (!updated) throw notFound("That category");
   if (slugChanged && before.photoPath) await enqueue("delete-category-photo", { key: before.photoPath });
   if (!updated.photoPath && (slugChanged || name !== before.name)) await categoryPhotosFor([id]);
   return updated;
@@ -37,9 +39,9 @@ export const PATCH = route<Params>(async ({ params, body: read }) => {
 export const DELETE = route<Params>(async ({ user, params }) => {
   if (user.role !== "admin") throw forbidden("Only admins can delete categories.");
   const { id } = idParam.parse(params);
-  const category = await prisma.category.findUnique({ where: { id } });
+  const category = await db.orm.public.Category.first({ id });
   if (!category) throw notFound("That category");
-  await prisma.category.delete({ where: { id } });
+  await db.orm.public.Category.where({ id }).deleteFirst();
   if (category.photoPath) await enqueue("delete-category-photo", { key: category.photoPath });
   return null;
 });

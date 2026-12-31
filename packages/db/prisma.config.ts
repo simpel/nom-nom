@@ -1,34 +1,24 @@
 import { config as loadDotenv } from "dotenv";
-import { defineConfig } from "prisma/config";
+import { definePrismaConfig } from "prisma/config";
+import {
+  defineConfig as definePostgresConfig,
+  postgres17,
+  postgresDriver,
+  prisma7Schema,
+} from "@prisma/orm-postgres/config";
 
-// Which database the Prisma CLI acts on, printed on every run. `packages/db/.env`
-// fills in DATABASE_URL when the environment has none, so a bare `db:migrate`
-// or `db:reset` quietly targets whatever that file says. Printing the host and
-// where it came from makes that visible without guessing which hosts are
-// production. (Same guard as camic-health.)
-const fromEnvironment = Boolean(process.env.DATABASE_URL);
+// Prisma 8, side by side with Prisma 7 (prisma7.config.ts) while queries move
+// over. It only emits the typed contract its client reads, from the schema copy
+// scripts/prisma8-schema.mjs makes. Prisma 7 still owns the migrations, so never
+// run `prisma db migrate` or `prisma db update` here.
 loadDotenv();
-const url = process.env.DATABASE_URL;
 
-/** Host and database only, never the credentials. */
-function describe(target: string | undefined): string {
-  if (!target) return "(unset)";
-  const match = target.match(/@([^/?]+)\/([^?]+)/);
-  return match ? `${match[1]}/${match[2]}` : "(unparseable)";
-}
-
-if (url) {
-  const source = fromEnvironment ? "environment" : "packages/db/.env";
-  console.log(`[prisma] target: ${describe(url)} (from ${source})`);
-}
-
-export default defineConfig({
-  schema: "prisma/schema.prisma",
-  migrations: {
-    path: "prisma/migrations",
-    seed: "tsx prisma/seed/index.ts",
-  },
-  datasource: {
-    url,
-  },
+export default definePrismaConfig({
+  orm: definePostgresConfig({
+    contract: prisma7Schema("generated/prisma8/schema.prisma", {
+      requiredCapabilities: [...postgres17, ...postgresDriver],
+    }),
+    output: "generated/prisma8",
+    db: { connection: process.env.DATABASE_URL },
+  }),
 });

@@ -37,6 +37,10 @@ struct SignInView: View {
                             .padding(.bottom, DS.Spacing.s1)
                     }
 
+                    #if DEBUG
+                    DevSignInMenu()
+                    #endif
+
                     // 1. Sign in with Apple (Black button with Apple logo)
                     AppleSignInButton()
 

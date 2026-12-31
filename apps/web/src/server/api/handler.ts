@@ -1,5 +1,5 @@
 import { z, ZodError } from "zod";
-import { prisma } from "@nom-nom/db";
+import { db, prisma } from "@nom-nom/db";
 import { auth } from "@/lib/auth";
 import { ApiError, badRequest, unauthorized } from "./errors";
 import { toJson } from "./serialize";
@@ -76,11 +76,12 @@ export function errorResponse(error: unknown): Response {
     );
   }
   // Unique and foreign-key violations are the caller's mistake, not ours.
-  const code = (error as { code?: string })?.code;
-  if (code === "P2002") return Response.json({ error: "That already exists.", code: "duplicate" }, { status: 409 });
-  if (code === "P2003") return Response.json({ error: "A linked row does not exist.", code: "invalid_reference" }, { status: 400 });
+  // Prisma 7 has its own codes; Prisma 8 passes on Postgres's (`sqlState`).
+  const { code, sqlState } = (error ?? {}) as { code?: string; sqlState?: string };
+  if (code === "P2002" || sqlState === "23505") return Response.json({ error: "That already exists.", code: "duplicate" }, { status: 409 });
+  if (code === "P2003" || sqlState === "23503") return Response.json({ error: "A linked row does not exist.", code: "invalid_reference" }, { status: 400 });
   // A malformed id in the path is just a row that doesn't exist.
-  if (code === "P2023" || code === "22P02" || /invalid input syntax for type uuid/.test(String((error as Error)?.message))) {
+  if (code === "P2023" || code === "22P02" || sqlState === "22P02" || /invalid input syntax for type uuid/.test(String((error as Error)?.message))) {
     return Response.json({ error: "That was not found.", code: "not_found" }, { status: 404 });
   }
   if (code === "P2025") return Response.json({ error: "That was not found.", code: "not_found" }, { status: 404 });
@@ -92,4 +93,4 @@ export function errorResponse(error: unknown): Response {
 export const uuid = z.uuid();
 export const idParam = z.object({ id: z.uuid() });
 
-export { prisma };
+export { db, prisma };

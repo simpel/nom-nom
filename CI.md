@@ -1,13 +1,13 @@
 # Continuous Integration & TestFlight Delivery
 
-Nom Nom uses **GitHub Actions** (`.github/workflows/testflight.yml`) to automatically build, sign, and deliver new builds to **TestFlight** on every commit pushed to `main`.
+Nom Nom uses **GitHub Actions** (`.github/workflows/testflight.yml`) to automatically build, sign, and deliver new builds to **TestFlight** when a release is published. Other pushes to `main` upload nothing.
 
 ---
 
 ## How It Works
 
-1. **Trigger**: Pushing to `main` (or clicking **Run workflow** in GitHub's Actions tab).
-2. **Environment**: Apple Silicon `macos-14` runner with Xcode 16.
+1. **Trigger**: Merging the release-please PR, which publishes the GitHub release. There is no manual trigger; if an upload fails, re-run the failed run.
+2. **Environment**: Apple Silicon `xcode-27` runner with its default Xcode 27 (iOS 27 SDK, required by Apple from April 2027).
 3. **Macro Validation**: Bypasses Xcode package/macro security prompts in CI.
 4. **Versioning**: Sets `CURRENT_PROJECT_VERSION` dynamically to `${{ github.run_number }}` so every build uploaded to App Store Connect is guaranteed to have a unique, incrementing build number.
 5. **Signing**: Imports your Apple Distribution Certificate into a temporary CI keychain and applies the App Store Provisioning Profile.
@@ -114,10 +114,7 @@ Backend changes are handled in two places:
 
 ## Verifying the First Automated Build
 
-1. Push your changes to `main`:
-   ```bash
-   git push origin main
-   ```
+1. Merge the open release-please PR (`chore(main): release X.Y.Z`).
 2. Go to your GitHub repository and click the **Actions** tab.
 3. Click on the running **Deploy to TestFlight** workflow to monitor build progress.
 4. When the build succeeds:
