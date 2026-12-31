@@ -42,14 +42,14 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Generate Prisma client
+      - name: Generate Prisma clients (7 and 8)
         run: pnpm --filter @nom-nom/db db:generate
       - name: Typecheck
         run: pnpm --filter @nom-nom/db exec tsc --noEmit
       - name: Apply migrations
         run: pnpm --filter @nom-nom/db db:deploy
       - name: Schema matches the migrations
-        run: pnpm --filter @nom-nom/db exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+        run: pnpm --filter @nom-nom/db exec prisma7 migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
       - name: Seed (twice, so a re-run stays clean)
         run: |
           pnpm --filter @nom-nom/db db:seed:dev

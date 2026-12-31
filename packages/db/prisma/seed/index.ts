@@ -3,14 +3,14 @@
  * taxonomy terms, rating tags, default AI models). Safe to re-run: rows are
  * upserted by key. Production runs it after `migrate deploy`.
  *
- * `pnpm db:seed:dev`: also the dev fixtures in ./dev (11 people, none of them admins: ADMIN_EMAILS decides that; 5 parties,
+ * `pnpm db:seed:dev`: also the dev fixtures in ./dev (11 people and an admin, admin@foodlog.test; 5 parties,
  * 40 recipes, 58 meals with ratings and notifications). Local databases only.
  * Photo paths in the fixtures point at objects that are not in local storage;
  * the app shows its no-photo fallback for them.
  */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
-import { prisma } from "../../src/index";
+import { isLocalDatabase, prisma } from "../../src/index";
 import { insertRows } from "./insert-rows";
 
 const here = new URL(".", import.meta.url);
@@ -36,10 +36,6 @@ const DEV_TABLES: [file: string, table: string, key: string[]][] = [
   ["notifications", "notifications", ["id"]],
 ];
 
-function isLocal(url: string | undefined): boolean {
-  return /@(localhost|127\.0\.0\.1|db)(:\d+)?\//.test(url ?? "");
-}
-
 async function main() {
   const dev = process.argv.includes("--dev");
 
@@ -58,7 +54,7 @@ async function main() {
   console.log("reference:", counts);
 
   if (!dev) return;
-  if (!isLocal(process.env.DATABASE_URL)) {
+  if (!isLocalDatabase(process.env.DATABASE_URL)) {
     throw new Error("Refusing to load dev fixtures into a database that is not local.");
   }
   for (const [file, table, key] of DEV_TABLES) {

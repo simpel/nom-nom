@@ -1,14 +1,16 @@
 name: Deploy to TestFlight
 
+# Only a release reaches Apple: merging the release-please PR publishes the GitHub release, which starts this.
+# Pushes to main upload nothing, and there is no manual trigger. If an upload fails, re-run the failed run.
+# This stays its own workflow (not a job in release.yml) because the build number is this workflow's run_number,
+# which must keep rising.
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  release:
+    types: [published]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -16,20 +18,17 @@ permissions:
 jobs:
   build-and-deploy:
     name: Build & Upload to TestFlight
-    runs-on: macos-15
+    # Apple requires the iOS 27 SDK (Xcode 27) from April 2027 (ITMS-90725).
+    runs-on: xcode-27
     timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Select Latest Xcode Version
+      # The image's default Xcode is the newest stable one; the highest version installed can be a beta or RC.
+      - name: Show Xcode version
         run: |
-          LATEST_XCODE=$(find /Applications -maxdepth 1 -name "Xcode*.app" | sort -V | tail -n 1)
-          if [ -n "$LATEST_XCODE" ]; then
-            echo "Selecting $LATEST_XCODE"
-            sudo xcode-select -s "$LATEST_XCODE"
-          fi
           xcodebuild -version
           swift --version
 

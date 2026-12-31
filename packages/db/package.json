@@ -4,31 +4,39 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./local": "./src/local.ts"
   },
   "scripts": {
-    "build": "prisma generate",
-    "check": "prisma generate && tsc --noEmit",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:reset": "prisma migrate reset",
-    "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio",
+    "build": "pnpm db:generate",
+    "check": "pnpm db:generate && tsc --noEmit",
+    "db:generate": "prisma7 generate && node scripts/prisma8-schema.mjs && prisma contract emit",
+    "db:migrate": "prisma7 migrate dev",
+    "db:reset": "prisma7 migrate reset",
+    "db:deploy": "prisma7 migrate deploy",
+    "db:studio": "prisma7 studio",
     "db:seed": "tsx prisma/seed/index.ts",
     "db:seed:dev": "tsx prisma/seed/index.ts --dev"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "@prisma/prisma7": "7.10.1",
     "dotenv": "^18.0.10",
-    "pg": "^8.16.3",
-    "prisma": "8.0.1",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.8",
     "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@nom-nom/typescript-config": "workspace:*",
     "@types/node": "^26.6.12",
-    "@types/pg": "^8.15.6",
+    "@types/pg": "^8.23.1",
+    "prisma": "8.0.1",
     "typescript": "^7.1.2"
   }
 }
