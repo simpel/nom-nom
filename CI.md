@@ -32,31 +32,13 @@ You need to add the following **App Store secrets**:
 | `P12_PASSWORD` | Password used when exporting the `.p12` certificate | Plain text string |
 | `BUILD_PROVISION_PROFILE_BASE64` | Base64-encoded `.mobileprovision` file | Raw base64 string |
 
-Backend deployment no longer needs any GitHub secret — see below.
 
 ---
 
-## Supabase CI & Deployment Pipelines
+## Backend
 
-Backend changes are handled in two places:
-
-1. **`supabase-ci.yml` (Release Validation)** — a GitHub Actions workflow:
-   - Triggers on every PR into `main` that changes `apps/supabase/**`; run it on demand with `workflow_dispatch`.
-   - Spins up a local Supabase instance in CI.
-   - Runs `supabase db reset` to verify that all SQL migrations execute cleanly from scratch.
-   - Executes `python3 supabase/tests/rls_test.py` to test Row Level Security policies and triggers.
-   - Uses only the local stack, so it needs no secrets.
-
-2. **`supabase-deploy.yml` (Production deployment)** — a GitHub Actions workflow:
-   - Triggers on push to `main` when `apps/supabase/migrations/**`, `apps/supabase/functions/**` or `apps/supabase/config.toml` changed; run it on demand with `workflow_dispatch`.
-   - Runs `supabase db push` first, then deploys **every** Edge Function with `supabase functions deploy --use-api` (bundled by Supabase, no Docker). All of them, because most import `functions/_shared/`. `verify_jwt` per function comes from `config.toml`. No `--prune`: removing a deployed function stays manual.
-   - Needs repo secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_ID`.
-   - Turn off "Deploy to production" in the Supabase GitHub integration (Dashboard → Project Settings → Integrations → GitHub) so two deployers never race.
-   - One-time setup that stays manual: the Vault rows (`project_url`, `webhook_secret`) and the function secrets (`VERCEL_AI_GATEWAY`, `WEBHOOK_SECRET`, `APNS_*`). See [`docs/SETUP_APPLE_KEYS.md`](docs/SETUP_APPLE_KEYS.md).
-   - Enable "Require status checks to pass before merging" for the Supabase check so a broken migration can't land on `main`.
-
-> [!IMPORTANT]
-> **Expand & Contract Pattern:** Because mobile users take time to update their apps, all database migrations must be **backward-compatible and additive** (e.g. adding nullable columns or new tables). Do not drop or rename active columns until older app versions are deprecated.
+`ci.yml` checks the migrations, seed, web tests and production image on every PR. `release.yml` builds and deploys the
+backend to Coolify when the release-please PR is merged. See [AGENTS.md](AGENTS.md) §10 and §11.
 
 ---
 

@@ -8,7 +8,6 @@ set -euo pipefail
 # Env files are symlinked so a key rotated in the root reaches every workspace.
 LINKS=(
   "apps/web/.env.local"
-  "apps/supabase/functions/.env"
   "packages/db/.env"
 )
 for f in "${LINKS[@]}"; do

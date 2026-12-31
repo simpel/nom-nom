@@ -1,6 +1,5 @@
 // Nom Nom's database. A fresh schema (2026-12-27): it models the domain the
-// Supabase migrations in apps/supabase built up, without Supabase's auth.*,
-// RLS, grants, triggers or RPCs. Permission checks live in the API's
+// old Supabase database built up, without its RLS, grants, triggers or RPCs. Permission checks live in the API's
 // permission layer, trigger and RPC logic in TypeScript (API and worker).
 //
 // Conventions:

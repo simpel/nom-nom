@@ -14,8 +14,6 @@
 # Only their package.json, which the frozen lockfile expects.
 apps/ios/*
 !apps/ios/package.json
-apps/supabase/*
-!apps/supabase/package.json
 design-system
 docs
 keys

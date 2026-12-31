@@ -2,7 +2,7 @@
 
 Guidelines to keep the Nom Nom codebase modular, cleanly organized, and prevent files from growing bloated.
 
-Monorepo: `apps/ios` (SwiftUI), `apps/web` (Next.js, incl. `/admin`), `apps/supabase` (migrations + Edge Functions), `packages/*` (shared configs). Paths below are relative to `apps/ios/NomNom/`.
+Monorepo: `apps/ios` (SwiftUI), `apps/web` (Next.js, incl. `/admin`), `packages/db` (Prisma schema, migrations, seed), `packages/*` (shared configs). Paths below are relative to `apps/ios/NomNom/`.
 
 ## 1. Directory Structure
 
@@ -20,7 +20,7 @@ Monorepo: `apps/ios` (SwiftUI), `apps/web` (Next.js, incl. `/admin`), `apps/supa
 - `Domain/`: Pure data models and value entities (`Meal`, `Recipe`, `Party`, `Reaction`, `HealthIndex`, etc.) without UI dependencies.
 - `Services/`:
   - `FoodStore/`: State management partitioned across domain extensions (`FoodStore+Meals.swift`, `FoodStore+Recipes.swift`, etc.).
-  - `Supabase/`: Backend integration and network clients.
+  - `API/`: Network client, sign-in token and photo cache.
   - `Billing/`: RevenueCat / subscription config.
 
 ## 2. File Size Limits & Decomposition

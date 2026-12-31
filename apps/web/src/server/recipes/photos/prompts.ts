@@ -1,4 +1,4 @@
-// Image prompts for recipe and meal photos, ported from apps/supabase/functions/_shared/photos/prompts.ts.
+// Image prompts for recipe and meal photos.
 // Written for Meta Muse Image; they read as a plain shoot brief for other image models too.
 //
 // Muse plans the layout before it renders, so each prompt is a shoot brief in the order a

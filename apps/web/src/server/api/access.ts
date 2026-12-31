@@ -1,13 +1,12 @@
 import { prisma, type Prisma } from "@nom-nom/db";
 
 /**
- * Who may see and change what: the Supabase row-level security, ported.
+ * Who may see and change what: the row-level security of the old database, ported.
  *
  * Each rule is a Prisma `where` built for one user, so the same rule filters
  * a list (`findMany({ where: visibleMeals(uid) })`) and checks one row
- * (`can(prisma.meal, id, visibleMeals(uid))`). The SQL each one replaces is
- * named so the two can be compared; the old policies are in
- * apps/supabase/migrations until the cutover.
+ * (`can(prisma.meal, id, visibleMeals(uid))`). The SQL policy each
+ * one replaces is named; those policies are in git history (apps/supabase).
  */
 
 // is_party_member(party_id)

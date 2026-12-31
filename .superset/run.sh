@@ -8,10 +8,6 @@ cd "$(dirname "$0")/.."
 PORT="$(.superset/web-port.sh)"
 echo "Web dev server: http://localhost:$PORT"
 
-# The local Supabase stack is shared by every workspace: say so when its schema
-# doesn't match this branch. Never blocks the run.
-scripts/db-drift.sh || true
-
 # iOS: build, install and launch in the simulator next to the web server.
 # A failed iOS build doesn't stop the web server.
 # All workspaces share one simulator, so first stop any iOS session another
