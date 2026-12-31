@@ -58,11 +58,15 @@ private struct SignedInView: View {
                         if let token = NotificationManager.shared.deviceToken {
                             await fresh.registerDeviceToken(token)
                         }
+                        EntitlementStore.shared.apply(fresh.myProfile)
                         store = fresh
                     }
             }
         }
         .animation(DS.Motion.layout, value: store?.isProfileSetup)
+        .onChange(of: store?.myProfile) { _, profile in
+            EntitlementStore.shared.apply(profile)
+        }
         .onChange(of: NotificationManager.shared.deviceToken) { _, newToken in
             if let newToken, let store {
                 Task {

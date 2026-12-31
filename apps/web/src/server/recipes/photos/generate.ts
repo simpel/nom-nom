@@ -5,6 +5,7 @@ import type { Caller } from "@/server/api/handler";
 import { putObject } from "@/server/api/storage";
 import { touchParty } from "@/server/parties/party";
 import { generateImage } from "../ai-client";
+import { withDailyLimit } from "../daily-limit";
 import { findOwned } from "../recipes";
 import { asGroups } from "../text";
 import { resolveRecipeBrief } from "./briefs";
@@ -12,7 +13,8 @@ import { detectImageFormat, mealPhotoPrompt, recipePhotoPrompt } from "./prompts
 
 /**
  * Ports of generate-recipe-photo (the app-invoked recipe mode) and
- * generate-meal-photo: only the row's owner, with Nom Nom Pro (402). The
+ * generate-meal-photo: only the row's owner, with Nom Nom Pro (402), and one
+ * a day for people an admin limited (429 `daily_limit`). The
  * photo is drawn from the stored recipe, saved under the row's storage
  * prefix and put first in its photo_paths.
  */
@@ -20,7 +22,10 @@ import { detectImageFormat, mealPhotoPrompt, recipePhotoPrompt } from "./prompts
 export async function generateRecipePhoto(user: Caller, recipeId: string, expectedCover: string | null | undefined) {
   const recipe = await findOwned(user.id, recipeId);
   if (!(await hasPro(user.id))) throw paymentRequired();
+  return withDailyLimit("photo", user.id, () => drawRecipePhoto(recipe, expectedCover));
+}
 
+async function drawRecipePhoto(recipe: Awaited<ReturnType<typeof findOwned>>, expectedCover: string | null | undefined) {
   const brief = await resolveRecipeBrief({
     name: recipe.name, cuisine: recipe.cuisine, groups: asGroups(recipe.ingredientGroups), instructions: recipe.instructions,
   });
@@ -47,12 +52,18 @@ export async function generateRecipePhoto(user: Caller, recipeId: string, expect
   };
 }
 
+const findMeal = (user: Caller, mealId: string) =>
+  prisma.meal.findFirst({ where: { AND: [{ id: mealId }, visibleMeals(user.id)] }, include: { recipe: true } });
+
 export async function generateMealPhoto(user: Caller, mealId: string) {
-  const meal = await prisma.meal.findFirst({ where: { AND: [{ id: mealId }, visibleMeals(user.id)] }, include: { recipe: true } });
+  const meal = await findMeal(user, mealId);
   if (!meal) throw notFound("That meal");
   if (meal.createdBy !== user.id) throw forbidden("Only the cook can add photos.");
   if (!(await hasPro(user.id))) throw paymentRequired();
+  return withDailyLimit("photo", user.id, () => drawMealPhoto(meal));
+}
 
+async function drawMealPhoto(meal: NonNullable<Awaited<ReturnType<typeof findMeal>>>) {
   const brief = await resolveRecipeBrief({
     name: meal.title || meal.recipe.name,
     cuisine: meal.recipe.cuisine,

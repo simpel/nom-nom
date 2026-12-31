@@ -4,6 +4,9 @@ import RevenueCat
 
 /// Source of truth for Nom Nom Pro entitlement state.
 ///
+/// Pro comes from the account's profile on the server (`apply(_: Profile?)`, fed by
+/// `RootView`) and, with `BillingConfig.paymentsEnabled`, from RevenueCat.
+///
 /// Ties RevenueCat's `appUserID` to the signed-in user's id (lowercase, as the server
 /// stores it, so the RevenueCat webhook finds the profile) via `signIn`/`signOut`
 /// (called from `RootView` as `AuthController.userID` changes), and stays current
@@ -13,8 +16,13 @@ import RevenueCat
 final class EntitlementStore: NSObject, PurchasesDelegate {
     static let shared = EntitlementStore()
 
-    /// What RevenueCat says; `isPro` is this, unless a debug build overrides it.
-    private(set) var isEntitled: Bool = false
+    /// What RevenueCat says; always false while payments are off.
+    private var hasPurchase = false
+    /// What the server says: a free sign-up, or the purchase its webhook mirrored.
+    private var hasServerPro = false
+
+    /// Either source; `isPro` is this, unless a debug build overrides it.
+    var isEntitled: Bool { hasPurchase || hasServerPro }
     private(set) var customerInfo: CustomerInfo?
 
     var isPro: Bool {
@@ -28,7 +36,7 @@ final class EntitlementStore: NSObject, PurchasesDelegate {
     #if DEBUG
     private static let debugProKey = "debug.proOverride"
 
-    /// Debug builds only: forces Pro on (`true`) or off (`false`); `nil` follows RevenueCat.
+    /// Debug builds only: forces Pro on (`true`) or off (`false`); `nil` follows the account.
     /// Persisted so it survives relaunches. Toggled from Settings → Debug tools.
     var debugProOverride: Bool? = {
         UserDefaults.standard.object(forKey: debugProKey) as? Bool
@@ -48,20 +56,27 @@ final class EntitlementStore: NSObject, PurchasesDelegate {
     }
 
     func signIn(userID: UUID) async {
+        guard BillingConfig.paymentsEnabled else { return }
         if let (info, _) = try? await Purchases.shared.logIn(userID.uuidString.lowercased()) {
             apply(info)
         }
     }
 
     func signOut() async {
+        hasServerPro = false
+        guard BillingConfig.paymentsEnabled else { return }
         _ = try? await Purchases.shared.logOut()
         customerInfo = nil
-        isEntitled = false
+        hasPurchase = false
     }
 
     func apply(_ info: CustomerInfo) {
         customerInfo = info
-        isEntitled = info.entitlements[BillingConfig.entitlementID]?.isActive == true
+        hasPurchase = info.entitlements[BillingConfig.entitlementID]?.isActive == true
+    }
+
+    func apply(_ profile: Profile?) {
+        hasServerPro = profile?.hasPro ?? false
     }
 
     // MARK: - PurchasesDelegate

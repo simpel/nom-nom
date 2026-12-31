@@ -11,11 +11,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         Self.configureGlobalTypography()
         
-        // Initialize RevenueCat for in-app billing
-        Purchases.configure(withAPIKey: BillingConfig.revenueCatKey)
+        // RevenueCat runs only while Pro is paid for; Purchases.shared traps when unconfigured.
+        if BillingConfig.paymentsEnabled {
+            Purchases.configure(withAPIKey: BillingConfig.revenueCatKey)
+        }
 
         Task { @MainActor in
-            Purchases.shared.delegate = EntitlementStore.shared
+            if BillingConfig.paymentsEnabled {
+                Purchases.shared.delegate = EntitlementStore.shared
+            }
             NotificationManager.shared.start()
         }
         return true
