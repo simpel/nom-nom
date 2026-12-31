@@ -46,7 +46,7 @@ Follow `Core/Design/README.md` → "Updating the design system": re-vendor, bump
 
 ## 1. Directory & Folder Architecture
 
-This is a pnpm/Turborepo monorepo. Three apps under `apps/`, shared configs under `packages/`.
+This is a pnpm/Turborepo monorepo. Two apps under `apps/`, shared configs under `packages/`.
 Every `NomNom/...` path elsewhere in this doc is shorthand for `apps/ios/NomNom/...`.
 
 ```
@@ -87,8 +87,7 @@ apps/
 │       ├── FoodStore/  # FoodStore split into domain extensions (FoodStore+Meals, +Recipes, +Parties, etc.)
 │       ├── API/        # APIClient (bearer token, /api/v1), TokenStore (keychain), uploads, PhotoCache
 │       └── Billing/    # RevenueCat / subscription config
-├── web/                # Next.js app — marketing site, privacy/support pages, and /admin dashboard
-└── supabase/           # Legacy backend (Supabase), serves the current TestFlight build until the cutover, then deleted
+└── web/                # Next.js app — marketing site, privacy/support pages, and /admin dashboard
 packages/
 ├── db/                 # @nom-nom/db: Prisma schema, migrations, seed (reference data + dev fixtures), client
 ├── eslint-config/
@@ -304,9 +303,9 @@ Only these specific system-level APIs are exempt from `AppButton`:
  
 ## 10. Database Migrations & Local Seeding Protocol
 
-### Postgres + Prisma (`packages/db`, the new backend)
+### Postgres + Prisma (`packages/db`)
 
-Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API in `apps/web`). The schema in `packages/db/prisma/schema.prisma` is a fresh one: no Supabase data is carried over.
+The backend is Postgres, Prisma, Better Auth and the API in `apps/web`, hosted on Coolify. It replaced Supabase. The schema in `packages/db/prisma/schema.prisma` is a fresh one: no Supabase data is carried over.
 
 - **Local database**: `pnpm db:up` (Docker, port 5442, database `nomnom`), then `cp packages/db/env.example packages/db/.env`. `pnpm db:down` stops it.
 - **Change the schema** in `schema.prisma`, then `pnpm db:migrate --name <what>` (creates and applies a migration). Commit the migration with the schema. Never edit an applied migration.
@@ -327,24 +326,6 @@ Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API 
 - **The iOS app talks only to `apps/web`** through `Services/API/` (`API.get/post/patch/put/delete`, `API.upload`, `PhotoCache`): Debug builds use `http://127.0.0.1:3060` (override with the scheme env var `NOMNOM_API_URL`), Release `https://www.nomnom.casa`. Sign-in is Better Auth's email code or Apple ID token; the bearer token lives in the keychain (`TokenStore`). Headless check of the store's write paths: sign in with curl, then launch with `-dev-token <token> -dev-selfcheck` (`Features/Auth/Dev/DevSelfCheck.swift`).
 - **Background jobs** run on a worker (`apps/web/src/worker`, pg-boss queues in the app's Postgres, schema `pgboss`). `enqueue(name, data)` from `server/api/jobs.ts` queues one (tests only record it); each job is `run(data)` in `server/jobs/<name>.ts`, registered in `src/worker/handlers.ts` and `JOBS`. A job must do nothing when its row is gone and be safe to run twice. Run it locally with `pnpm --filter web dev:worker`; schedules (party insights, daily) are in `src/worker/index.ts`.
 
-### Supabase (legacy, until the cutover)
-
-- **STRICT LOCAL-ONLY SEEDING**:
-  - **NEVER seed, reset, or run destructive test scripts against remote or production Supabase.**
-  - Seed test data exists exclusively for local development in the Docker container (`supabase_db_nom-nom`).
-  - Production / remote databases must ONLY receive safe schema migrations (`supabase db push` or clean migration scripts), NEVER test seeds or wipe scripts.
-
-- **Automated Local Seed Script (`./scripts/seed.sh`)**:
-  - **Do NOT manually engineer or split seed queries.**
-  - To apply pending migrations and reseed local test data at any time, run:
-    ```bash
-    ./scripts/seed.sh
-    ```
-  - To completely reset and reseed local Postgres from scratch:
-    ```bash
-    ./scripts/seed.sh --reset
-    ```
-
 ---
 
 ## 11. Branching & Releases
@@ -356,8 +337,6 @@ Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API 
 - **CodeQL runs on every PR into `main` and on pushes to `main`.**
 - **Releases deploy to Coolify.** Merging the release-please PR builds the image (`Dockerfile`: Next.js standalone + the worker bundle + Prisma CLI) to `ghcr.io/simpel/nom-nom:<sha>` and rolls it out with `simpel/workflows` `coolify-deploy.yml` to the one Docker Compose resource (`docker-compose.prod.yml`: `db`, `web`, `worker`, `backup`). `web` migrates and seeds the reference data on start (`docker-entrypoint.sh`); `worker` starts once web is healthy. Rollback: run Release by hand with a SHA. Coolify settings and env names live in simpel/infra (`coolify/apps/nom-nom.mjs`); add a new `${VAR}` there too. CI builds the image on every PR.
 - **Only releases go to TestFlight.** `testflight.yml` runs when the release-please PR is merged and its GitHub release is published, never on other pushes. Never upload to Apple another way. It builds with Xcode 27 (`xcode-27` runner).
-- **Merging to `main` deploys the backend to production** (`supabase-deploy.yml`, when `apps/supabase/migrations/**`, `apps/supabase/functions/**` or `apps/supabase/config.toml` changed): `supabase db push` first, then every Edge Function (`supabase functions deploy --use-api`, `verify_jwt` from `config.toml`). Needs repo secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`. Function secrets (`VERCEL_AI_GATEWAY`, `WEBHOOK_SECRET`, `APNS_*`) stay in the Supabase dashboard.
-- **Supabase CI (migrations + RLS) runs on every PR into `main`** that changes `apps/supabase/**`. Still run `./scripts/seed.sh --reset` locally first.
 - Superset workspaces start from `origin/main` unless another base was picked at creation (`--base-branch`). Setup fast-forwards a fresh branch to `origin/<base>`; a branch with its own commits is never moved.
 
 ### Superset workspaces (git worktrees)
@@ -366,12 +345,12 @@ Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API 
 
 | Per workspace | Shared by every workspace |
 | :--- | :--- |
-| Web port: claimed once from 3060 up and kept in `.superset/.web-port` (`.superset/web-port.sh` prints it) | Local Supabase stack (`supabase_db_nom-nom`, ports 5434x) |
+| Web port: claimed once from 3060 up and kept in `.superset/.web-port` (`.superset/web-port.sh` prints it) | Local Postgres and photo storage (`pnpm db:up`, ports 5442 and 9442) |
 | `node_modules`, Xcode DerivedData (teardown deletes it) | The booted simulator and InjectionNext (`run.sh` stops another workspace's iOS session) |
 | Env files: symlinks to the root checkout's, so edit them there | Signing files and `.claude/settings.local.json`: copied at setup, so re-run setup after changing them |
 
-- **The database is shared, so its schema can be another branch's.** `run.sh` runs `scripts/db-drift.sh`, which lists migrations this branch has that aren't applied, and applied ones this branch lacks. Run it before trusting a schema-related bug, and fix with `./scripts/seed.sh` (apply missing) or `./scripts/seed.sh --reset` (drop the other branch's).
-- Never hardcode the web port or the Supabase container name; read `.superset/.web-port` and `project_id` in `apps/supabase/config.toml`.
+- **The database is shared, so its schema can be another branch's.** Check with `pnpm --filter @nom-nom/db exec prisma7 migrate status` before trusting a schema-related bug. `pnpm db:deploy` applies what this branch is missing; `pnpm db:reset` then `pnpm db:seed:dev` drops the other branch's.
+- Never hardcode the web port; read `.superset/.web-port`.
 
 ---
 
@@ -394,7 +373,7 @@ Nom Nom is moving off Supabase onto Coolify (Postgres, Prisma, Better Auth, API 
 - [ ] Are AppButton variants (`primary`, `secondary`, `destructive`, `pro`), appearances (`solid`, `soft`, `outline`, `ghost`, `elevated`) and sizes (`xs`, `sm`, `md`, `lg`) used according to Section 8?
 - [ ] Are emojis completely avoided across all UI and data representations?
 - [ ] Is iconography strictly minimal and purposeful rather than decorative?
-- [ ] Are database seeds executed strictly against the local Docker instance via `./scripts/seed.sh`, never against production?
+- [ ] Are database seeds executed with `pnpm db:seed:dev` against the local database only, never against production?
 - [ ] Are native agent tools (`run_command`, `replace_file_content`, `write_to_file`, etc.) used directly instead of generating throwaway scripts or deferring actions manually?
 
 

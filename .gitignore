@@ -23,13 +23,8 @@ keys/**/*
 # Environment Secrets
 .env
 .env.*
-supabase/functions/.env
 *.p8
 AuthKey_*.p8
-
-# Supabase
-.temp/
-.branches/
 
 # Scratch
 scratch/

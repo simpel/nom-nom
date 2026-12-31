@@ -1,8 +1,0 @@
-{
-  "extends": "@nom-nom/typescript-config/base.json",
-  "compilerOptions": {
-    "moduleResolution": "node",
-    "types": []
-  },
-  "include": ["functions/**/*.ts"]
-}

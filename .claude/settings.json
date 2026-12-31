@@ -31,10 +31,7 @@
       "mcp__claude-in-chrome__get_page_text",
       "mcp__plugin_vercel_vercel__get_deployment_build_logs",
       "mcp__plugin_vercel_vercel__get_runtime_logs",
-      "mcp__plugin_vercel_vercel__list_deployments",
-      "mcp__supabase__list_tables",
-      "mcp__supabase__list_migrations",
-      "mcp__supabase__get_project_url"
+      "mcp__plugin_vercel_vercel__list_deployments"
     ]
   }
 }

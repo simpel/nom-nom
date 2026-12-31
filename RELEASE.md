@@ -1,9 +1,5 @@
 # Releasing Nom Nom
 
-> **Tracked in more detail** as [issue #1, *Finish hosted Supabase*](https://github.com/simpel/nom-nom/issues/1)
-> and its child tickets. That map covers the backend and push; this file stays the
-> App Store checklist. Where they overlap, the map is the one being worked.
-
 What has to happen between here and an App Store build, in the order it has to
 happen. Each phase depends on the one before it.
 
@@ -34,28 +30,11 @@ Nothing else can start until this exists.
 
 App Store Review **Guideline 5.1.1(v)**: any app that lets users create an account
 must let them delete it from inside the app. Nom Nom creates accounts on first
-sign-in and currently only offers **Sign out** (`Views/Settings/EatersView.swift:91`).
-This *will* be rejected.
+sign-in.
 
-It is not a checkbox — it needs both halves:
+Done: Settings has a confirmed delete action, and the API removes the account, its rows and its photos
+(`DELETE /api/v1/me`).
 
-1. **Backend.** A client can't delete its own auth user; that needs `service_role`.
-   Add an Edge Function alongside `notify-invitees` that calls
-   `supabase.auth.admin.deleteUser(uid)`, taking the caller's JWT and deleting only
-   the caller.
-2. **Storage.** Every table already cascades from `auth.users` (`…000100_invite_schema.sql`),
-   so the Postgres side cleans itself up. **The bucket does not** — a cascade can't
-   reach into storage. The function must list and remove `meal-photos/<meal_id>/…`
-   for the user's meals *before* deleting the user, or the photos are orphaned with
-   no row left pointing at them.
-3. **UI.** A destructive row in Settings behind a confirmation, then sign out.
-
-- [x] 🔴 Edge Function `delete-account` **written** — `supabase/functions/delete-account/`.
-      Takes the account from the caller's own JWT, never the request body, and pages
-      the storage listing so a long history isn't silently truncated. **Not deployed.**
-- [x] 🔴 Storage cleanup before user deletion — the function clears the bucket prefix
-      before removing the user, because a Postgres cascade cannot reach into storage.
-- [x] 🔴 Settings UI + confirmation — `EatersView.swift`, with `AuthController.deleteAccount()`.
 - [ ] 🔴 Verify: delete an account, confirm zero rows in all 8 tables *and* an empty bucket prefix
 
 ### 🔴 App icon
@@ -88,63 +67,31 @@ rejection cycle.
 
 ---
 
-## Phase 2 — Hosted Supabase
+## Phase 2 — Production backend
 
-### 🔴 The email template
-
-**This is the one that silently breaks everything.** GoTrue's stock template sends
-`{{ .ConfirmationURL }}` — a link. The app asks for a six-digit code. On the hosted
-project, sign-in simply cannot be completed until the template carries `{{ .Token }}`.
-The CLI does not push auth templates, so this is manual and easy to forget.
-
-Paste `supabase/templates/magic_link.html` into **both**:
-
-- [ ] 🔴 Authentication → Email Templates → **Magic Link**
-- [ ] 🔴 Authentication → Email Templates → **Confirm signup**
-
-<https://supabase.com/dashboard/project/bctbqsrsmkyputxyiyzh/auth/templates>
-
-Both, because `magic_link` goes to an address that already has an account and
-`confirmation` goes to a brand new one — and a first-ever user hits the second one.
-
-### Schema and functions
-
-**Automated Deployment (Recommended):**
-`supabase-deploy.yml` runs when the release PR merges to `main`: it applies pending migrations, then deploys every Edge Function. See [CI.md](CI.md).
-
-**Manual Fallback:**
-```bash
-npx supabase@latest link --project-ref bctbqsrsmkyputxyiyzh
-npx supabase@latest db push          # should report "up to date"
-npx supabase@latest functions deploy --use-api   # every function, after db push
-```
-
-- [ ] 🔴 `db push` applies `20260827000000_baseline.sql` to a project that has never
-      seen a migration. This should be the first clean push in the project's life —
-      the drifted history belonged to the project that was replaced.
-- [ ] 🟡 Database Webhook on `INSERT` into `public.notifications` → `notify-invitees`
-- [ ] 🟡 Re-confirm `anon` has nothing: all 8 tables should return `401`, not `200 []`
-
-> The `supabase` CLI is **not** installed globally on this machine — use `npx supabase@latest`.
+- [ ] 🔴 `https://www.nomnom.casa/api/health` answers 200. Merging the release-please PR deploys it to Coolify
+      (`release.yml`).
+- [ ] 🔴 Sign-in codes arrive by email (Resend)
+- [ ] 🟡 Push works: see [docs/PUSH_NOTIFICATIONS.md](docs/PUSH_NOTIFICATIONS.md)
 
 ---
 
 ## Phase 3 — Verify the release build
 
-Everything verified so far ran against **local** Supabase in a Debug build. The
-Release path — hosted project, hosted keys, `#if DEBUG` code stripped — has never
+Everything verified so far ran against a **local** backend in a Debug build. The
+Release path — production backend, `#if DEBUG` code stripped — has never
 been exercised end to end. Do it before you ship, not after.
 
 - [ ] 🔴 Archive a Release build and run it on a real device
-- [ ] 🔴 Sign in with a **real** address against the hosted project (this proves Phase 2's template)
-- [ ] 🔴 Log a meal with a photo; confirm the row and the object land in the hosted project
+- [ ] 🔴 Sign in with a **real** address against production
+- [ ] 🔴 Log a meal with a photo; confirm the row and the object land in production
 - [ ] 🔴 Invite a second real account and rate from it
-- [ ] 🟡 Confirm `DevSignIn` / `DevSelfCheck` / `SampleData` are absent from the Release binary
+- [ ] 🟡 Confirm `DevSignInMenu` / `DevSelfCheck` / `SampleData` are absent from the Release binary
       (all three are `#if DEBUG`-guarded — confirm, don't assume)
 
 > On a physical device `127.0.0.1` is the phone, not your Mac — which is exactly why
-> Release must point at the hosted project. That's already handled in
-> `SupabaseConfig.swift`, but it's the kind of thing to see working rather than read.
+> Release must point at production. That's already handled in
+> `APIConfig.swift`, but it's the kind of thing to see working rather than read.
 
 ---
 
@@ -171,14 +118,11 @@ been exercised end to end. Do it before you ship, not after.
 
 ## Deliberately not blocking
 
-- **Push notifications.** The whole pipeline is built and deployed; it stays a
-  no-op returning `{"skipped":"apns-not-configured"}` until the `APNS_*` secrets
-  are set. The in-app inbox works alone meanwhile. Ordered setup — two Apple keys,
-  the secrets, verification — is in [docs/SETUP_APPLE_KEYS.md](docs/SETUP_APPLE_KEYS.md);
-  how the pipeline works is in [docs/PUSH_NOTIFICATIONS.md](docs/PUSH_NOTIFICATIONS.md).
+- **Push notifications.** Built, but skipped until the `APNS_*` settings exist in production. The in-app inbox
+  works alone meanwhile. See [docs/PUSH_NOTIFICATIONS.md](docs/PUSH_NOTIFICATIONS.md).
 - **Offline mode.** Needs `updated_at` and tombstones in the schema first. A v1.1 conversation.
-- **Test target.** There isn't one. `RankingCore` is pure and testable and the 33-check
-  RLS suite plus the 17-check `DevSelfCheck` cover the backend, but nothing automated
+- **Test target.** There isn't one. `RankingCore` is pure and testable and the API
+  tests plus `DevSelfCheck` cover the backend, but nothing automated
   presses a button. Worth having before the *second* release; not a gate on the first.
 
 ---
@@ -186,7 +130,7 @@ been exercised end to end. Do it before you ship, not after.
 ## Shortest path
 
 If you only read one thing: **enrol** → **account deletion** → **app icon** →
-**email template** → **verify a Release build against hosted**. Those five are the
+**production backend** → **verify a Release build against it**. Those five are the
 difference between "submittable" and "rejected". Everything else is paperwork.
 
 See [CI.md](CI.md) for automating the build-and-upload half of this.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stops the dev server this workspace started and removes its Xcode build products.
-# The local Supabase stack (fixed ports, container supabase_db_nom-nom) is shared by all
-# workspaces and is left running.
+# The local database and photo storage (docker-compose.yml) are shared by all workspaces and
+# are left running.
 cd "$(dirname "$0")/.."
 here="$(pwd -P)"
 
