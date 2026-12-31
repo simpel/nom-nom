@@ -9,7 +9,7 @@ const name = z.string().trim().max(80);
  * What a person may change on their own profile (profiles_update_own), in the
  * keys the app sends today. Strict: billing fields (subscription_status,
  * subscription_expires_at, revenuecat_app_user_id) belong to the RevenueCat
- * webhook, and ids and timestamps to the server, so any other key is a 400.
+ * webhook and the free Pro claim (pro.ts), and ids and timestamps to the server, so any other key is a 400.
  */
 export const profilePatch = z.strictObject({
   first_name: name.optional(),

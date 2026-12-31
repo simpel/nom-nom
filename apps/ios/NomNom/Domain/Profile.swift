@@ -28,6 +28,12 @@ struct Profile: Identifiable, Hashable, Decodable {
     var subscriptionExpiresAt: Date?
     var revenuecatAppUserId: UUID?
 
+    /// The server's own rule (`hasPro` in `server/api/access.ts`): active or canceled, and not expired.
+    var hasPro: Bool {
+        guard subscriptionStatus == "active" || subscriptionStatus == "canceled" else { return false }
+        return subscriptionExpiresAt.map { $0 > .now } ?? true
+    }
+
     enum CodingKeys: String, CodingKey {
         case id
         case firstName = "first_name"

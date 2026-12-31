@@ -134,7 +134,8 @@ model Profile {
   notifyViaPush       Boolean @default(true) @map("notify_via_push")
   notifyViaEmail      Boolean @default(false) @map("notify_via_email")
 
-  // Nom Nom Pro, kept in step by the RevenueCat webhook.
+  // Nom Nom Pro: set by the RevenueCat webhook, or by a free claim while payments are off
+  // (active, no expiry, no RevenueCat id).
   subscriptionStatus    String?   @map("subscription_status")
   subscriptionExpiresAt DateTime? @map("subscription_expires_at")
   revenuecatAppUserId   String?   @unique @map("revenuecat_app_user_id") @db.Uuid

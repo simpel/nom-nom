@@ -39,7 +39,10 @@ enum RecipeTweaksFailure: Error, Equatable {
     var message: String {
         switch self {
         case .offline: return "Check your connection and try again."
-        case .notPro: return "Your account doesn\u{2019}t have Pro on the server yet. Restore your purchase and try again."
+        case .notPro:
+            return BillingConfig.paymentsEnabled
+                ? "Your account doesn\u{2019}t have Pro on the server yet. Restore your purchase and try again."
+                : "Your account doesn\u{2019}t have Pro yet. Choose Get Nom Nom Pro in the page menu, then try again."
         case .nothingToGoOn: return "Tips come once someone at the table has rated the meal."
         case .unavailable: return "This happens now and then. Try again in a moment."
         }
