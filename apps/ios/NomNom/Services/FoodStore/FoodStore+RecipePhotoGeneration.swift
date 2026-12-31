@@ -5,8 +5,9 @@ import Foundation
 extension FoodStore {
 
     /// Generates an AI cover for a recipe with no photo. The task belongs to the store,
-    /// so closing the sheet that started it does not stop it.
-    func startRecipePhotoGeneration(for recipe: Recipe) {
+    /// so closing the sheet that started it does not stop it. `requested`: the person
+    /// tapped "Generate with AI", so a used-up daily limit is shown to them.
+    func startRecipePhotoGeneration(for recipe: Recipe, requested: Bool = false) {
         guard recipePhotoTasks[recipe.id] == nil else { return }
         recipePhotoTasks[recipe.id] = Task {
             do {
@@ -14,6 +15,7 @@ extension FoodStore {
             } catch {
                 if !Task.isCancelled {
                     Self.log.error("Failed to generate recipe image: \(error.localizedDescription, privacy: .public)")
+                    if requested { showDailyLimit(error) }
                 }
             }
             // A cancelled task was already removed, and a newer one may hold the slot.

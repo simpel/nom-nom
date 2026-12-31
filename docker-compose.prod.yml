@@ -73,7 +73,9 @@ services:
       REVIEWER_EMAIL: ${REVIEWER_EMAIL:-}
       REVIEWER_CODE: ${REVIEWER_CODE:-}
       APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-se.joelsanden.nomnom}
-      REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:?set REVENUECAT_WEBHOOK_SECRET}
+      # Off: Pro is free to turn on and the webhook secret may be empty (it then rejects every call).
+      PRO_PAYMENTS_ENABLED: ${PRO_PAYMENTS_ENABLED:-}
+      REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:-}
       REVENUECAT_ACCEPT_SANDBOX: ${REVENUECAT_ACCEPT_SANDBOX:-}
     depends_on:
       db: { condition: service_healthy }

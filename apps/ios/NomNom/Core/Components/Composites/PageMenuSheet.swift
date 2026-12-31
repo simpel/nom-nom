@@ -11,8 +11,6 @@ struct PageMenuSheetContent: View {
     let sheet: PageMenuSheet
 
     @Environment(FoodStore.self) private var store
-    @Environment(EntitlementStore.self) private var entitlements
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         switch sheet {
@@ -30,16 +28,7 @@ struct PageMenuSheetContent: View {
             }
             .dsSheet()
         case .paywall:
-            InsightsPaywallSheet(
-                onPurchaseCompleted: { info in
-                    entitlements.apply(info)
-                    dismiss()
-                },
-                onRestoreCompleted: { info in
-                    entitlements.apply(info)
-                    dismiss()
-                }
-            )
+            ProUnlockSheet()
         }
     }
 }

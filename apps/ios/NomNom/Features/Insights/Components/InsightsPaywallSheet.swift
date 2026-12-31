@@ -14,13 +14,6 @@ struct InsightsPaywallSheet: View {
     @State private var isRestoring = false
     @State private var errorMessage: String?
 
-    private static let features = [
-        "Unlimited meal suggestions",
-        "Detailed group taste insights",
-        "AI-powered flavor profiles",
-        "Priority support",
-    ]
-
     var body: some View {
         NavigationStack {
             SheetBody {
@@ -31,11 +24,7 @@ struct InsightsPaywallSheet: View {
                     role: .moment
                 )
 
-                Card(layout: .list) {
-                    ForEach(Self.features, id: \.self) { feature in
-                        ListRow(feature, leading: .icon("checkmark"), size: .sm)
-                    }
-                }
+                ProFeatureList()
 
                 packagesSection
             }

@@ -1,7 +1,10 @@
 import { prisma, type Prisma } from "@nom-nom/db";
 
-/** Profile fields only their owner sees (billing ids and state). */
-const PRIVATE = { revenuecatAppUserId: true, subscriptionStatus: true, subscriptionExpiresAt: true } as const;
+/** Profile fields only their owner sees (billing ids and state, their AI limits). */
+const PRIVATE = {
+  revenuecatAppUserId: true, subscriptionStatus: true, subscriptionExpiresAt: true,
+  aiRecipeLimited: true, aiRecipeUsedAt: true, aiPhotoLimited: true, aiPhotoUsedAt: true,
+} as const;
 
 /** Everyone may read profiles (profiles_select), minus the private fields unless it's you. */
 export async function readProfiles(uid: string, ids: Iterable<string>) {

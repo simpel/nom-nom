@@ -134,10 +134,18 @@ model Profile {
   notifyViaPush       Boolean @default(true) @map("notify_via_push")
   notifyViaEmail      Boolean @default(false) @map("notify_via_email")
 
-  // Nom Nom Pro, kept in step by the RevenueCat webhook.
+  // Nom Nom Pro: set by the RevenueCat webhook, or by a free claim while payments are off
+  // (active, no expiry, no RevenueCat id).
   subscriptionStatus    String?   @map("subscription_status")
   subscriptionExpiresAt DateTime? @map("subscription_expires_at")
   revenuecatAppUserId   String?   @unique @map("revenuecat_app_user_id") @db.Uuid
+
+  /// One AI recipe and one AI photo a day, each set per person at
+  /// /admin/users/:id, and when a limited person last used theirs.
+  aiRecipeLimited Boolean   @default(false) @map("ai_recipe_limited")
+  aiRecipeUsedAt  DateTime? @map("ai_recipe_used_at")
+  aiPhotoLimited  Boolean   @default(false) @map("ai_photo_limited")
+  aiPhotoUsedAt   DateTime? @map("ai_photo_used_at")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

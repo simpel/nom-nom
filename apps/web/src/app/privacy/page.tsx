@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           <div className="policy-content">
             <header className="policy-header">
               <h1 className="policy-title">Privacy Policy</h1>
-              <p className="policy-updated">Last updated: December 28, 2026</p>
+              <p className="policy-updated">Last updated: December 31, 2026</p>
             </header>
 
             <section className="policy-section">
@@ -53,8 +53,7 @@ export default function PrivacyPage() {
                   allow notifications.
                 </li>
                 <li>
-                  <strong>Subscription:</strong> whether you have Nom Nom Pro.
-                  Payment itself is handled by Apple.
+                  <strong>Nom Nom Pro:</strong> whether you have Nom Nom Pro.
                 </li>
               </ul>
             </section>
@@ -102,12 +101,9 @@ export default function PrivacyPage() {
                   or meal.
                 </li>
                 <li>
-                  <strong>Apple:</strong> Sign in with Apple, push notifications
-                  and payments.
+                  <strong>Apple:</strong> Sign in with Apple and push notifications.
                 </li>
-                <li>
-                  <strong>RevenueCat:</strong> manages Nom Nom Pro subscriptions.
-                </li>
+                {/* Payments on (PRO_PAYMENTS_ENABLED): name RevenueCat and Apple payments here again. */}
               </ul>
               <p>
                 Data is encrypted in transit (HTTPS). Our server checks who may
