@@ -1,16 +1,13 @@
 import SwiftUI
 
 /// A Pro block inside a free view (`design-system/components/Pro/README.md`): rater
-/// reasons, health detail, Recommended for you. A `pro-soft` card at `radius-3xl`,
-/// `spacing-5` padding and `shadow-lg` (the only card that floats), the ProMark, a
-/// `serif-sm` title and an optional `sans-xs` tertiary `sub` ("Based on Anna's 34 ratings").
+/// reasons, health detail, Recommended for you. A `pro-soft` card at `radius-3xl` and
+/// `spacing-5` padding, flat, with a `serif-sm` title, the ProMark at the end of its row and an optional `sans-xs` tertiary `sub` ("Based on Anna's 34 ratings").
 ///
-/// Locked (no Pro): the `teaser` sentence, a blurred preview of the real `content` capped
-/// at `spacing-28`, and "Unlock with Pro" (`pro solid lg`, full width, sparkles). Locked
-/// never means empty. The blurred copy is hidden from VoiceOver.
+/// Locked (no Pro): the `teaser` sentence says what the block holds, then "Unlock with Pro"
+/// (`pro solid lg`, full width). There is no blurred preview: words say more than a blur.
 ///
-/// A **pitch** has no content: `ProCard(title, teaser:)` locked shows the ProMark, the title, the
-/// teaser and "Unlock with Pro", with no blurred preview. Use one pitch in place of several
+/// A **pitch** has no content: `ProCard(title, teaser:)`. Use one pitch in place of several
 /// locked Pro blocks side by side (Pro README, "Selling Pro instead of previewing it").
 ///
 /// `teaser` is optional: a screen whose title already says what the block holds can
@@ -30,7 +27,6 @@ struct ProCard<Content: View>: View {
     var mark: Bool
     var contentBleed: CGFloat
     var action: (() -> Void)?
-    private var hasPreview = true
     @ViewBuilder let content: () -> Content
 
     @Environment(EntitlementStore.self) private var entitlements
@@ -73,8 +69,11 @@ struct ProCard<Content: View>: View {
         VStack(alignment: .leading, spacing: DS.Spacing.s4) {
             HStack(alignment: .center, spacing: DS.Spacing.s3) {
                 VStack(alignment: .leading, spacing: DS.Spacing.s1) {
-                    if mark { ProMark() }
-                    Text(title).textStyle(.serifSm).accessibilityAddTraits(.isHeader)
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Spacing.s3) {
+                        Text(title).textStyle(.serifSm).accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        if mark { ProMark() }
+                    }
                     if let sub {
                         Text(sub).textStyle(.sansXs, tone: .tertiary)
                     }
@@ -97,7 +96,6 @@ struct ProCard<Content: View>: View {
         .padding(DS.Spacing.s5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(shape.fill(DS.Color.proSoft))
-        .dsShadow(.lg, in: shape)
         .proPaywall(isPresented: $showPaywall)
     }
 
@@ -106,16 +104,7 @@ struct ProCard<Content: View>: View {
             if let teaser {
                 Text(teaser).textStyle(.sansMd, tone: .secondary)
             }
-            if hasPreview {
-                content()
-                    .padding(.horizontal, -contentBleed)
-                    .frame(maxHeight: DS.Spacing.s28, alignment: .top)
-                    .clipped()
-                    .blur(radius: DS.Blur.sm)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-            AppButton("Unlock with Pro", icon: "sparkles", variant: .pro, size: .lg, fullWidth: true) {
+            AppButton("Unlock with Pro", variant: .pro, size: .lg, fullWidth: true) {
                 showPaywall = true
             }
         }
@@ -123,9 +112,8 @@ struct ProCard<Content: View>: View {
 }
 
 extension ProCard where Content == EmptyView {
-    /// A Pro pitch: no content, so nothing to preview (see the type's doc).
+    /// A Pro pitch: no content (see the type's doc).
     init(_ title: String, teaser: String) {
         self.init(title, teaser: teaser) { EmptyView() }
-        hasPreview = false
     }
 }

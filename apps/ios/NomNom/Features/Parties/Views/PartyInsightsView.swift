@@ -17,17 +17,14 @@ struct PartyInsightsView: View {
                 benefits: [
                     "Ratings over time, member by member",
                     "Taste match, health and flavours",
-                    "AI recipe ideas for your next dinner"
+                    "Recipe suggestions for your next dinner"
                 ],
                 onDismiss: { dismiss() }
             ) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DS.Spacing.block) {
-                        VStack(alignment: .leading, spacing: DS.Spacing.s2) {
-                            ProMark()
-                            ScreenHeader(party.name)
-                        }
-                        .padding(.horizontal, DS.Spacing.gutter)
+                        ScreenHeader(party.name)
+                            .padding(.horizontal, DS.Spacing.gutter)
 
                         PartyInsightsSection(partyID: party.id)
                     }

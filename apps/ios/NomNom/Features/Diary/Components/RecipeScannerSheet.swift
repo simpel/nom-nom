@@ -47,13 +47,8 @@ struct RecipeScannerSheet: View {
                     bottomActionBar
                         .padding(.horizontal, DS.Spacing.gutter)
                         .padding(.bottom, DS.Spacing.s11)
-                        .background(
-                            LinearGradient(
-                                colors: [DS.Color.sheet.opacity(DS.Opacity.o0), DS.Color.sheet],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+                        .padding(.top, DS.Spacing.s4)
+                        .background(DS.Color.sheet)
                 }
 
                 if isAnalyzing {
@@ -116,7 +111,6 @@ struct RecipeScannerSheet: View {
     private var bottomActionBar: some View {
         AppButton(
             extractButtonTitle,
-            icon: "sparkles",
             variant: stagedPhotos.isEmpty ? .secondary : .primary,
             appearance: stagedPhotos.isEmpty ? .soft : .solid,
             size: .lg,

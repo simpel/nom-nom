@@ -17,7 +17,7 @@ Replaces PartyCard and CurrentPartyHeroView.
 | --- | --- |
 | `name` · `titleAs` | the party and its heading level (`h3` by default) |
 | `avatar` | Avatar props; falls back to initials of `name`, and is decorative because the name is right there |
-| `memberCount` · `meta` | joined with " · " into the line under the name |
+| `memberCount` · `meta` | joined with a comma into the line under the name |
 | `summary` | two lines at most, `sans-sm secondary` |
 | `recentMeals` | `{ src, alt, date }` per meal, newest first; rendered as a Timeline `mini` (square thumbnail + date) |
 | `onClick` / `href` | opens the party |

@@ -67,7 +67,7 @@ struct PartyCard<Destination: View, Join: View>: View {
 
     private var metaLine: String {
         let members = memberCount.map { $0 == 1 ? "1 member" : "\($0) members" }
-        return [members, meta].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        return [members, meta].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     var body: some View {

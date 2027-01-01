@@ -74,17 +74,17 @@ function NextPreview() {
 
 const STEPS = [
   {
-    title: '1. Log a meal',
+    title: 'Log a meal',
     preview: <LogPreview />,
     text: 'Snap the plate and note what you made. It takes less than a minute.',
   },
   {
-    title: '2. Rate it together',
+    title: 'Rate it together',
     preview: <RatePreview />,
     text: "Everyone scores the dinner, from Can't eat to Amazing.",
   },
   {
-    title: '3. Know what to cook next',
+    title: 'Know what to cook next',
     preview: <NextPreview />,
     text: 'See which dinners your group asks for again.',
   },
@@ -93,19 +93,20 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section id="how-it-works" className="lp-section" aria-labelledby="lp-how-title">
-      <span className="lp-label">How it works</span>
       <h2 id="lp-how-title" className="lp-heading">
-        From the plate to the next plan
+        How it works
       </h2>
-      <div className="lp-steps">
+      <ol className="lp-steps">
         {STEPS.map((step) => (
-          <div key={step.title} className="lp-card">
-            <h3 className="lp-card-title">{step.title}</h3>
+          <li key={step.title} className="lp-step">
+            <div className="lp-step-copy">
+              <h3 className="lp-card-title">{step.title}</h3>
+              <p className="lp-step-text">{step.text}</p>
+            </div>
             <div className="lp-preview">{step.preview}</div>
-            <p className="lp-step-text">{step.text}</p>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

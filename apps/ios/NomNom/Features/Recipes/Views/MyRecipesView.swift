@@ -14,7 +14,6 @@ struct MyRecipesView: View {
             VStack(alignment: .leading, spacing: DS.Spacing.block) {
                 ScreenHeader(
                     "My recipes",
-                    eyebrow: "Recipes",
                     actions: recipes.isEmpty ? [] : [ScreenHeaderAction(title: "New recipe") { showingCreateSheet = true }]
                 )
                 .padding(.horizontal, DS.Spacing.gutter)

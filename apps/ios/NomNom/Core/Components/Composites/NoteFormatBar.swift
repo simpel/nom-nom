@@ -24,6 +24,7 @@ struct NoteFormatBar: View {
         .padding(.vertical, DS.Spacing.s1)
         .frame(maxWidth: .infinity)
         .background(Capsule().fill(DS.Color.panel))
+        // design-lint:allow floats over the note
         .dsShadow(.xs)
     }
 }

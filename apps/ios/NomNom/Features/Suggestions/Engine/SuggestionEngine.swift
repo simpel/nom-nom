@@ -170,7 +170,7 @@ struct SuggestionEngine {
             if days >= 60 {
                 reasons.append("Long overdue")
             } else if metrics.readiness > 0.85, days >= 7 {
-                reasons.append("Overdue — \(days) days")
+                reasons.append("Not cooked for \(days) days")
             }
         }
 

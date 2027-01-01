@@ -1,25 +1,14 @@
 import type { LandingStats } from '@/lib/landing-stats';
-import { AnimatedStat } from './AnimatedStat';
 
-/** Gap between one number starting to roll and the next. */
-const STAGGER_MS = 450;
+const count = (value: number, one: string, many: string) =>
+  `${new Intl.NumberFormat('en').format(value)} ${value === 1 ? one : many}`;
 
-/** Three stat boxes. Rendered only when the counts could be read. */
+/** What people have logged so far, as one sentence. Rendered only when the counts could be read. */
 export function StatsSection({ stats }: { stats: LandingStats }) {
-  const items = [
-    { label: 'Meals logged', value: stats.meals },
-    { label: 'Dinner parties', value: stats.parties },
-    { label: 'Ratings given', value: stats.ratings },
-  ];
-
   return (
-    <section className="lp-stats" aria-label="Nom Nom in numbers">
-      {items.map((item, index) => (
-        <div key={item.label} className="lp-card lp-stat">
-          <span className="lp-label">{item.label}</span>
-          <AnimatedStat value={item.value} delay={index * STAGGER_MS} />
-        </div>
-      ))}
-    </section>
+    <p className="lp-count">
+      So far, {count(stats.parties, 'dinner party has', 'dinner parties have')} logged{' '}
+      {count(stats.meals, 'meal', 'meals')} and given {count(stats.ratings, 'rating', 'ratings')}.
+    </p>
   );
 }

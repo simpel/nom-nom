@@ -1,8 +1,10 @@
-The one small label, the same wherever it sits: a `sans-xs` title in `text-tertiary`, uppercase by default, optionally with an icon before it and a figure on the right. Both the title and the figure are Text — the component sets no type of its own, only the casing, the tracking and the layout. It is both the heading above a list and the eyebrow inside a card.
+The heading above a list or at the top of a card: a `sans-sm` semibold title in `text-secondary`, in sentence case, optionally with a figure on the right. Both are Text, and the component adds only the layout.
 
-**It is a Text, an optional glyph and an optional Text — nothing else.** It draws no ground, no border and no card. It also reserves no space around itself: both the surface and the spacing belong to whatever places it — a Section, a Card, a SectionCard, a ScreenHeader.
+It was a tiny uppercase, letter-spaced label. Capitals are slower to read and shout, and Apple's own section headers stopped using them, so it reads as a heading now.
 
-**Built from:** Text (the title and the figure), Icon.
+**It is a Text and an optional Text, nothing else.** It draws no ground, no border and no card. It also reserves no space around itself: both the surface and the spacing belong to whatever places it — a Section, a Card, a SectionCard.
+
+**Built from:** Text (the title and the figure).
 
 ## One label, everywhere
 
@@ -14,27 +16,26 @@ Now there is one. It draws no surface and **reserves no space around itself** �
 | --- | --- | --- |
 | above a list, a card, a strip | `<Section title="Ingredients" trailing="6 items">…</Section>` | Section: `spacing-2` side inset, `spacing-2` below |
 | inside a card | `<SectionCard title="Household verdict">…</SectionCard>` | the Card's own padding |
-| anywhere else | `<SectionHeader as="span" title="Italian" />` | whatever you place it in |
+| anywhere else | `<SectionHeader as="span" title="Ingredients" />` | whatever you place it in |
 
 `as` is the one thing a call site still chooses: `h2` above content, `span` inside a card or header, so the document outline stays right.
 
 ## Axes
 
-Three axes: **case**, **trailing** and **emphasis**.
+Two axes: **trailing** and **emphasis**.
 
 | axis | prop | values | default |
 | --- | --- | --- | --- |
-| case | `uppercase` | `true` (uppercase + `tracking-widest`) · `false` (as written) | `true` |
 | trailing | `trailing` + `trailingVariant` | — · a figure, `text-tertiary` · a figure, `primary-text` for a live count | — · `secondary` |
-| emphasis | `variant` | — · `primary` (title `primary-text` semibold) | — |
+| emphasis | `variant` | — · `primary` (title `primary-text`) | — |
 
-Plus `title`, an optional `icon` before it, and `as` (the title element — `h2` above content, `span` inside a card or header).
+Plus `title` and `as` (the title element — `h2` above content, `span` inside a card or header).
 
 | trailing | reads as |
 | --- | --- |
-| none | "INGREDIENTS" |
-| `secondary` | "INDIAN · by Anna", "INGREDIENTS · 6 items" |
-| `primary` | "WHO RATED · 5 of 6" |
+| none | "Ingredients" |
+| `secondary` | "Ingredients", and "6 items" on the right |
+| `primary` | "Who rated", and "5 of 6" on the right |
 
 ## The section action: `count` and `action`
 
@@ -42,7 +43,7 @@ A section that the viewer can add to (or open) carries **one verb on the right o
 
 | prop | values |
 | --- | --- |
-| `count` | the figure after the title, `text-tertiary`, tabular. **Leave it out by default**: "MEAL HISTORY 31" adds nothing the list does not show. Use it only for a number the person acts on ("WAITING FOR YOUR RATING 3") |
+| `count` | the figure after the title, `text-tertiary`, tabular. **Leave it out by default**: "Meal history 31" adds nothing the list does not show. Use it only for a number the person acts on ("Waiting for your rating 3") |
 | `action` | `{ label, onClick, 'aria-label'? }`: an AppButton `primary soft sm`, one or two words in sentence case ("Add recipe", "New party", "Log meal", "See all"). `aria-label` names the noun for VoiceOver |
 
 | section state | where the verb lives |
@@ -60,16 +61,17 @@ A section that the viewer can add to (or open) carries **one verb on the right o
 - This relaxes "never a button" in the trailing slot below: `trailing` is still a figure; `action` is the slot for a verb.
 
 ## Rules
-- **One label per surface.** A card gets one, at the top. Two small uppercase labels in the same card compete and neither reads as the heading.
+- **One label per surface.** A card gets one, at the top. Two small labels in the same card compete and neither reads as the heading.
 - **At most one thing to the right of it.** The trailing slot takes a figure — a count, a byline, a score — not a second label and never a button. If a card needs a category, an author and a score, the category is the label and the rest belong with the content they describe, not crowded onto the label's line.
-- Uppercase for categories and section names; normal case for possessive or personal labels ("Joel's note"). Same size and colour either way.
+- Sentence case, always. No icon before it: the words are enough.
+- **Never over another heading.** If a title follows, this is an extra label and goes. A category or a parent is ScreenHeader's `context`, or RecipeCard's line under the title.
 - The title truncates before the trailing figure does: the number is the part that must stay readable.
 - `variant: 'primary'` recolours the label only; it does not tint anything. Use it when the surface around it is already a `primary` card, and on one label there.
 - The component never paints a background. If a label needs a surface, the surface is a Card the consumer places — SectionCard exists for exactly that pairing.
 
 ## Where each appears
 - Above content, via Section: RatingList ("Who rated · 5 of 6"), Timeline ("This recipe over time · 3 times"), SegmentedBar, any list.
-- Inside a surface, as `span`: ScreenHeader's eyebrow ("ITALIAN"), Facts labels ("SERVES"), RecipeCard (category, "by Anna" trailing), RecipeLinkCard ("RECIPE"), ScoreCard title (with icon; `primary` when featured), SectionCard ("Joel's note", `uppercase: false`).
+- Inside a surface, as `span`: ScoreCard's title (`primary` when featured), SectionCard ("Joel's note"). Not in ScreenHeader, Facts, RecipeCard or RecipeLinkCard.
 
 ## Use
-`NomNom.SectionHeader` — props are `SectionHeaderProps` in `components/index.d.ts`. Markup: `.nn-section-header` (+ `data-case="normal"`, `data-variant`; `.nn-section__head` when a Section places it) > `.nn-text.__title` (`.nn-icon` + text), `.nn-text.__trailing`.
+`NomNom.SectionHeader` — props are `SectionHeaderProps` in `components/index.d.ts`. Markup: `.nn-section-header` (+ `data-variant`; `.nn-section__head` when a Section places it) > `.nn-text.__title` , `.nn-text.__trailing`.

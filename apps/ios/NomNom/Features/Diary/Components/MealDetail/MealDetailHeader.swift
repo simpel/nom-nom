@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Meal Detail's ScreenHeader, centred on the meal's first photo as its Avatar (the
-/// cuisine photo when it has none): the party as the eyebrow (none for a meal of your
-/// own), the recipe as the title, the date, "Rate this meal" (or "Change your rating",
+/// cuisine photo when it has none): the recipe as the title, the party
+/// under it (none for a meal of your own), the date, "Rate this meal" (or "Change your rating",
 /// soft, once you have rated) and "View recipe" (`secondary soft`) when there is one.
 struct MealDetailHeader: View {
     let meal: Meal
@@ -17,7 +17,7 @@ struct MealDetailHeader: View {
     var body: some View {
         ScreenHeader(
             store.recipeName(forMeal: meal),
-            eyebrow: party,
+            context: party,
             date: meal.eatenOn,
             avatar: avatar,
             avatarEdit: onAddPhotoData.map { onPick in

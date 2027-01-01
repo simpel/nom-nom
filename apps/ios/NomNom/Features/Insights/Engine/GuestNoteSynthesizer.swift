@@ -63,7 +63,7 @@ enum GuestNoteSynthesizer {
             } else {
                 segments.append(.init(text: "flavorful home-cooked food", tone: .positive))
             }
-            segments.append(.init(text: " — the ", tone: .neutral))
+            segments.append(.init(text: ". The ", tone: .neutral))
             segments.append(.init(text: hitRecipe, tone: .positive))
             segments.append(.init(text: " \(hitTime) was a hit.", tone: .neutral))
         }

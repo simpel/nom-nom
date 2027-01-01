@@ -1,6 +1,6 @@
-The top of every screen and sheet: an optional avatar and eyebrow, the serif title, an optional date and sentence, and up to two actions. One component, one rule for alignment, nothing else above the content.
+The top of every screen and sheet: an optional avatar, the serif title, an optional context line, date and sentence, and up to two actions. One component, one rule for alignment, nothing else above the content.
 
-**Built from:** Avatar · SectionHeader (the eyebrow) · Text (title, date, sentence) · AppButton (actions). It draws nothing of its own.
+**Built from:** Avatar · Text (title, context, date, sentence) · AppButton (actions). It draws nothing of its own.
 
 Replaces PageHeader and DetailHeader. The two had drifted: meta above the title on one screen and below it on the next, centring with no rule, facts and badges in one and not the other, full-width buttons with icons in one and hugging buttons in the other. There is now one header and every screen opens the same way.
 
@@ -11,8 +11,8 @@ Every slot is optional except `title`.
 | slot | set as | rule |
 | --- | --- | --- |
 | `avatar` | Avatar `xl` | A person or a party. Its presence centres the header. |
-| `eyebrow` | SectionHeader, uppercase, `tracking-widest`, `text-tertiary` | **One** item. See Eyebrow below. |
 | `title` | Text `serif-lg` | The screen's only `h1`. Names the subject, in context: a tab root scoped to the current party says whose ("Meals at The Friday Feast Club"), never just the tab's name, which the tab bar already shows. |
+| `context` | Text `sans-sm` `text-secondary`, under the title | **One** item. See Context below. |
 | `date` | Text `sans-sm` `text-tertiary` | A date and nothing else. Pass a `Date`; the header formats it "Sunday 4 October", adding the year only when it isn't this year. |
 | `summary` | Text `sans-md` `text-secondary`, capped at `container-sm` | One sentence in the household voice. |
 | `actions` | AppButton `md`, label only | At most two, at most one `solid`. See Actions below. |
@@ -33,24 +33,26 @@ The `role` says what kind of screen the header opens, and the role decides align
 
 **An avatar also centres the header**, whatever the role: party and person screens.
 
-## Eyebrow
+## Context
 
-The eyebrow says what the subject is or where it lives. It is strict.
+The line under the title says what the subject is or where it lives. It is strict.
+
+It used to be an uppercase eyebrow over the title. The reader had to pass a small label to get to the name of the dish, so it moved under it and lost its capitals. Nothing sits over the title but an avatar.
 
 | allowed (exactly one) | example |
 | --- | --- |
-| the subject's **category** | ITALIAN |
-| the **context** it lives in: its parent | THE FRIDAY FEAST CLUB |
+| the subject's **category** | Italian |
+| the **context** it lives in: its parent | The Friday Feast Club |
 
 | never | why |
 | --- | --- |
-| two items joined with " · " | one line, one idea |
+| two items joined | one line, one idea |
 | a date | it has its own slot |
-| a flow or product name (NOM NOM PRO, STEP 2 OF 3) | the title does that job |
+| a flow or product name (Nom Nom Pro, Step 2 of 3) | the title does that job |
 | a status, a count, a person | not the subject's kind or home |
-| a verb, a sentence, an icon, the title again | it is a label |
+| a verb, a sentence, an icon, the title again | it is a name |
 
-It is one line and never truncates. If it doesn't fit, it is the wrong text.
+It never says what the title or the tab already says: no "Recipes" on My recipes.
 
 ## Actions
 
@@ -64,7 +66,7 @@ It is one line and never truncates. If it doesn't fit, it is the wrong text.
 | between | token |
 | --- | --- |
 | avatar → the text below it | `spacing-4` |
-| eyebrow → title, title → date, date → summary | `spacing-2` |
+| title → context, context → date, date → summary | `spacing-2` |
 | → actions | `spacing-4` |
 | header → the next block | `spacing-7` (the screen's block gap) |
 
@@ -76,12 +78,12 @@ Second in the screen anatomy (root README, "Screen anatomy"): after the chrome (
 
 ## Every header in the app
 
-| screen | avatar | eyebrow | title | date | summary | actions |
+| screen | avatar | context | title | date | summary | actions |
 | --- | --- | --- | --- | --- | --- | --- |
 | Meals / Parties (`tabRoot`, centred) | — | — | Meals at The Friday Feast Club · Your dinner parties ("Your meals" with no party) | — | what the tab holds, one sentence | Log a meal / New party |
 | Recipes (`tabRoot`, centred) | — | — | Recipes (the tab is where you find any recipe, so the party's name stays on its Pro shelf, "Picked for …") | — | one sentence about finding something to cook | none: "New recipe" is the first group of the page menu |
-| Meal | the meal's first photo (cuisine photo when none) | THE FRIDAY FEAST CLUB | the dish | the meal's date | — | Rate this meal (`solid`); after rating "Change your rating" (`soft`); "View recipe" (`secondary soft`) second when the meal has a recipe |
-| Recipe | — | AMERICAN | the dish | — | — | Start cooking (`solid`) · Use in a meal (`secondary soft`) |
+| Meal | the meal's first photo (cuisine photo when none) | The Friday Feast Club | the dish | the meal's date | — | Rate this meal (`solid`); after rating "Change your rating" (`soft`); "View recipe" (`secondary soft`) second when the meal has a recipe |
+| Recipe | — | American | the dish | — | — | Start cooking (`solid`) · Use in a meal (`secondary soft`) |
 | Dinner party | the party | — | the party name | — | its about line | Add meal; others Follow / Following |
 | Person | the person | — | their name | — | — | Edit profile (`secondary soft`, own profile) |
 | Rate meal (sheet) | — | — | the dish | the meal's date | — | — (photos follow below) |
@@ -93,7 +95,7 @@ Second in the screen anatomy (root README, "Screen anatomy"): after the chrome (
 h(N.ScreenHeader, { role: 'tabRoot', title: 'Meals at The Friday Feast Club', summary: 'What you\u2019ve cooked and what\u2019s left to rate.',
   actions: [{ label: 'Log a meal', onClick: log }] })
 
-h(N.ScreenHeader, { eyebrow: 'The Friday Feast Club', title: 'Double Smash Burgers', date: new Date(2026, 9, 4),
+h(N.ScreenHeader, { context: 'The Friday Feast Club', title: 'Double Smash Burgers', date: new Date(2026, 9, 4),
   actions: [{ label: 'Rate this meal', onClick: rate }] })
 
 h(N.ScreenHeader, { avatar: { name: 'The Friday Feast Club', photo: cover }, title: 'The Friday Feast Club',
@@ -101,4 +103,4 @@ h(N.ScreenHeader, { avatar: { name: 'The Friday Feast Club', photo: cover }, tit
 
 h(N.ScreenHeader, { role: 'moment', title: 'Cook with the whole picture', summary: 'Trends, party scores and unlimited photos.' })
 ```
-Markup: `header.nn-screen-header[data-align]` > `.nn-avatar`, `.nn-section-header`, `h1.nn-text`, `p.nn-screen-header__date`, `p.nn-screen-header__summary`, `.nn-screen-header__actions` > `.nn-button`.
+Markup: `header.nn-screen-header[data-align]` > `.nn-avatar`, `h1.nn-text`, `p.nn-screen-header__context`, `p.nn-screen-header__date`, `p.nn-screen-header__summary`, `.nn-screen-header__actions` > `.nn-button`.

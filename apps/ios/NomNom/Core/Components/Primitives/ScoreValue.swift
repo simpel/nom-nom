@@ -65,6 +65,7 @@ struct ScoreValue: View {
     }
 
     private var numeralText: String {
+        // design-lint:allow stands in for a missing number
         guard let score else { return "\u{2014}" }
         return "\(Int((score * 100).rounded()))"
     }

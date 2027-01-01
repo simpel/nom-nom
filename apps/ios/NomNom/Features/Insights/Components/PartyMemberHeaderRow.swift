@@ -22,7 +22,7 @@ struct PartyMemberHeaderRow: View {
             parts.append("Member since \(joined.formatted(.dateTime.month(.abbreviated).year()))")
         }
         parts.append(ratedCount == 1 ? "1 meal rated here" : "\(ratedCount) meals rated here")
-        return parts.joined(separator: " \u{00B7} ")
+        return parts.joined(separator: ", ")
     }
 
     private var avatar: Avatar {

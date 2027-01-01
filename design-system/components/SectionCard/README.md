@@ -21,9 +21,7 @@ Prefer the label inside. A screen of cards each carrying its own label reads as 
 | --- | --- | --- |
 | `title` | the SectionHeader inside the card | — |
 | `trailing` + `trailingVariant` | one figure beside the label; `primary` for a live count | — · `secondary` |
-| `uppercase` | `false` for a possessive label ("Joel's note") | `true` |
-| `icon` | one glyph before the label | — |
-| `variant` | `primary` — tints the card, label `primary-text` semibold | — (`panel`) |
+| `variant` | `primary` — tints the card, label `primary-text` | — (`panel`) |
 | `quote` | the cook's note | — |
 
 ## Rules
@@ -39,6 +37,6 @@ Prefer the label inside. A screen of cards each carrying its own label reads as 
 h(N.SectionCard, { title: 'Household verdict', trailing: '4 of 4 rated', trailingVariant: 'primary' },
   h(N.Text, { as: 'p', textStyle: 'serif-sm' }, 'Everyone finished their plate.'))
 
-h(N.SectionCard, { title: 'Joel\u2019s note', uppercase: false, quote: 'End of summer pizza night on the deck.' })
+h(N.SectionCard, { title: 'Joel\u2019s note', quote: 'End of summer pizza night on the deck.' })
 ```
 Markup: `section.nn-card.nn-section-card` > `.nn-section-header`, `p.nn-text` (quote), children.

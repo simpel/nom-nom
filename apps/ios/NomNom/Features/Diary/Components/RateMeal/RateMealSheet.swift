@@ -13,13 +13,13 @@ struct RateMealSheet: View {
     @State private var session = FormSession(RatingAnswers(), isLoaded: false)
     @State private var path: [RateStep] = []
 
-    private var eyebrow: String {
+    private var recipeName: String {
         store.meal(mealID).map { store.recipeName(forMeal: $0) } ?? "Meal"
     }
 
     var body: some View {
         NavigationStack(path: $path) {
-            RateStepView(question: .taste, answers: $session.form, eyebrow: eyebrow) {
+            RateStepView(question: .taste, answers: $session.form, recipeName: recipeName) {
                 go(to: RateQuestion.taste.next)
             }
             .sheetNextToolbar(session, canProceed: session.form.reaction != nil) {
@@ -50,12 +50,12 @@ struct RateMealSheet: View {
     private func destination(for step: RateStep) -> some View {
         switch step {
         case .question(let question):
-            RateStepView(question: question, answers: $session.form, eyebrow: eyebrow) {
+            RateStepView(question: question, answers: $session.form, recipeName: recipeName) {
                 go(to: question.next)
             }
             .stepNextToolbar { go(to: question.next) }
         case .review:
-            RateReviewStep(answers: $session.form, eyebrow: eyebrow)
+            RateReviewStep(answers: $session.form, recipeName: recipeName)
                 .stepCommitToolbar(session) { answers in
                     let saved = await store.saveMyRating(mealID: mealID, answers: answers)
                     try store.throwIfFailed(saved)

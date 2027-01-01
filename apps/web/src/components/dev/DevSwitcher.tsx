@@ -57,6 +57,7 @@ export function DevSwitcher() {
   return (
     <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2 font-sans text-sm text-slate-900">
       {open && (
+        // design-lint:allow a menu floating over the page
         <div id="dev-switcher" className="w-72 border border-slate-200 bg-white shadow-lg">
           <p className="border-b border-slate-200 px-3 py-2 text-slate-600">
             {current ? `Signed in as ${current}` : 'Not signed in'}
@@ -97,6 +98,7 @@ export function DevSwitcher() {
         aria-expanded={open}
         aria-controls="dev-switcher"
         onClick={toggle}
+        // design-lint:allow a button floating over the page
         className="bg-slate-900 px-3 py-2 font-medium text-white shadow-lg hover:bg-black"
       >
         Dev login

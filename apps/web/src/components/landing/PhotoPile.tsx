@@ -1,71 +1,34 @@
-'use client';
-
 import Image from 'next/image';
-import { useEffect, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import type { PileCard } from '@/lib/landing-photos';
 
-type Landing = { x: number; y: number; r: number };
-
-// Offsets are in card widths. Each card flies out from the centre along its
-// own direction: the angles split the full circle evenly, with a random turn
-// and a random order so no two loads fan out the same way. The pile is wider
-// than tall, so the circle is squashed to an ellipse.
-const REACH_X = 0.95;
-const REACH_Y = 0.55;
-const jitter = (range: number) => (Math.random() * 2 - 1) * range;
-
-function shuffle<T>(items: T[]): T[] {
-  for (let i = items.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [items[i], items[j]] = [items[j], items[i]];
-  }
-  return items;
-}
-
-// Landings come in left/right mirrored pairs (an odd card out lands on the
-// centre line), so the spread is always balanced around the middle of the pile.
-function scatter(count: number): Landing[] {
-  const pairs = Math.floor(count / 2);
-  const slice = Math.PI / Math.max(pairs, 1);
-  const lands: Landing[] = [];
-  for (let i = 0; i < pairs; i++) {
-    const angle = -Math.PI / 2 + slice * (i + 0.5) + jitter(slice * 0.3);
-    const distance = 0.45 + Math.random() * 0.55;
-    const x = Math.cos(angle) * distance * REACH_X;
-    const y = Math.sin(angle) * distance * REACH_Y;
-    const r = 4 + Math.random() * 8;
-    lands.push({ x, y, r }, { x: -x, y, r: -r });
-  }
-  if (count % 2) lands.push({ x: 0, y: (Math.random() < 0.5 ? -1 : 1) * 0.3 * REACH_Y, r: jitter(6) });
-  return shuffle(lands);
-}
+// Where each photo lies, bottom to top: offsets from the middle in card widths,
+// and a slight turn. Fixed, so the page looks the same on every visit.
+const PLACES = [
+  { x: -0.68, y: -0.32, r: -4 },
+  { x: 0.68, y: -0.34, r: 3 },
+  { x: 0, y: -0.4, r: 2 },
+  { x: -0.72, y: 0.28, r: 3 },
+  { x: 0.72, y: 0.32, r: -3 },
+  { x: -0.28, y: 0.2, r: -3 },
+  { x: 0.3, y: 0.08, r: 2 },
+];
 
 /**
- * A stack of dinner photos with their verdicts. Server-rendered squared up in
- * one spot; once mounted each card eases to a random landing. The photos are
- * signed storage links, so Next's optimiser is skipped for them.
+ * A pile of dinner photos with their verdicts. The photos are signed storage
+ * links, so Next's optimiser is skipped for them.
  */
 export function PhotoPile({ cards }: { cards: PileCard[] }) {
-  const [landings, setLandings] = useState<Landing[] | null>(null);
-
-  useEffect(() => {
-    setLandings(scatter(cards.length));
-  }, [cards.length]);
-
   return (
-    <div
-      className="lp-pile"
-      role="group"
-      aria-label="Recently cooked dinners"
-      data-settled={landings ? '' : undefined}
-    >
+    <div className="lp-pile" role="group" aria-label="Recently cooked dinners">
       {cards.map((card, index) => {
-        const to = landings?.[index];
-        const style = to
-          ? ({ '--x': to.x, '--y': to.y, '--r': `${to.r}deg` } as CSSProperties)
-          : undefined;
+        const place = PLACES[index % PLACES.length];
         return (
-          <figure key={`${index}-${card.src}`} className="lp-pile-card" data-index={index} style={style}>
+          <figure
+            key={`${index}-${card.src}`}
+            className="lp-pile-card"
+            style={{ '--x': place.x, '--y': place.y, '--r': `${place.r}deg` } as CSSProperties}
+          >
             <Image
               src={card.src}
               alt={card.alt}

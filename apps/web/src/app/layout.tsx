@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Geist, Instrument_Serif, Montserrat } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
 import './site.css';
@@ -23,27 +23,23 @@ const newsreaderDisplay = localFont({
   variable: '--font-newsreader-display',
 });
 
-const montserratHeading = Montserrat({subsets:['latin'],variable:'--font-heading'});
-
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-
-const instrumentSerif = Instrument_Serif({subsets:['latin'],weight:['400'],variable:'--font-serif'});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nomnom.casa'
   ),
-  title: 'Nom Nom — Dinner Diary & Recommendation Engine',
+  title: 'Nom Nom, a dinner diary for groups',
   description:
-    'Nom Nom is an iOS app for tracking what you cooked, capturing honest verdicts from everyone at the table, and knowing what to cook next.',
+    'Log a dinner in a few taps, let everyone give it a score, and see what to cook next. An iPhone app for families, friends and housemates.',
   icons: {
     icon: '/icon.png',
     apple: '/icon.png',
   },
   openGraph: {
-    title: 'Nom Nom — Dinner Diary & Recommendation Engine',
+    title: 'Nom Nom, a dinner diary for groups',
     description:
-      'Keep track of what you cooked, capture honest verdicts from everyone at the table, and settle the daily question of what to make next.',
+      'Log a dinner in a few taps, let everyone give it a score, and see what to cook next.',
     url: 'https://www.nomnom.casa',
     siteName: 'Nom Nom',
     images: [
@@ -74,7 +70,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={cn( geist.variable, "font-serif", instrumentSerif.variable, montserratHeading.variable, newsreaderText.variable, newsreaderDisplay.variable)}>
+    <html lang="en" className={cn(geist.variable, newsreaderText.variable, newsreaderDisplay.variable)}>
       <body>
         <a href="#main-content" className="skip-link">
           Skip to main content

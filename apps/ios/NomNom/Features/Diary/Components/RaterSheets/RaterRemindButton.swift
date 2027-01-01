@@ -53,7 +53,7 @@ struct RaterRemindButton: View {
             case .waiting(_, let next, let reminded):
                 let hours = max(1, Int((next.timeIntervalSinceNow / 3600).rounded(.up)))
                 AppButton(
-                    reminded ? "Reminded \u{00B7} try again in \(hours) h" : "Asked \u{00B7} remind in \(hours) h",
+                    reminded ? "Reminded. Try again in \(hours) h" : "Asked. Remind again in \(hours) h",
                     icon: "checkmark", appearance: .soft, size: .lg, fullWidth: true
                 ) {}
                 .disabled(true)

@@ -67,8 +67,6 @@ export interface SectionProps extends BaseProps {
   title?: string;
   trailing?: string;
   trailingTone?: 'tertiary' | 'accent';
-  uppercase?: boolean;
-  icon?: IconName;
   children?: unknown;
 }
 
@@ -206,35 +204,29 @@ export interface TasteScoreSelectorProps extends BaseProps {
   disabled?: boolean;
 }
 
-/** The one small label, wherever it sits — above a list or inside a card. It draws no surface and reserves
+/** The heading above a list or at the top of a card, in sentence case. No icon, and never over another heading. It draws no surface and reserves
  *  no space around itself; the parent does both. Pass `title` to Section, SectionCard or Card rather than
  *  nesting a header, and those place it correctly. */
 export interface SectionHeaderProps extends BaseProps {
   title: string;
-  /** false sets the label as written, for a possessive or personal label ("Joel's note"). @default true */
-  uppercase?: boolean;
   /** One figure on the right — a count, a byline, a score. Never a second label, never a button. */
   trailing?: unknown;
   /** The figure's ink. 'accent' for a live count. @default 'tertiary' */
   trailingTone?: 'tertiary' | 'accent';
-  icon?: IconName;
   /** 'primary' — title primary-text semibold. Only inside a featured card, and only on one label there. */
   variant?: 'primary';
   /** The title element: 'h2' above content, 'span' inside a card or header. @default 'h2' */
   as?: string;
 }
 
-/** A Card whose label sits inside it. One shape — Card + Eyebrow + optional quote.
+/** A Card whose label sits inside it. One shape — Card + SectionHeader + optional quote.
  *  A label *above* a card is `<Section title=…><Card>…</Card></Section>`, not this. */
 export interface SectionCardProps extends BaseProps {
-  /** The Eyebrow inside the card. */
+  /** The SectionHeader inside the card. */
   title?: string;
   /** One figure beside the label — a count, a date. */
   trailing?: unknown;
   trailingTone?: 'tertiary' | 'accent';
-  /** false for a possessive label ("Joel's note"). @default true */
-  uppercase?: boolean;
-  icon?: IconName;
   /** 'primary' tints the card and turns the label primary-text semibold. */
   variant?: 'primary';
   /** The cook's note: italic serif-xs, no quotation marks. */
@@ -283,7 +275,7 @@ export interface RecipeCardProps extends BaseProps {
   alt?: string;
   title: string;
   photo?: string;
-  /** Eyebrow, e.g. 'Italian'. @default 'Recipe' */
+  /** Under the title, e.g. 'Italian'. @default 'Recipe' */
   category?: string;
   /** Owner's short name when it isn't the viewer. */
   by?: string;
@@ -314,9 +306,7 @@ export interface RecipeLinkCardProps extends BaseProps {
   format?: 'square' | 'portrait' | 'landscape';
   name: string;
   photo?: string;
-  /** @default 'Recipe' */
-  eyebrow?: string;
-  /** Joined with " · ", e.g. ['30–60 min', 'Baking', 'Pizza']. */
+  /** Joined with ", ", e.g. ['30–60 min', 'Baking', 'Pizza']. */
   meta?: string[];
   href?: string;
 }
@@ -334,7 +324,7 @@ export interface ScoreCardProps extends BaseProps {
   score: number | null;
   /** @default verdict for the score */
   verdict?: string;
-  /** Uppercase label, e.g. 'Household score'. */
+  /** Label, e.g. 'Household score'. */
   title?: string;
   /** Signed change; renders a Badge (primary up, warning down, secondary flat). */
   delta?: number;
@@ -526,13 +516,13 @@ export interface ValueStepperProps extends BaseProps {
   label?: string;
 }
 
-/** The top of every screen and sheet: avatar, eyebrow, serif title, date, one sentence and up to two actions.
+/** The top of every screen and sheet: avatar, serif title, context, date, one sentence and up to two actions.
  *  Centred when there is an avatar or `role` is 'tabRoot' or 'moment'; otherwise start. No align, size, meta, facts or badges. */
 export interface ScreenHeaderProps extends BaseProps {
   /** serif-lg, the screen's only h1. */
   title: string;
-  /** ONE item: a category ("Italian") or the context it lives in ("The Friday Feast Club"). Never two joined, never a date, product or flow name, status, count, person or verb. */
-  eyebrow?: string;
+  /** Under the title. ONE item: a category ("Italian") or the context it lives in ("The Friday Feast Club"). Never two joined, never a date, product or flow name, status, count, person or verb. */
+  context?: string;
   /** A date only. A Date is formatted "Sunday 4 October" (year only when it isn't this year). */
   date?: Date | string;
   /** One sentence, sans-md secondary, capped at container-sm. */
@@ -617,19 +607,19 @@ export interface PartyCardProps extends BaseProps {
   onJoin?: () => void;
 }
 
-/** The Pro mark: sparkles + "PRO" in pro-text. Put it above a Pro view's title and at the top of every ProCard. */
+/** The Pro mark: the word "Pro" in pro-text, at the end of a ProCard's or ProLinkCard's title row. Never over a title. */
 export interface ProMarkProps extends BaseProps {
   /** @default 'Pro' */
   label?: string;
 }
 
-/** A Pro block inside a free view (rater reasons, health detail, Recommended for you). pro-soft ground, radius-3xl, shadow-lg. */
+/** A Pro block inside a free view (rater reasons, health detail, Recommended for you). pro-soft ground, radius-3xl, flat. */
 export interface ProCardProps extends BaseProps {
   title?: string;
   titleAs?: string;
   /** Provenance under the title, e.g. "Based on Anna's 34 ratings". */
   sub?: string;
-  /** Viewer has no Pro: shows `teaser`, a blurred preview of `children`, and Unlock with Pro. */
+  /** Viewer has no Pro: shows `teaser` and Unlock with Pro; `children` is not drawn. */
   locked?: boolean;
   /** One sentence on what Pro shows here. Locked only. */
   teaser?: string;
@@ -649,7 +639,7 @@ export interface ProViewProps extends BaseProps {
   children?: unknown;
 }
 
-/** A Pro-only view for someone without Pro: the real layout (children) blurred behind a panel. */
+/** A Pro-only view for someone without Pro: what it is, what it gives and how to get it. `children` is not drawn. */
 export interface ProGateProps extends BaseProps {
   /** e.g. "Insights are part of Nom Nom Pro" */
   title: string;
@@ -676,7 +666,7 @@ export interface ListRowProps {
   titleLines?: number | null;
   /** 1 clips (default); null lets the meta wrap (a full-sentence reason). */
   metaLines?: number | null;
-  /** One emphasised run at the end of the meta, in warning-text, joined with " · " ("Waiting on 2"). */
+  /** One emphasised run at the end of the meta, in warning-text, joined with ", " ("Waiting on 2"). */
   metaAccent?: string;
   /** The value in semibold (an ingredient amount). */
   valueSemibold?: boolean;

@@ -12,8 +12,6 @@ struct RecipeSummary: Equatable {
     }
 
     let title: String
-    /// SF Symbol name for the badge icon.
-    let systemImage: String
     let role: Role
 
     /// Returns `nil` when there is nothing to say (no ratings and no effort or
@@ -26,35 +24,34 @@ struct RecipeSummary: Equatable {
 
         if crowdPleasing {
             if effort == .zeroTo15 {
-                self.init("Quick win", "bolt.fill", .primary)
+                self.init("Quick win", .primary)
             } else if repeatDesire == .staple {
-                self.init("Household favorite", "star.fill", .reaction(.amazing))
+                self.init("Household favorite", .reaction(.amazing))
             } else if effort == .over60 {
-                self.init("Showstopper", "sparkles", .primary)
+                self.init("Showstopper", .primary)
             } else {
-                self.init("Crowd pleaser", "hand.thumbsup.fill", .reaction(.great))
+                self.init("Crowd pleaser", .reaction(.great))
             }
             return
         }
 
         if repeatDesire == .staple {
-            self.init("Household staple", "arrow.triangle.2.circlepath", .primary)
+            self.init("Household staple", .primary)
         } else if effort == .zeroTo15 {
-            self.init("Fast & easy", "bolt.fill", .primary)
+            self.init("Quick to make", .primary)
         } else if effort == .over60 {
-            self.init("Weekend project", "flame.fill", .primary)
+            self.init("Weekend project", .primary)
         } else if negative > 0 && positive == 0 {
-            self.init("Needs revision", "wrench.and.screwdriver.fill", .secondary)
+            self.init("Needs revision", .secondary)
         } else if total > 0 {
-            self.init("Solid recipe", "checkmark.circle.fill", .primary)
+            self.init("Solid recipe", .primary)
         } else {
             return nil
         }
     }
 
-    private init(_ title: String, _ systemImage: String, _ role: Role) {
+    private init(_ title: String, _ role: Role) {
         self.title = title
-        self.systemImage = systemImage
         self.role = role
     }
 }

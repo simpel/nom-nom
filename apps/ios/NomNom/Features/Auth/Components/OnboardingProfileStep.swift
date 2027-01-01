@@ -14,7 +14,7 @@ struct OnboardingProfileStep: View {
     var body: some View {
         VStack(spacing: DS.Spacing.s8) {
             ScreenHeader(
-                "Your seat at the table",
+                "Your profile",
                 summary: "Introduce yourself so the people you eat with recognise you.",
                 avatar: Avatar(
                     name: fullName,

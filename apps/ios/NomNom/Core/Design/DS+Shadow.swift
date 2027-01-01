@@ -61,6 +61,7 @@ private struct DSShadowModifier<S: InsettableShape>: ViewModifier {
                 shape.inset(by: -layer.spread).fill(layer.color)
             }
         } else {
+            // design-lint:allow defines the shadow tokens
             view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y)
         }
     }

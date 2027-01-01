@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// The surface is Card (`panel`, `radius-3xl`, `spacing-5` padding); SectionCard draws
 /// nothing of its own. `variant: .primary` tints the card `primary` at `opacity-10`
-/// and turns the label `primary-text` semibold. `quote` is the cook's note: italic
+/// and turns the label `primary-text`. `quote` is the cook's note: italic
 /// `serif-xs` in `text-primary`, no quotation marks. `action` makes the card a button
 /// with Card's chevron.
 ///
@@ -14,15 +14,13 @@ import SwiftUI
 /// SectionCard("Household verdict", trailing: "4 of 4 rated", trailingTone: .primary) {
 ///     Text("Everyone finished their plate.").textStyle(.serifSm)
 /// }
-/// SectionCard("Joel\u{2019}s note", uppercase: false, quote: meal.notes)
+/// SectionCard("Joel\u{2019}s note", quote: meal.notes)
 /// ```
 struct SectionCard<Content: View>: View {
     var title: String?
     var variant: CardVariant?
     var trailing: String?
     var trailingTone: SectionHeaderTrailingTone
-    var uppercase: Bool
-    var systemImage: String?
     var quote: String?
     var action: (() -> Void)?
     @ViewBuilder var content: Content
@@ -32,8 +30,6 @@ struct SectionCard<Content: View>: View {
         variant: CardVariant? = nil,
         trailing: String? = nil,
         trailingTone: SectionHeaderTrailingTone = .secondary,
-        uppercase: Bool = true,
-        systemImage: String? = nil,
         quote: String? = nil,
         action: (() -> Void)? = nil,
         @ViewBuilder content: () -> Content
@@ -42,8 +38,6 @@ struct SectionCard<Content: View>: View {
         self.variant = variant
         self.trailing = trailing
         self.trailingTone = trailingTone
-        self.uppercase = uppercase
-        self.systemImage = systemImage
         self.quote = quote
         self.action = action
         self.content = content()
@@ -56,8 +50,6 @@ struct SectionCard<Content: View>: View {
                     title: title,
                     trailing: trailing,
                     trailingTone: trailingTone,
-                    systemImage: systemImage,
-                    uppercase: uppercase,
                     variant: variant == .primary ? .primary : nil
                 )
             }
@@ -73,19 +65,17 @@ struct SectionCard<Content: View>: View {
 }
 
 extension SectionCard where Content == EmptyView {
-    /// A text-only card, e.g. the cook's note: `SectionCard("Joel’s note", uppercase: false, quote: …)`.
+    /// A text-only card, e.g. the cook's note: `SectionCard("Joel’s note", quote: …)`.
     init(
         _ title: String? = nil,
         variant: CardVariant? = nil,
         trailing: String? = nil,
         trailingTone: SectionHeaderTrailingTone = .secondary,
-        uppercase: Bool = true,
-        systemImage: String? = nil,
         quote: String
     ) {
         self.init(
             title, variant: variant, trailing: trailing, trailingTone: trailingTone,
-            uppercase: uppercase, systemImage: systemImage, quote: quote
+            quote: quote
         ) { EmptyView() }
     }
 }
@@ -98,7 +88,7 @@ private struct SectionCardGallery: View {
                     Text("Everyone finished their plate.").textStyle(.serifSm)
                     Text("Two people asked for seconds.").textStyle(.sansMd, tone: .secondary)
                 }
-                SectionCard("Joel\u{2019}s note", uppercase: false, quote: "End of summer pizza night on the deck.")
+                SectionCard("Joel\u{2019}s note", quote: "End of summer pizza night on the deck.")
                 SectionCard("Tip from last time", variant: .primary) {
                     Text("Salt the water more than you think.").textStyle(.sansMd, tone: .secondary)
                 }

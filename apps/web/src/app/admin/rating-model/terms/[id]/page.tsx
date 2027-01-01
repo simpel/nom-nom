@@ -45,7 +45,7 @@ export default async function TermPage({ params }: { params: Promise<{ id: strin
 
   return (
     <ModelPage
-      eyebrow={DIMENSION_LABELS[term.dimension] ?? term.dimension}
+      context={DIMENSION_LABELS[term.dimension] ?? term.dimension}
       title={term.name}
       subtitle={term.aliases.length > 0 ? `Also matched as: ${term.aliases.join(', ')}` : undefined}
     >
@@ -59,7 +59,7 @@ export default async function TermPage({ params }: { params: Promise<{ id: strin
             <p className="text-sm text-gray-500">None. Meals of it offer only the tags for any recipe and any cooked recipe.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {term.rating_traits.map(tr => <Chip key={tr} tone="indigo" href={modelHref.trait(tr)}>{traitInfo(tr)?.label ?? tr}</Chip>)}
+              {term.rating_traits.map(tr => <Chip key={tr} href={modelHref.trait(tr)}>{traitInfo(tr)?.label ?? tr}</Chip>)}
             </div>
           )}
         </Panel>

@@ -3,7 +3,7 @@ import SwiftUI
 /// A ListRow for suggested parties with the reason it was suggested appended to the meta line.
 ///
 /// ```swift
-/// SuggestedPartyRow(party: party, reason: "Similar to The Friday Feast Club \u{00B7} Italian")
+/// SuggestedPartyRow(party: party, reason: "Similar to The Friday Feast Club, Italian")
 /// ```
 struct SuggestedPartyRow: View {
     let party: Party
@@ -14,7 +14,7 @@ struct SuggestedPartyRow: View {
     private var metaLine: String {
         let count = store.members(of: party.id).count
         let members = count == 1 ? "1 member" : "\(count) members"
-        return [members, reason].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        return [members, reason].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private var recentMeals: [PartyCardMeal] {
@@ -54,7 +54,7 @@ struct SuggestedPartyRow: View {
     NomNomPreview { store in
         if let party = store.parties.first {
             Card(layout: .list) {
-                SuggestedPartyRow(party: party, reason: "Similar to The Friday Feast Club \u{00B7} Italian")
+                SuggestedPartyRow(party: party, reason: "Similar to The Friday Feast Club, Italian")
             }
             .padding(DS.Spacing.gutter)
         }

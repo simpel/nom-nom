@@ -4,7 +4,7 @@ import { Footer } from '@/components/Footer';
 import { CONTACT_EMAIL } from '@/lib/email-sender';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Nom Nom',
+  title: 'Privacy policy, Nom Nom',
   description:
     'What Nom Nom collects, who processes it, who can see it, and how to delete it.',
 };

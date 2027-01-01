@@ -54,8 +54,6 @@ struct MealScoreTweaksSection: View {
         VStack(spacing: DS.Spacing.s2) {
             AppButton(
                 saved ? "View note on recipe" : "Save as a note for this party",
-                icon: saved ? "arrow.right" : nil,
-                iconPosition: .end,
                 variant: .pro,
                 // `soft` is `pro-soft`, the sheet's own ground here, so it would vanish.
                 appearance: .outline,

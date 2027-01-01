@@ -27,7 +27,7 @@ struct RaterScoreSheet: View {
                     emphasis: entitlements.hasProAccess ? target.lead.emphasis : nil
                 )
                 if let note = cooksNote {
-                    SectionCard("\(target.possessive) note on this meal", uppercase: false, quote: note)
+                    SectionCard("\(target.possessive) note on this meal", quote: note)
                 }
                 if !target.affinities.isEmpty {
                     ProCard(

@@ -6,12 +6,12 @@ import SwiftUI
 struct RateAnswerSheet: View {
     let question: RateQuestion
     @Binding var answers: RatingAnswers
-    let eyebrow: String
+    let recipeName: String
 
     var body: some View {
         NavigationStack {
             SheetBody {
-                ScreenHeader(question.title, eyebrow: eyebrow, summary: question.summary)
+                ScreenHeader(question.title, context: recipeName, summary: question.summary)
                 RateQuestionBody(question: question, answers: $answers)
             }
             .screenTitle(question.reviewTitle, displayMode: .inline)

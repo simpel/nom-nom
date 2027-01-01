@@ -37,7 +37,7 @@ export default async function MealDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
-      <div className="flex justify-between items-center bg-white p-6 rounded-lg shadow-sm border">
+      <div className="flex justify-between items-center bg-white p-6 rounded-lg border">
         <div>
           <h1 className="text-3xl font-bold">Meal: {meal.recipes?.name}</h1>
           <p className="text-gray-500 mt-1">
@@ -52,7 +52,7 @@ export default async function MealDetailPage({ params }: { params: Promise<{ id:
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+        <div className="bg-white p-6 rounded-lg border space-y-4">
           <h2 className="text-xl font-semibold">Notes & Details</h2>
           <p className="text-gray-700 italic">{meal.notes || 'No notes.'}</p>
           <div className="pt-4 border-t text-sm">
@@ -61,7 +61,7 @@ export default async function MealDetailPage({ params }: { params: Promise<{ id:
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+        <div className="bg-white p-6 rounded-lg border space-y-4">
           <h2 className="text-xl font-semibold">Ratings</h2>
           {ratingsWithNames.length > 0 ? (
             <div className="space-y-2">

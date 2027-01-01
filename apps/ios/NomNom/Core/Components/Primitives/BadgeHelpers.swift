@@ -30,7 +30,7 @@ extension Badge {
 
     /// Nom Nom Pro.
     static var pro: Badge {
-        Badge("Pro", icon: "sparkles", variant: .pro)
+        Badge("Pro", variant: .pro)
     }
 
     /// The one-line recipe summary ("Quick win", "Crowd pleaser", …).
@@ -41,13 +41,13 @@ extension Badge {
         case .secondary: variant = .secondary
         case .reaction(let reaction): variant = .reaction(reaction)
         }
-        return Badge(summary.title, icon: summary.systemImage, variant: variant, size: size)
+        return Badge(summary.title, variant: variant, size: size)
     }
 
-    /// Leaderboard rank: `secondary sm`, star icon + ordinal ("3rd").
+    /// Leaderboard rank: `secondary sm`, the ordinal ("3rd").
     static func rank(_ position: Int) -> Badge {
         let ordinal = ordinalFormatter.string(from: NSNumber(value: position)) ?? "\(position)"
-        return Badge(ordinal, icon: "star.fill", variant: .secondary, size: .sm, accessibilityLabel: "Rank \(ordinal)")
+        return Badge(ordinal, variant: .secondary, size: .sm, accessibilityLabel: "Rank \(ordinal)")
     }
 
     private static let ordinalFormatter: NumberFormatter = {

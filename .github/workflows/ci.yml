@@ -14,6 +14,22 @@ permissions:
   contents: read
 
 jobs:
+  # The design rules a script can check (DESIGN.md, AGENTS.md section 0).
+  design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Looks and wording (DESIGN.md)
+        run: node scripts/design-lint.mjs
+      - name: Values come from the design system
+        run: scripts/ds-lint.sh
+      - name: Components have a design-system equivalent
+        run: scripts/ds-coverage.sh
+
   # Replays every Prisma migration from empty, checks the schema matches them,
   # loads the reference data and the dev fixtures, then runs the web app's
   # integration tests against that database.

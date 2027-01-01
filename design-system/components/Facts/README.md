@@ -1,6 +1,6 @@
 Small read-only facts about the subject, each a label over a value: time, method, servings, rotation. Two layouts, a grid and a strip, and no surface of its own.
 
-**Built from:** SectionHeader (the label) · Text (the value).
+**Built from:** Text (the label and the value).
 
 New. It takes the facts and the rotation badge out of the old DetailHeader, where a duration and a method read as a line of metadata and Staple as a green capsule. Here every fact has the same weight and the same treatment.
 
@@ -17,7 +17,7 @@ New. It takes the facts and the rotation badge out of the old DetailHeader, wher
 | `strip` | one row, items split by `line` hairlines, scrolls sideways and bleeds off the right edge like PhotoStrip | the facts sit inline, close to something else, and the first two or three are what matter |
 
 ## Rules
-- **Label** is a SectionHeader (uppercase, `as: 'span'`): TIME, METHOD, SERVES, ROTATION. **Value** is `sans-md` in `text-primary`.
+- **Label** is `sans-sm` in `text-tertiary`, sentence case: Time, Method, Serves, Rotation. **Value** is `sans-md` in `text-primary`.
 - **No other colours.** A value is never `primary-text`, a role colour or a reaction colour: Staple is the same ink as 4 servings. A fact that needs colour to be read is a Badge, not a fact.
 - **No icons, no capsules.** A fact is read, not tapped, with one exception: an item may carry `onSelect` (the recipe's Cuisine opens that cuisine's recipes). It keeps its look and gets no pressed state or chevron; only the cuisine does this today.
 - **No surface.** Facts draws no Card. Where a surface is wanted, the screen places Facts inside a Card (the recipe screen does, `Card md`). The component never decides that.
@@ -41,4 +41,4 @@ h(N.Card, null, h(N.Facts, { items: [{ label: 'Time', value: '15–30 min' }, { 
 
 h(N.Facts, { layout: 'strip', items: [{ label: 'Time', value: '45–60 min' }, { label: 'Serves', value: '6' }] })
 ```
-Markup: `dl.nn-facts[data-layout]` > `.nn-facts__item` > `dt` (`.nn-section-header`), `dd` (`.nn-text`).
+Markup: `dl.nn-facts[data-layout]` > `.nn-facts__item` > `dt` (`.nn-text`), `dd` (`.nn-text`).

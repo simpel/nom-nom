@@ -13,13 +13,14 @@ export const modelHref = {
 export { requireAdmin }
 
 export function ModelPage({
-  eyebrow,
+  context,
   title,
   subtitle,
   back = { href: modelHref.overview, label: 'Rating model' },
   children,
 }: {
-  eyebrow: string
+  /** What kind of thing this is, or where it belongs. Sits under the title. */
+  context?: string
   title: string
   subtitle?: React.ReactNode
   back?: { href: string; label: string } | null
@@ -30,8 +31,8 @@ export function ModelPage({
       <div className="mx-auto flex max-w-7xl flex-col gap-8">
         <header className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">{eyebrow}</div>
             <h1 className="text-3xl font-bold">{title}</h1>
+            {context && <p className="mt-1 text-sm text-gray-700">{context}</p>}
             {subtitle && <p className="mt-1 text-gray-500">{subtitle}</p>}
           </div>
           {back && (
@@ -48,7 +49,7 @@ export function ModelPage({
 
 export function Panel({ title, trailing, children }: { title: string; trailing?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border bg-white p-6 shadow-sm">
+    <section className="rounded-xl border bg-white p-6">
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h2 className="text-lg font-semibold">{title}</h2>
         {trailing && <span className="text-sm text-gray-500">{trailing}</span>}
@@ -58,21 +59,20 @@ export function Panel({ title, trailing, children }: { title: string; trailing?:
   )
 }
 
-export function Chip({ href, children, tone = 'gray' }: { href?: string; children: React.ReactNode; tone?: 'gray' | 'indigo' | 'emerald' | 'amber' }) {
+export function Chip({ href, children, tone = 'gray' }: { href?: string; children: React.ReactNode; tone?: 'gray' | 'amber' }) {
   const tones = {
     gray: 'bg-gray-100 text-gray-700',
-    indigo: 'bg-indigo-50 text-indigo-700',
-    emerald: 'bg-emerald-50 text-emerald-700',
     amber: 'bg-amber-50 text-amber-800',
   }
-  const cls = `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`
+  const cls = `inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`
   return href ? <Link href={href} className={`${cls} hover:underline`}>{children}</Link> : <span className={cls}>{children}</span>
 }
 
 export function TagChip({ tag }: { tag: RatingTag }) {
   return (
-    <Chip href={modelHref.tag(tag.id)} tone={!tag.scored ? 'gray' : tag.is_positive ? 'emerald' : 'amber'}>
+    <Chip href={modelHref.tag(tag.id)} tone={tag.scored && !tag.is_positive ? 'amber' : 'gray'}>
       {tag.label}
+      {tag.scored && !tag.is_positive && <span className="sr-only"> (problem)</span>}
     </Chip>
   )
 }

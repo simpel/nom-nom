@@ -32,7 +32,6 @@ struct ScoreCard: View {
     var layout: ScoreCardLayout
     var variant: CardVariant?
     var title: String?
-    var systemImage: String?
     var delta: Int?
     var deltaText: String?
     var deltaReference: String?
@@ -49,7 +48,6 @@ struct ScoreCard: View {
         layout: ScoreCardLayout = .hero,
         variant: CardVariant? = nil,
         title: String? = nil,
-        systemImage: String? = nil,
         delta: Int? = nil,
         deltaText: String? = nil,
         deltaReference: String? = nil,
@@ -64,7 +62,6 @@ struct ScoreCard: View {
         self.layout = layout
         self.variant = variant
         self.title = title
-        self.systemImage = systemImage
         self.delta = delta
         self.deltaText = deltaText
         self.deltaReference = deltaReference
@@ -91,7 +88,7 @@ struct ScoreCard: View {
             action: isLoading ? nil : action
         ) {
             if let title {
-                SectionHeader(title: title, systemImage: systemImage, variant: isFeatured ? .primary : nil)
+                SectionHeader(title: title, variant: isFeatured ? .primary : nil)
             }
 
             scoreRow
@@ -190,7 +187,7 @@ private struct ScoreCardGallery: View {
                 ScoreCard(score: 0.82, layout: .compact, title: "Household score", delta: 6, count: "12 meals")
                 ScoreCard(
                     score: 0.64, verdict: "Balanced", layout: .compact, variant: .primary,
-                    title: "Health score", systemImage: "leaf",
+                    title: "Health score",
                     caption: "Plenty of veg and fibre; on the salty side.", action: {}
                 )
                 ScoreCard(score: nil, layout: .compact, title: "Average rating", count: "0 meals")

@@ -37,16 +37,16 @@ export default function PartyDetailClient({ party }: { party: any }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-lg shadow-sm border">
+      <div className="flex justify-between items-center bg-white p-6 rounded-lg border">
         <div>
           <h1 className="text-3xl font-bold">{party.name}</h1>
-          <p className="text-gray-500 mt-1">Users: {party.userCount} | Public: {party.is_public ? 'Yes' : 'No'}</p>
+          <p className="text-gray-500 mt-1">{party.userCount} members, {party.is_public ? 'public' : 'private'}</p>
           {insightNeedsRefresh ? (
-            <span className="inline-flex w-fit items-center rounded-full bg-amber-100 text-amber-700 px-2 py-0.5 mt-2 text-xs font-medium">
-              Insights needs refresh — data changed since last run
+            <span className="text-amber-700 mt-2 text-xs font-medium">
+              Insights are out of date: data changed since the last run
             </span>
           ) : (
-            <span className="inline-flex w-fit items-center rounded-full bg-green-100 text-green-700 px-2 py-0.5 mt-2 text-xs font-medium">
+            <span className="text-gray-600 mt-2 text-xs font-medium">
               Insights up to date
             </span>
           )}
@@ -69,21 +69,21 @@ export default function PartyDetailClient({ party }: { party: any }) {
 
       {/* Advanced Data-Driven Metrics */}
       {advancedMetrics && (
-        <div className="bg-white p-6 rounded-lg shadow-sm border space-y-6">
+        <div className="bg-white p-6 rounded-lg border space-y-6">
           <h2 className="text-2xl font-semibold border-b pb-4">Data-Driven Metrics</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Hit Rate & Health */}
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-800">Rotation & Health</h3>
-              <div className="bg-gray-50 p-4 rounded-md border flex justify-between items-center">
+              <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm text-gray-500 uppercase tracking-wide font-semibold">Hit Rate</p>
+                  <p className="text-sm text-gray-500 font-semibold">Hit Rate</p>
                   <p className="text-2xl font-bold text-gray-800">{advancedMetrics.rotation.hitRate}%</p>
                   <p className="text-xs text-gray-400">{advancedMetrics.rotation.staples} staples found</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-gray-500 uppercase tracking-wide font-semibold">Avg Health</p>
+                  <p className="text-sm text-gray-500 font-semibold">Avg Health</p>
                   <p className="text-2xl font-bold text-gray-800">{advancedMetrics.health.avg || '--'}/100</p>
                   <p className="text-xs text-gray-400">{advancedMetrics.health.indulgent} indulgent meals</p>
                 </div>
@@ -93,7 +93,7 @@ export default function PartyDetailClient({ party }: { party: any }) {
             {/* Effort vs Reward */}
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-800">Is it worth the effort?</h3>
-              <div className="bg-gray-50 p-4 rounded-md border space-y-2">
+              <div className="space-y-2">
                 {advancedMetrics.effort.length === 0 ? (
                   <p className="text-sm text-gray-500">Not enough data.</p>
                 ) : (
@@ -102,7 +102,7 @@ export default function PartyDetailClient({ party }: { party: any }) {
                       <span className="font-medium text-gray-700">{e.label}</span>
                       <div className="flex items-center gap-2">
                         <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-                          <div className="h-full bg-blue-500" style={{ width: `${e.avg}%` }} />
+                          <div className="h-full bg-gray-700" style={{ width: `${e.avg}%` }} />
                         </div>
                         <span className="font-bold w-10 text-right">{e.avg}%</span>
                       </div>
@@ -115,7 +115,7 @@ export default function PartyDetailClient({ party }: { party: any }) {
             {/* Taste Match: how well each member's ratings track the recipe consensus, and whether their ratings trend up or down */}
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-800">Taste Match</h3>
-              <div className="bg-gray-50 p-4 rounded-md border space-y-3">
+              <div className="space-y-3">
                 {advancedMetrics.tasteStats.length === 0 ? (
                   <p className="text-sm text-gray-500">Not enough rated meals to calculate matches.</p>
                 ) : (
@@ -126,17 +126,13 @@ export default function PartyDetailClient({ party }: { party: any }) {
                         <div className="flex items-center gap-2">
                           {s.trend && (
                             <span
-                              className={`text-xs font-semibold px-1.5 py-0.5 rounded ${
-                                s.trend === 'up' ? 'text-green-700 bg-green-100' :
-                                s.trend === 'down' ? 'text-red-700 bg-red-100' :
-                                'text-gray-500 bg-gray-200'
-                              }`}
+                              className="text-xs text-gray-600"
                               title={`Their own average rating is trending ${s.trend}`}
                             >
-                              {s.trend === 'up' ? '↑' : s.trend === 'down' ? '↓' : '→'}
+                              {s.trend === 'up' ? 'Rising' : s.trend === 'down' ? 'Falling' : 'Steady'}
                             </span>
                           )}
-                          <span className="text-sm font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">{s.score}% Match</span>
+                          <span className="text-sm font-bold">{s.score}% match</span>
                         </div>
                       </div>
                       {s.explanation && (
@@ -151,26 +147,21 @@ export default function PartyDetailClient({ party }: { party: any }) {
             {/* Ingredient Flavor Profile, grouped by category */}
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-800">Flavor Profile</h3>
-              <div className="bg-gray-50 p-4 rounded-md border space-y-4">
+              <div className="space-y-4">
                 {advancedMetrics.ingredientsByCategory.length === 0 && (
                   <span className="text-xs text-gray-400">N/A</span>
                 )}
                 {advancedMetrics.ingredientsByCategory.map((group: any) => (
                   <div key={group.category}>
-                    <p className="text-xs font-semibold text-gray-500 uppercase mb-1">{group.label}</p>
+                    <p className="text-xs font-semibold text-gray-500 mb-1">{group.label}</p>
                     <div className="flex flex-wrap gap-1">
                       {group.entries.map((entry: any) => (
                         <span
                           key={entry.canonical_ingredient_id}
-                          className={`text-xs px-2 py-1 rounded ${
-                            entry.sentiment === 'loved' ? 'bg-green-100 text-green-800' :
-                            entry.sentiment === 'polarizing' ? 'bg-orange-100 text-orange-800' :
-                            entry.sentiment === 'disliked' ? 'bg-red-100 text-red-800' :
-                            'bg-gray-200 text-gray-700'
-                          }`}
+                          className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700"
                           title={`${entry.sample_size} ratings`}
                         >
-                          {entry.canonical_name} ({entry.loved_pct}%)
+                          {entry.canonical_name} ({entry.loved_pct}%{entry.sentiment === 'disliked' || entry.sentiment === 'polarizing' ? `, ${entry.sentiment}` : ''})
                         </span>
                       ))}
                     </div>
@@ -183,7 +174,7 @@ export default function PartyDetailClient({ party }: { party: any }) {
       )}
 
       {/* Recipe Suggestions */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+      <div className="bg-white p-6 rounded-lg border space-y-4">
         <h2 className="text-xl font-semibold">Top 5 Recipe Suggestions</h2>
         {recipeSuggestions.length === 0 ? (
           <p className="text-sm text-gray-500">
@@ -193,7 +184,7 @@ export default function PartyDetailClient({ party }: { party: any }) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             {recipeSuggestions.map((recipe: any) => (
               <Link key={recipe.id} href={`/admin/recipes/${recipe.id}`} className="block">
-                <div className="border p-4 rounded-md hover:bg-gray-50 transition-colors h-full">
+                <div className="py-2 rounded-md hover:underline h-full">
                   <p className="font-semibold">{recipe.name}</p>
                   {recipe.cuisine && <p className="text-sm text-gray-500">{recipe.cuisine}</p>}
                   <div className="flex items-center gap-2 mt-2 text-xs text-gray-400">
@@ -201,10 +192,10 @@ export default function PartyDetailClient({ party }: { party: any }) {
                       <span>{effortLabels[recipe.effort] ?? recipe.effort}</span>
                     )}
                     {recipe.health_score !== null && recipe.health_score !== undefined && (
-                      <span>· {recipe.health_score}/100 health</span>
+                      <span>{recipe.health_score}/100 health</span>
                     )}
                   </div>
-                  <span className="inline-flex items-center rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 mt-2 text-xs font-medium">
+                  <span className="block text-gray-600 mt-2 text-xs font-medium">
                     {Math.round(recipe.similarity * 100)}% match
                   </span>
                 </div>
@@ -216,20 +207,20 @@ export default function PartyDetailClient({ party }: { party: any }) {
 
       {/* AI Generated Insights Section (Existing) */}
       {!insight ? (
-        <div className="bg-white p-8 rounded-lg shadow-sm border text-center text-gray-500">
+        <div className="bg-white p-8 rounded-lg border text-center text-gray-500">
           No AI insights generated yet. Click Generate Insights to start.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+          <div className="bg-white p-6 rounded-lg border space-y-4">
             <h2 className="text-xl font-semibold">AI Generated Summary</h2>
-            <p className="text-gray-800 italic text-lg">{insight.summary_sentence}</p>
+            <p className="text-gray-800 text-lg">{insight.summary_sentence}</p>
             {insight.health_analysis && (
               <div className="pt-4 border-t">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-medium text-gray-700">Health Analysis</h3>
                   {typeof insight.health_analysis === 'object' && insight.health_analysis.score !== undefined && (
-                    <span className={`text-sm font-bold px-2 py-0.5 rounded-full ${insight.health_analysis.score >= 80 ? 'bg-green-100 text-green-700' : insight.health_analysis.score >= 50 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
+                    <span className="text-sm font-bold">
                       {insight.health_analysis.score}/100
                     </span>
                   )}
@@ -250,12 +241,12 @@ export default function PartyDetailClient({ party }: { party: any }) {
             )}
           </div>
 
-          <div className="bg-white p-6 rounded-lg shadow-sm border space-y-6">
+          <div className="bg-white p-6 rounded-lg border space-y-6">
             <div>
               <h3 className="font-semibold text-gray-800 mb-3">AI Top Ingredients</h3>
               <div className="flex flex-wrap gap-2">
                 {(insight.top_ingredients || []).map((ing: string, i: number) => (
-                  <span key={i} className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">
+                  <span key={i} className="bg-gray-100 text-gray-700 px-3 py-1 rounded-md text-sm">
                     {ing}
                   </span>
                 ))}
@@ -268,7 +259,7 @@ export default function PartyDetailClient({ party }: { party: any }) {
               <h3 className="font-semibold text-gray-800 mb-3">AI Ways of Cooking</h3>
               <div className="flex flex-wrap gap-2">
                 {(insight.ways_of_cooking || []).map((method: string, i: number) => (
-                  <span key={i} className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-sm">
+                  <span key={i} className="bg-gray-100 text-gray-700 px-3 py-1 rounded-md text-sm">
                     {method}
                   </span>
                 ))}
@@ -282,7 +273,7 @@ export default function PartyDetailClient({ party }: { party: any }) {
       )}
 
       {chartData && chartData.length > 0 && (
-        <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+        <div className="bg-white p-6 rounded-lg border space-y-4">
           <h2 className="text-xl font-semibold">Meal Score Over Time</h2>
           <div className="h-[300px] w-full">
             <ChartContainer config={chartConfig} className="h-full w-full">
@@ -312,12 +303,12 @@ export default function PartyDetailClient({ party }: { party: any }) {
       )}
 
       {party.meals && party.meals.length > 0 && (
-        <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+        <div className="bg-white p-6 rounded-lg border space-y-4">
           <h2 className="text-xl font-semibold">Meals</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {party.meals.map((meal: any) => (
               <Link key={meal.id} href={`/admin/meals/${meal.id}`} className="block">
-                <div className="border p-4 rounded-md hover:bg-gray-50 transition-colors">
+                <div className="py-2 rounded-md hover:underline">
                   <p className="font-semibold">{meal.recipes?.name}</p>
                   <p className="text-sm text-gray-500">
                     {new Date(meal.eaten_on).toLocaleDateString('en-US')}

@@ -10,6 +10,7 @@ struct PhotoScrim: View {
     private static let clearStop = 0.32 // ds-lint:allow README "Imagery": "clear at 32% from the top"
 
     var body: some View {
+        // design-lint:allow keeps white text readable on a photo
         LinearGradient(
             stops: [
                 .init(color: .clear, location: 0),

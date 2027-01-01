@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One screen of the rate flow, one purpose: a ScreenHeader asking the question (the
-/// recipe as eyebrow) over its control. "Next" sits top-right; single-choice questions
+/// recipe under it) over its control. "Next" sits top-right; single-choice questions
 /// also move on by themselves a beat after a pick. Optional questions get "Skip"
 /// pinned to the bottom, which clears that answer and moves on. RateMealSheet adds the
 /// toolbar: the first question is the sheet's root (`.sheetNextToolbar`, close), pushed
@@ -9,12 +9,12 @@ import SwiftUI
 struct RateStepView: View {
     let question: RateQuestion
     @Binding var answers: RatingAnswers
-    let eyebrow: String
+    let recipeName: String
     let onNext: () -> Void
 
     var body: some View {
         SheetBody {
-            ScreenHeader(question.title, eyebrow: eyebrow, summary: question.summary)
+            ScreenHeader(question.title, context: recipeName, summary: question.summary)
             RateQuestionBody(question: question, answers: $answers,
                              onPick: question.advancesOnPick ? advanceAfterPick : nil)
         }

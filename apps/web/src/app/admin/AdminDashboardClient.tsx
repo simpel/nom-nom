@@ -58,7 +58,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Par
     !p.insightUpdatedAt || new Date(p.updated_at) > new Date(p.insightUpdatedAt)
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border p-6">
+    <div className="bg-white rounded-xl border p-6">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl font-bold">Party Insights</h2>
         <div className="flex gap-2">
@@ -105,7 +105,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Par
                   {p.insightSummary ? (
                     <span className="text-sm text-gray-700">{p.insightSummary}</span>
                   ) : (
-                    <span className="text-sm text-gray-400 italic">No insights yet</span>
+                    <span className="text-sm text-gray-500">No insights yet</span>
                   )}
                 </td>
                 <td className="p-4">
@@ -117,11 +117,11 @@ export default function AdminDashboardClient({ initialData }: { initialData: Par
                       Insight: {p.insightUpdatedAt ? new Date(p.insightUpdatedAt).toLocaleDateString() : 'Never'}
                     </span>
                     {needsRefresh(p) ? (
-                      <span className="inline-flex w-fit items-center rounded-full bg-amber-100 text-amber-700 px-2 py-0.5 font-medium">
+                      <span className="text-amber-700 font-medium">
                         Needs refresh
                       </span>
                     ) : (
-                      <span className="inline-flex w-fit items-center rounded-full bg-green-100 text-green-700 px-2 py-0.5 font-medium">
+                      <span className="text-gray-600 font-medium">
                         Up to date
                       </span>
                     )}

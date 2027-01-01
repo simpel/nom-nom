@@ -66,6 +66,7 @@ private struct ScreenHeaderAvatarEditBadge: View {
             .foregroundStyle(DS.Color.textPrimary)
             .frame(width: Self.diameter, height: Self.diameter)
             .background(DS.Color.panel, in: Circle())
+            // design-lint:allow floats over the avatar
             .dsShadow(.md)
             .accessibilityHidden(true)
     }

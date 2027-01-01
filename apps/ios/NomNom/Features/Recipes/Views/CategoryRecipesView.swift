@@ -168,7 +168,6 @@ struct CategoryRecipesView: View {
     private var header: some View {
         ScreenHeader(
             displayName,
-            eyebrow: "Recipes",
             avatar: Avatar(category: currentCategoryItem, size: .xl, decorative: true),
             // An empty category's EmptyState already carries "Add recipe".
             actions: rawRecipes.isEmpty ? [] : [ScreenHeaderAction(title: "Add recipe") { showingCreateSheet = true }]

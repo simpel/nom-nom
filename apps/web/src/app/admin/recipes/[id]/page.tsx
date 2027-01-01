@@ -28,7 +28,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
-      <div className="flex justify-between items-center bg-white p-6 rounded-lg shadow-sm border">
+      <div className="flex justify-between items-center bg-white p-6 rounded-lg border">
         <div>
           <h1 className="text-3xl font-bold">{recipe.name}</h1>
           <p className="text-gray-500 mt-1">
@@ -45,13 +45,13 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+      <div className="bg-white p-6 rounded-lg border space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">Health Score</h2>
           {recipe.health_score != null && (
             <div className="flex items-center gap-2">
               <span className="text-2xl font-bold">{recipe.health_score}<span className="text-sm font-normal text-gray-400">/100</span></span>
-              <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-50 text-green-800 border border-green-100">
+              <span className="text-sm text-gray-600">
                 {recipe.health_verdict || 'N/A'}
               </span>
             </div>
@@ -59,7 +59,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
         </div>
 
         {recipe.health_score == null ? (
-          <p className="text-sm text-gray-400 italic">No health score generated yet.</p>
+          <p className="text-sm text-gray-500">No health score generated yet.</p>
         ) : (
           <div className="space-y-4 text-sm">
             {recipe.health_rationale && (
@@ -69,25 +69,25 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
             {healthBreakdown?.macros && (
               <div className="grid grid-cols-4 gap-3">
                 {healthBreakdown.macros.calories != null && (
-                  <div className="p-3 bg-gray-50 rounded border text-center">
+                  <div>
                     <p className="text-lg font-semibold">{healthBreakdown.macros.calories}</p>
                     <p className="text-xs text-gray-500">Calories</p>
                   </div>
                 )}
                 {healthBreakdown.macros.protein_g != null && (
-                  <div className="p-3 bg-gray-50 rounded border text-center">
+                  <div>
                     <p className="text-lg font-semibold">{healthBreakdown.macros.protein_g}g</p>
                     <p className="text-xs text-gray-500">Protein</p>
                   </div>
                 )}
                 {healthBreakdown.macros.carbs_g != null && (
-                  <div className="p-3 bg-gray-50 rounded border text-center">
+                  <div>
                     <p className="text-lg font-semibold">{healthBreakdown.macros.carbs_g}g</p>
                     <p className="text-xs text-gray-500">Carbs</p>
                   </div>
                 )}
                 {healthBreakdown.macros.fat_g != null && (
-                  <div className="p-3 bg-gray-50 rounded border text-center">
+                  <div>
                     <p className="text-lg font-semibold">{healthBreakdown.macros.fat_g}g</p>
                     <p className="text-xs text-gray-500">Fat</p>
                   </div>
@@ -124,7 +124,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+        <div className="bg-white p-6 rounded-lg border space-y-4">
           <h2 className="text-xl font-semibold">Details</h2>
           <div className="text-sm space-y-2">
             <p><span className="font-medium">Effort:</span> {recipe.effort}</p>
@@ -132,7 +132,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+        <div className="bg-white p-6 rounded-lg border space-y-4">
           <h2 className="text-xl font-semibold">Ingredients</h2>
           {flattenIngredients(recipe.ingredient_groups).length > 0 ? (
             <div className="space-y-3">
@@ -150,7 +150,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 italic">No ingredients saved.</p>
+            <p className="text-sm text-gray-500">No ingredients saved.</p>
           )}
 
           <h2 className="text-xl font-semibold pt-2">Instructions</h2>
@@ -161,7 +161,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-gray-400 italic">No instructions saved.</p>
+            <p className="text-sm text-gray-500">No instructions saved.</p>
           )}
         </div>
       </div>

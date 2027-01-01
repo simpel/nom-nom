@@ -9,10 +9,10 @@ private struct ListRowGallery: View {
             ScrollView {
                 VStack(spacing: DS.Spacing.block) {
                     Card(layout: .list) {
-                        ListRow("Spaghetti carbonara", meta: "Household \u{00B7} 30 min",
+                        ListRow("Spaghetti carbonara", meta: "Household, 30 min",
                                 leading: .photo(store.meals.first.map { .meal($0) } ?? .none(cuisine: "italian")),
                                 trailing: .score(0.82), action: {})
-                        ListRow("Tacos al pastor", meta: "Mexican \u{00B7} 4\u{00D7} cooked",
+                        ListRow("Tacos al pastor", meta: "Mexican, 4\u{00D7} cooked",
                                 leading: .rank(1), trailing: .score(0.91), action: {})
                         ListRow("Anna", meta: "Host", leading: .avatar(Avatar(name: "Anna Berg", size: .sm)),
                                 trailing: .badge(.verdict(score: 0.7, size: .sm)))

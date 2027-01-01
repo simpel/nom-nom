@@ -36,7 +36,6 @@ export default async function RatingModelPage() {
 
   return (
     <ModelPage
-      eyebrow="Ratings"
       title="Rating model"
       subtitle="Recipe kinds and cooking methods carry traits; traits decide which “what stood out” tags a meal offers. Click any box."
       back={null}
@@ -56,7 +55,7 @@ export default async function RatingModelPage() {
                     <div className="text-xs text-gray-500">{t.description}</div>
                   </div>
                   <div className="whitespace-nowrap text-sm text-gray-500">
-                    {t.id === ANY_TRAIT.id || t.id === COOKED_TRAIT.id ? 'all' : termCount} terms · {tagCount} tags
+                    {t.id === ANY_TRAIT.id || t.id === COOKED_TRAIT.id ? 'all' : termCount} terms, {tagCount} tags
                   </div>
                 </li>
               )
@@ -81,7 +80,7 @@ export default async function RatingModelPage() {
       <Panel title="Tags" trailing={`${tags.length}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wider text-gray-500">
+            <thead className="text-xs text-gray-500">
               <tr><th className="py-2">Tag</th><th>Kind</th><th>Trait</th><th>Group</th><th>Verdicts</th><th className="text-right">Used</th></tr>
             </thead>
             <tbody className="divide-y">
@@ -89,7 +88,7 @@ export default async function RatingModelPage() {
                 <tr key={t.id}>
                   <td className="py-2"><TagChip tag={t} /></td>
                   <td className="text-gray-600">{!t.scored ? 'Reason' : t.is_positive ? 'Good' : 'Problem'}</td>
-                  <td><Chip tone="indigo" href={modelHref.trait(tagTraitId(t))}>{tagTraitId(t)}</Chip></td>
+                  <td><Chip href={modelHref.trait(tagTraitId(t))}>{tagTraitId(t)}</Chip></td>
                   <td className="text-gray-600">{t.tag_group}</td>
                   <td><VerdictList verdicts={t.verdicts} /></td>
                   <td className="text-right tabular-nums text-gray-600">{tagUsage.get(t.id) ?? 0}</td>
@@ -110,7 +109,7 @@ export default async function RatingModelPage() {
                   <li key={t.id} className="flex items-center justify-between gap-2 py-1.5">
                     <Link href={modelHref.term(t.id)} className="hover:underline">{t.name}</Link>
                     <span className="flex flex-wrap justify-end gap-1">
-                      {t.rating_traits.map(tr => <Chip key={tr} tone="indigo">{tr}</Chip>)}
+                      {t.rating_traits.map(tr => <Chip key={tr}>{tr}</Chip>)}
                       <span className="tabular-nums text-gray-500">{recipeCounts.get(t.id) ?? 0}</span>
                     </span>
                   </li>

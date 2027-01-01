@@ -6,7 +6,6 @@ export function Hero({ cards }: { cards: PileCard[] }) {
   return (
     <section className="lp-hero" aria-labelledby="lp-hero-title">
       <div className="lp-hero-copy">
-        <span className="lp-eyebrow">Dinner diary for any group</span>
         <h1 id="lp-hero-title" className="lp-display">
           What you cooked, and did everyone eat it?
         </h1>

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// A pressable Card `sm` linking a meal to its recipe (components/RecipeLinkCard/README.md):
 /// a PhotoCard `xs` thumbnail (`portrait` 60 × 80 by default, from PhotoCard's `format`
-/// axis), a "RECIPE" SectionHeader, the name in `serif-sm`, a `sans-sm` tertiary meta
-/// line joined with " · ", and Card's chevron. The whole card is one button; padding
+/// axis), the name in `serif-sm`, a `sans-sm` tertiary meta
+/// line joined with commas, and Card's chevron. The whole card is one button; padding
 /// `s4` (Card `sm`), gap `s3_5`.
 struct RecipeLinkCard: View {
     let name: String
@@ -12,7 +12,6 @@ struct RecipeLinkCard: View {
     var format: PhotoCardFormat
     /// Parts of the meta line (time range, method, recipe kind); empty parts are dropped.
     var meta: [String]
-    var eyebrow: String
     let action: () -> Void
 
     init(
@@ -20,14 +19,12 @@ struct RecipeLinkCard: View {
         photo: PhotoCardSource,
         format: PhotoCardFormat = .portrait,
         meta: [String] = [],
-        eyebrow: String = "Recipe",
         action: @escaping () -> Void
     ) {
         self.name = name
         self.photo = photo
         self.format = format
         self.meta = meta
-        self.eyebrow = eyebrow
         self.action = action
     }
 
@@ -37,7 +34,7 @@ struct RecipeLinkCard: View {
 
     private var metaLine: String? {
         let parts = meta.filter { !$0.isEmpty }
-        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
     var body: some View {
@@ -46,7 +43,6 @@ struct RecipeLinkCard: View {
                 PhotoCard(photo, size: .xs, format: format)
                 // bundle.css `.nn-recipe-link__body { gap: var(--spacing-1) }`.
                 VStack(alignment: .leading, spacing: DS.Spacing.s1) {
-                    SectionHeader(title: eyebrow)
                     Text(name)
                         .textStyle(.serifSm)
                         .lineLimit(2)
@@ -60,7 +56,7 @@ struct RecipeLinkCard: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([eyebrow, name, metaLine].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(["Recipe", name, metaLine].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
     }
 }

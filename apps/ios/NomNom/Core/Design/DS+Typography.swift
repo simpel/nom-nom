@@ -68,9 +68,6 @@ extension DS {
         /// `tracking-tight` in points at this size. Opt-in; no step applies it itself.
         var trackingTight: CGFloat { DSTokens.Tracking.tight * size }
 
-        /// `tracking-widest` in points: uppercase overlines and section headers.
-        var trackingWidest: CGFloat { DSTokens.Tracking.widest * size }
-
         /// The style's font at the regular weight.
         var font: Font { font(weight: nil, italic: false) }
 

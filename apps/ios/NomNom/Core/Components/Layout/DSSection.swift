@@ -16,8 +16,6 @@ struct DSSection<Content: View>: View {
     let title: String
     var trailing: String?
     var trailingTone: SectionHeaderTrailingTone
-    var systemImage: String?
-    var uppercase: Bool
     /// Header-to-content gap; `spacing-2` (`.nn-section__head`) unless a block sets
     /// its own (SegmentedBar: bundle.css `.nn-segbar-section { gap: spacing-3 }`).
     var spacing: CGFloat
@@ -31,8 +29,6 @@ struct DSSection<Content: View>: View {
         _ title: String,
         trailing: String? = nil,
         trailingTone: SectionHeaderTrailingTone = .secondary,
-        systemImage: String? = nil,
-        uppercase: Bool = true,
         spacing: CGFloat = DS.Spacing.s2,
         action: SectionAction? = nil,
         @ViewBuilder content: () -> Content
@@ -40,8 +36,6 @@ struct DSSection<Content: View>: View {
         self.title = title
         self.trailing = trailing
         self.trailingTone = trailingTone
-        self.systemImage = systemImage
-        self.uppercase = uppercase
         self.spacing = spacing
         self.action = action
         self.content = content()
@@ -54,8 +48,6 @@ struct DSSection<Content: View>: View {
                 title: title,
                 trailing: trailing,
                 trailingTone: trailingTone,
-                systemImage: systemImage,
-                uppercase: uppercase,
                 action: action
             )
             // With an action the button's right edge sits on the card's right edge.

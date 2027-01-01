@@ -1,16 +1,16 @@
 import SwiftUI
 
 /// A grid or shelf tile for a recipe (components/RecipeCard/README.md): a square
-/// PhotoCard `md` with the verdict Badge and the favourite heart, an uppercase category
-/// SectionHeader ("by Name" trailing when the owner isn't the viewer) and a two-line
-/// `sans-sm` semibold title, the label block a fixed `s14` so rows align.
+/// PhotoCard `md` with the verdict Badge and the favourite heart, a two-line
+/// `sans-sm` semibold title and one `sans-xs` tertiary line under it ("Italian, by Anna"; the
+/// name only when the owner isn't the viewer), the block a fixed `s14` so rows align.
 ///
 /// `s48` wide on its own; a fixed or grid-column width wins at the same 1:1 ratio.
 /// The heart toggles the favourite (outlined until it is one). Long-press: add/remove
 /// favourite, delete (owner only).
 struct RecipeCard<Footer: View>: View {
     let recipe: Recipe
-    /// Overrides the eyebrow (otherwise cuisine → recipe kind → method → "Recipe").
+    /// Overrides the category (otherwise cuisine → recipe kind → method → "Recipe").
     var category: String?
     /// Normalised 0–1 score for the verdict Badge; defaults to the recipe's average.
     var score: Double?
@@ -38,7 +38,7 @@ struct RecipeCard<Footer: View>: View {
         self.init(recipe: recipe, category: category, score: score) { EmptyView() }
     }
 
-    private var eyebrow: String {
+    private var categoryName: String {
         if let category, !category.isEmpty { return category }
         if let cuisine = Cuisine.formatDisplayName(recipe.cuisine) { return cuisine }
         if let kind = store.recipeKind(for: recipe) { return kind.name }
@@ -81,11 +81,12 @@ struct RecipeCard<Footer: View>: View {
             )
 
             VStack(alignment: .leading, spacing: DS.Spacing.s0_5) {
-                SectionHeader(title: eyebrow, trailing: creatorLine)
                 Text(recipe.name)
                     .textStyle(.sansSm, weight: .semibold)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
+                Text([categoryName, creatorLine].compactMap { $0 }.joined(separator: ", "))
+                    .textStyle(.sansXs, tone: .tertiary, lines: 1)
             }
             // Fixed `s14` so rows align; `minHeight` so two lines at large type never overlap the footer.
             .frame(minHeight: DS.Spacing.s14, alignment: .topLeading)

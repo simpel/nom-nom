@@ -125,7 +125,7 @@ struct OnboardingView: View {
                 .disabled(firstName.trimmedName.isEmpty || lastName.trimmedName.isEmpty)
         case .notifications:
             if steps.last == .notifications {
-                AppButton("Get cooking", size: .lg, fullWidth: true, isLoading: isSaving) { finish(landing: nil) }
+                AppButton("Start using Nom Nom", size: .lg, fullWidth: true, isLoading: isSaving) { finish(landing: nil) }
             } else {
                 AppButton("Continue", size: .lg, fullWidth: true) { advance() }
             }
@@ -140,11 +140,11 @@ struct OnboardingView: View {
     private var partyButton: some View {
         switch partyChoice {
         case .create:
-            AppButton("Get cooking", size: .lg, fullWidth: true, isLoading: isSaving) { finish(landing: nil) }
+            AppButton("Start using Nom Nom", size: .lg, fullWidth: true, isLoading: isSaving) { finish(landing: nil) }
                 .disabled(partyName.trimmedName.isEmpty)
         case .invites:
             let many = joinedPartyIDs.count > 1
-            AppButton(many ? "Continue" : "Get cooking", size: .lg, fullWidth: true, isLoading: isSaving) {
+            AppButton(many ? "Continue" : "Start using Nom Nom", size: .lg, fullWidth: true, isLoading: isSaving) {
                 if many { advance() } else { finish(landing: joinedPartyIDs.first) }
             }
             .disabled(joinedPartyIDs.isEmpty || busyInviteID != nil)

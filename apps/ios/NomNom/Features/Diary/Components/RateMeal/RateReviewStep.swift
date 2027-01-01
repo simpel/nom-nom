@@ -5,7 +5,7 @@ import SwiftUI
 /// top-right (`.stepCommitToolbar`).
 struct RateReviewStep: View {
     @Binding var answers: RatingAnswers
-    let eyebrow: String
+    let recipeName: String
 
     @State private var editing: RateQuestion?
 
@@ -13,7 +13,7 @@ struct RateReviewStep: View {
 
     var body: some View {
         SheetBody {
-            ScreenHeader("Your rating", eyebrow: eyebrow, summary: "Tap an answer to change it.")
+            ScreenHeader("Your rating", context: recipeName, summary: "Tap an answer to change it.")
             Card(layout: .list) {
                 ForEach(RateQuestion.allCases) { question in
                     ListRow(
@@ -36,7 +36,7 @@ struct RateReviewStep: View {
         }
         .screenTitle("Rate meal", displayMode: .inline)
         .sheet(item: $editing) { question in
-            RateAnswerSheet(question: question, answers: $answers, eyebrow: eyebrow)
+            RateAnswerSheet(question: question, answers: $answers, recipeName: recipeName)
         }
     }
 }

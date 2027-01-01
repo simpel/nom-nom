@@ -80,7 +80,7 @@ struct MealEditorRecipeSection: View {
         VStack(spacing: DS.Spacing.s4) {
             ScreenHeader(
                 title,
-                eyebrow: Cuisine.formatDisplayName(existingMatchedRecipe?.cuisine),
+                context: Cuisine.formatDisplayName(existingMatchedRecipe?.cuisine),
                 avatar: recipeAvatar,
                 avatarEdit: recipeAvatarEdit
             )

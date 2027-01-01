@@ -56,7 +56,7 @@ struct MealDetailContent: View {
                 MealDetailRatingsSection(meal: meal, onRate: actions.onRate)
 
                 if let note = note {
-                    SectionCard(note.title, uppercase: false, quote: note.text)
+                    SectionCard(note.title, quote: note.text)
                 }
 
                 PhotoStrip(

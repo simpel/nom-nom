@@ -51,7 +51,7 @@ struct RecipePastMealsSection: View {
         let ratings = count == 1 ? "1 rating" : "\(count) ratings"
         return ListRow(
             serving.eatenOn.formatted(date: .abbreviated, time: .omitted),
-            meta: isCurrent ? "This time \u{00B7} \(ratings)" : ratings,
+            meta: isCurrent ? "This time, \(ratings)" : ratings,
             trailing: .score(store.averageScore(forMeal: serving.id)),
             chevron: false,
             action: isCurrent ? nil : { openMeal = serving }

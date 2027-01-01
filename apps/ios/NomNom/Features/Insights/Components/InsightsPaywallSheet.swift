@@ -17,7 +17,7 @@ struct InsightsPaywallSheet: View {
     var body: some View {
         NavigationStack {
             SheetBody {
-                // ScreenHeader README: the paywall is a moment (centred); no eyebrow, the title does the job.
+                // ScreenHeader README: the paywall is a moment (centred); the title does the job.
                 ScreenHeader(
                     "Know what your table loves",
                     summary: "Taste profiles for your group and meal suggestions they will eat.",

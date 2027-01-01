@@ -117,6 +117,7 @@ struct Badge: View {
                         Capsule().fill(reaction.fill.opacity(DS.Opacity.reactionBadge))
                     }
                 }
+                // design-lint:allow elevated floats over a photo
                 .dsShadow(.xs)
         case .soft:
             Capsule().fill(role.soft)

@@ -4,8 +4,8 @@ import SwiftUI
 struct ProFeatureList: View {
     private static let features = [
         "Unlimited meal suggestions",
-        "Detailed group taste insights",
-        "AI-powered flavor profiles",
+        "What your party likes and doesn\u{2019}t",
+        "Each person\u{2019}s taste profile",
         "Priority support",
     ]
 
