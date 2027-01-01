@@ -66,7 +66,7 @@ struct CookModeStepView: View {
         if timer.isRunning, timer.stepIndex == index {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 AppButton(
-                    "\(timer.remainingText(at: context.date)) left \u{00B7} Stop",
+                    "Stop timer, \(timer.remainingText(at: context.date)) left",
                     icon: "clock", variant: .secondary, appearance: .soft
                 ) {
                     timer.stop()

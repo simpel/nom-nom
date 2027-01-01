@@ -17,7 +17,7 @@ extension AuthController {
         // the user, so a failure at the last step leaves those already gone. What
         // is true either way is that the account survived, which is what the
         // person needs to know — and a retry is safe, there is simply less to do.
-        return "Couldn't delete your account — it's still there. Please try again."
+        return "Couldn't delete your account. It's still there, so please try again."
     }
 
     /// The auth server's raw messages are aimed at developers. These are the three a person
@@ -25,7 +25,7 @@ extension AuthController {
     static func describe(_ error: Error) -> String {
         let text = error.localizedDescription.lowercased()
         if text.contains("expired") || text.contains("invalid") {
-            return "That code didn't work. It may have expired — send a new one."
+            return "That code didn't work. It may have expired. Send a new one."
         }
         if text.contains("rate") || text.contains("too many") || text.contains("429") {
             return "Too many attempts. Wait a minute and try again."

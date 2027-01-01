@@ -170,11 +170,9 @@
 .nn-section-header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-2); min-width: 0; }
 /* The label reserves no space of its own. A Section places it with the inset and gap that a section needs. */
 .nn-section__head { padding: 0 var(--spacing-2); margin: 0 0 var(--spacing-2); }
-/* Type comes from Text (sans-xs, tertiary); this adds only the casing, the tracking and the layout. */
+/* Type comes from Text (sans-sm semibold, secondary); this adds only the layout. */
 .nn-section-header__title { margin: 0; display: inline-flex; align-items: center; gap: var(--spacing-1\.5); min-width: 0;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: var(--tracking-widest); text-transform: uppercase; }
-.nn-section-header__title .nn-icon { flex: none; font-size: var(--text-sm); }
-.nn-section-header[data-case="normal"] .nn-section-header__title { letter-spacing: normal; text-transform: none; }
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nn-section-header[data-variant="primary"] .nn-section-header__title { color: var(--primary-text); font-weight: var(--font-weight-semibold); }
 .nn-section-header__trailing { flex: none; }
 /* Lead = the title and its count. The count is a figure beside the label, not a second label. */
@@ -454,7 +452,7 @@
 .nn-stepper__value { min-width: var(--spacing-10); text-align: center; }
 .nn-stepper[data-size="sm"] .nn-stepper__value { min-width: var(--spacing-8); }
 
-/* ---------- ScreenHeader: avatar, eyebrow, serif title, date, one sentence, actions */
+/* ---------- ScreenHeader: avatar, serif title, context, date, one sentence, actions */
 .nn-screen-header { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-2); }
 .nn-screen-header[data-align="center"] { align-items: center; text-align: center; }
 .nn-screen-header > .nn-avatar { margin-bottom: var(--spacing-2); }
@@ -563,12 +561,12 @@
 .nn-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Pro: mark, card, view, gate */
-.nn-pro-mark { display: inline-flex; align-items: center; gap: var(--spacing-1\.5); color: var(--pro-text); font: var(--text-sans-xs); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-widest); text-transform: uppercase; }
-.nn-pro-mark .nn-icon { font-size: var(--spacing-3\.5); }
-.nn-pro-card { display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-5); border-radius: var(--radius-3xl); background: var(--pro-soft); box-shadow: var(--shadow-lg); color: var(--text-primary); }
+.nn-pro-mark { display: inline-flex; align-items: center; gap: var(--spacing-1\.5); color: var(--pro-text); flex: none; font: var(--text-sans-sm); font-weight: var(--font-weight-semibold); }
+.nn-pro-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-3); width: 100%; }
+.nn-pro-card[data-pressable] .nn-pro-title { padding-right: var(--spacing-6); }
+.nn-pro-card { display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-5); border-radius: var(--radius-3xl); background: var(--pro-soft); color: var(--text-primary); }
 .nn-pro-card__head { display: flex; flex-direction: column; gap: var(--spacing-1); }
 .nn-pro-card__body { display: flex; flex-direction: column; gap: var(--spacing-4); }
-.nn-pro-card__preview { max-height: var(--spacing-28, 112px); overflow: hidden; filter: blur(6px); user-select: none; pointer-events: none; }
 .nn-pro-card .nn-shelf { margin-inline: calc(-1 * var(--spacing-5)); }
 .nn-pro-card .nn-shelf__track { padding-inline: var(--spacing-5); scroll-padding-left: var(--spacing-5); }
 .nn-pro-card .nn-shelf .nn-section-header { padding-inline: var(--spacing-5); }
@@ -576,8 +574,7 @@
 .nn-pro-view .nn-sheet { background: var(--pro-soft); }
 .nn-pro-gate { display: grid; }
 .nn-pro-gate > * { grid-area: 1 / 1; min-width: 0; }
-.nn-pro-gate__preview { filter: blur(8px); opacity: var(--opacity-60, 0.6); user-select: none; pointer-events: none; }
-.nn-pro-gate__panel { align-self: start; margin-top: var(--spacing-6); position: relative; display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-6); border-radius: var(--radius-3xl); background: var(--panel); box-shadow: var(--shadow-xl); }
+.nn-pro-gate__panel { display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-6) 0; }
 .nn-pro-gate__benefits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2\.5); }
 .nn-pro-gate__benefits li { display: flex; align-items: baseline; gap: var(--spacing-2\.5); }
 .nn-pro-gate__benefits .nn-icon { flex: none; color: var(--pro-text); transform: translateY(2px); }
@@ -635,11 +632,9 @@
 .nn-pro-card__chevron { position: absolute; top: var(--spacing-5); right: var(--spacing-5); font-size: var(--text-base); color: var(--pro-text); }
 .nn-score-card__pro-head .nn-pro-card__chevron { position: static; }
 
-/* ---------- Pro: blur tokens, link card */
-.nn-pro-card__preview { filter: blur(var(--blur-sm, 6px)); }
-.nn-pro-gate__preview { filter: blur(var(--blur-md, 8px)); }
+/* ---------- Pro: link card */
 .nn-pro-link { display: flex; align-items: center; gap: var(--spacing-3); width: 100%; padding: var(--spacing-5); border: 0; border-radius: var(--radius-3xl);
-  background: var(--pro-soft); box-shadow: var(--shadow-lg); color: var(--text-primary); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  background: var(--pro-soft); color: var(--text-primary); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
   transition: opacity var(--duration-press) var(--ease-standard); }
 .nn-pro-link:active { opacity: var(--opacity-70); }
 .nn-pro-link:focus-visible { outline: var(--border-thick) solid var(--focus-ring); outline-offset: var(--spacing-0\.5); }

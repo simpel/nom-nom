@@ -195,7 +195,7 @@ struct ListRow: View {
         let base = meta.flatMap { $0.isEmpty ? nil : Text($0) }
         guard let metaAccent else { return base }
         let accent = Text(metaAccent.text).foregroundStyle(metaAccent.color)
-        return base.map { $0 + Text(" \u{00B7} ") + accent } ?? accent
+        return base.map { $0 + Text(", ") + accent } ?? accent
     }
 
     @ViewBuilder

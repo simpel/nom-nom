@@ -28,7 +28,7 @@ struct SettingsView: View {
         SectionCard("Debug tools") {
             ListRow(
                 "Nom Nom Pro",
-                meta: "Debug builds only — overrides the real subscription on this device.",
+                meta: "Debug builds only. Overrides the real subscription on this device.",
                 trailing: .toggle(Binding(
                     get: { entitlements.isPro },
                     set: { entitlements.debugProOverride = $0 }
@@ -49,7 +49,7 @@ struct SettingsView: View {
                 }
             }
 
-            Text("Debug builds only — adds a few months of made-up meals so the suggestions have something to work with. Writes to whichever backend this build points at.")
+            Text("Debug builds only. Adds a few months of made-up meals so the suggestions have something to work with. Writes to whichever backend this build points at.")
                 .textStyle(.sansSm, tone: .tertiary)
         }
     }

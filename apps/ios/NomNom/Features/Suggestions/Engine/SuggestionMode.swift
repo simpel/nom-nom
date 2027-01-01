@@ -41,15 +41,6 @@ enum SuggestionMode: String, CaseIterable, Identifiable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .balanced: return "scalemass"
-        case .crowdPleasers: return "heart.fill"
-        case .longTime: return "clock.arrow.circlepath"
-        case .adventurous: return "sparkles"
-        }
-    }
-
     var weights: SuggestionWeights {
         switch self {
         case .balanced: return .balanced

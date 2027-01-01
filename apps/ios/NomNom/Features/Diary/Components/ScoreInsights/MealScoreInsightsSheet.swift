@@ -18,10 +18,7 @@ struct MealScoreInsightsSheet: View {
         NavigationStack {
             ProGate("Score insights are part of Nom Nom Pro") {
                 SheetBody {
-                    VStack(alignment: .leading, spacing: DS.Spacing.s2) {
-                        ProMark()
-                        ScreenHeader(headline(reasons), summary: summary(reasons))
-                    }
+                    ScreenHeader(headline(reasons), summary: summary(reasons))
                     if store.tweaksParty(forMeal: meal) != nil {
                         MealScoreTweaksSection(meal: meal, tweaks: tweaks, failure: tweaksFailure) {
                             await loadTweaks(force: true)

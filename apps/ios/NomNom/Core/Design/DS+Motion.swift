@@ -36,6 +36,7 @@ extension DS {
         static var state: Animation { standard(durationState) }
         static var layout: Animation { standard(durationLayout) }
         /// The Skeleton sweep, forever.
+        // design-lint:allow the Skeleton sweep
         static var shimmer: Animation { standard(durationShimmer).repeatForever(autoreverses: false) }
     }
 
@@ -43,7 +44,7 @@ extension DS {
     enum Tracking {
         /// −0.025em: large serif display.
         static let tight = DSTokens.Tracking.tight
-        /// 0.1em: uppercase overlines (section headers, eyebrows).
+        /// 0.1em: unused; nothing is letter-spaced (DESIGN.md).
         static let widest = DSTokens.Tracking.widest
     }
 }

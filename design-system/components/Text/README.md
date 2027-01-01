@@ -16,7 +16,7 @@ Defined by the design system; every component in the bundle sets its words throu
 | `as` | element (`span`, `p`, `h1`, `div`) | `span` |
 
 ## Rules
-- A component never declares `font:` for copy; it renders `Text`. Labels and eyebrows are `SectionHeader`; numerals with a verdict are `ScoreValue`.
+- A component never declares `font:` for copy; it renders `Text`. Section headings are `SectionHeader`; numerals with a verdict are `ScoreValue`.
 - `accent` only for scores, live counts and links — never body text.
 - Headings keep their element (`as: 'h1'`) so structure survives the styling.
 

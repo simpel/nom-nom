@@ -52,7 +52,7 @@ struct PageMenu<Context: View>: View {
             }
             Section {
                 if !entitlements.isPro {
-                    Button("Get Nom Nom Pro", systemImage: "sparkles") { sheet = .paywall }
+                    Button("Get Nom Nom Pro", systemImage: "lock.open") { sheet = .paywall }
                 }
                 Button("Help & feedback", systemImage: "questionmark.circle") { openURL(Self.helpURL) }
             }

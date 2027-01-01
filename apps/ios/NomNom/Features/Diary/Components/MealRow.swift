@@ -4,8 +4,8 @@ import SwiftUI
 enum MealRowMeta {
     /// The parties it was served to (and, unless minimal, the verdict and effort).
     case parties
-    /// The Meals list ("Nom Nom iOS" canvas): "{party} · 3 of 5 rated", or
-    /// "{party} · Waiting on 2" in `warning-text` once the viewer has rated.
+    /// The Meals list: any party other than the one in the list's title, and
+    /// "Waiting on 2" in `warning-text` once the viewer has rated.
     case ratingProgress
     /// The date it was eaten ("Fri 25 Sep").
     case date
@@ -56,14 +56,18 @@ struct MealRow: View {
         case .date:
             return meal.eatenOn.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
         case .ratingProgress:
-            return partyNames
+            // The list's title already names the current party.
+            return store.parties(forMeal: meal.id)
+                .filter { $0.id != store.currentParty?.id }
+                .map(\.name)
+                .joined(separator: ", ")
         case .parties:
             if isMinimal { return partyNames }
             let effort = (meal.effort ?? store.recipe(meal.recipeID)?.effort)?.label
             return [partyNames, ratingSummaryText, effort]
                 .compactMap { $0 }
                 .filter { !$0.isEmpty }
-                .joined(separator: " \u{00B7} ")
+                .joined(separator: ", ")
         }
     }
 

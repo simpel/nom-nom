@@ -49,7 +49,7 @@ enum RateQuestion: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .taste:
             guard let reaction = answers.reaction else { return "Not rated" }
-            return "\(TasteScoreSelector.glyph(for: reaction)) \u{00B7} \(reaction.name)"
+            return "\(TasteScoreSelector.glyph(for: reaction)) \(reaction.name)"
         case .tags:
             return tagLabels.isEmpty ? "Skipped" : tagLabels.joined(separator: ", ")
         case .plate:

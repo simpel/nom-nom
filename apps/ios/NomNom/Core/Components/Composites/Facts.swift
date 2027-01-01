@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One fact: a label over a value ("Serves" · "4").
+/// One fact: a label over a value ("Serves", "4").
 struct Fact: Hashable {
     let label: String
     let value: String
@@ -11,7 +11,7 @@ struct Fact: Hashable {
 enum FactsLayout: Equatable { case grid, strip }
 
 /// Small read-only facts about the subject: time, method, servings, rotation
-/// (components/Facts/README.md). Each is a SectionHeader label over a `sans-md` value in
+/// (components/Facts/README.md). Each is a `sans-sm` tertiary label over a `sans-md` value in
 /// `text-primary`: no other colours, no icons, nothing that looks pressable (`onSelect` makes a fact a silent button).
 ///
 /// Facts draws no surface; a screen that wants one wraps it in a Card. Items with an empty
@@ -78,7 +78,7 @@ private struct FactCell: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.s1) {
-            SectionHeader(title: fact.label)
+            Text(fact.label).textStyle(.sansSm, tone: .tertiary)
             Text(fact.value).textStyle(.sansMd)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

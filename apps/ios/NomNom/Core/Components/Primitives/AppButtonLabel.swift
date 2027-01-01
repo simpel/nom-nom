@@ -169,6 +169,7 @@ private struct ElevationModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if isElevated {
+            // design-lint:allow elevated floats over content
             content.dsShadow(.xs)
         } else {
             content

@@ -97,7 +97,7 @@ struct CookModeView: View {
         }
         .padding(.horizontal, DS.Spacing.gutter)
         .padding(.vertical, DS.Spacing.s4)
-        .background(.regularMaterial)
+        .background(DS.Color.bg)
     }
 
     private func move(_ delta: Int) {

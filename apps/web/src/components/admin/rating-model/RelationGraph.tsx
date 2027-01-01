@@ -41,25 +41,24 @@ const ROW_HEIGHT = 64
 
 const KIND_STYLES: Record<GraphKind, string> = {
   term: 'bg-white border-gray-300',
-  trait: 'bg-indigo-50 border-indigo-300',
+  trait: 'bg-gray-50 border-gray-500',
   tag: 'bg-white border-gray-300',
   verdict: 'bg-gray-100 border-gray-300',
   recipe: 'bg-white border-dashed border-gray-300',
 }
 
 function RelationNode({ data }: NodeProps<Node<RelationNodeData>>) {
-  const accent =
-    data.kind === 'tag' && data.positive !== undefined
-      ? data.positive ? 'border-l-4 border-l-emerald-500' : 'border-l-4 border-l-amber-500'
-      : ''
+  // Whether a tag counts for or against a meal is said in words, not by an edge colour.
+  const kind =
+    data.positive === undefined ? data.kind : `${data.kind}, ${data.positive ? 'good' : 'problem'}`
   return (
     <div
-      className={`w-[240px] rounded-lg border px-3 py-2 text-left shadow-sm ${KIND_STYLES[data.kind]} ${accent} ${
+      className={`w-[240px] rounded-lg border px-3 py-2 text-left ${KIND_STYLES[data.kind]} ${
         data.focus ? 'ring-2 ring-black' : ''
-      } ${data.href ? 'cursor-pointer hover:shadow-md' : ''}`}
+      } ${data.href ? 'cursor-pointer hover:bg-gray-50' : ''}`}
     >
       <Handle type="target" position={Position.Left} className="!bg-gray-400" />
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">{data.kind}</div>
+      <div className="text-xs text-gray-500">{kind}</div>
       <div className="truncate text-sm font-semibold text-black">{data.label}</div>
       {data.sub && <div className="truncate text-xs text-gray-500">{data.sub}</div>}
       <Handle type="source" position={Position.Right} className="!bg-gray-400" />

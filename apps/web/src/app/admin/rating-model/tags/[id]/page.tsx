@@ -44,7 +44,7 @@ export default async function TagPage({ params }: { params: Promise<{ id: string
   ]
 
   return (
-    <ModelPage eyebrow={`Tag · ${tag.tag_group}`} title={tag.label} subtitle={`${kind} · id ${tag.id}`}>
+    <ModelPage context={`Tag, ${tag.tag_group}`} title={tag.label} subtitle={`${kind}, id ${tag.id}`}>
       <RelationGraph nodes={nodes} edges={edges} height={Math.max(420, carriers.length * 64 + 80)} />
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Score effect">

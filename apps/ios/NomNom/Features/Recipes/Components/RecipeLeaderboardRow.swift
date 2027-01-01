@@ -19,7 +19,7 @@ struct RecipeLeaderboardRow: View {
             cooked > 0 ? "\(cooked)\u{00D7} cooked" : nil
         ]
         .compactMap { $0 }
-        .joined(separator: " \u{00B7} ")
+        .joined(separator: ", ")
     }
 
     var body: some View {

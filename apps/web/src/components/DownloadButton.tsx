@@ -26,7 +26,9 @@ export function DownloadButton({ size = 'lg', location }: DownloadButtonProps) {
       >
         <path d={APPLE_LOGO} />
       </svg>
-      Download<span className="lp-button-extra"> on the App Store</span>
+      <span>
+        Download<span className="lp-button-extra"> on the App Store</span>
+      </span>
     </a>
   );
 }

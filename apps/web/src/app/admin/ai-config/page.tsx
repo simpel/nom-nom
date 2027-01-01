@@ -33,7 +33,7 @@ export default async function AiConfigPage() {
   return (
     <div className="max-w-6xl mx-auto px-8 py-10">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">AI Configuration</h1>
+        <h1 className="text-3xl font-bold text-gray-900">AI Configuration</h1>
         <p className="mt-2 text-lg text-gray-500">
           Map specific AI models to app features.
         </p>

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// RecipeDetailView's ScreenHeader: the cuisine as the eyebrow, the recipe as the title,
+/// RecipeDetailView's ScreenHeader: the recipe as the title, the cuisine under it,
 /// then "Start cooking" (solid, when there are steps) and "Use in a meal" (secondary soft).
 /// Time, method, servings and the rotation goal are RecipeDetailFacts, below the photos.
 struct RecipeDetailHeader: View {
@@ -21,7 +21,7 @@ struct RecipeDetailHeader: View {
     var body: some View {
         ScreenHeader(
             recipe.name,
-            eyebrow: Cuisine.formatDisplayName(recipe.cuisine),
+            context: Cuisine.formatDisplayName(recipe.cuisine),
             actions: actions
         )
     }

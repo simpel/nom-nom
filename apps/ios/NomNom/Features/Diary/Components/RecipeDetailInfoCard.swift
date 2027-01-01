@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Key-value details for a recipe: who created it and recipe kind. Cuisine,
-/// cooking time and method live in the ScreenHeader eyebrow and RecipeDetailFacts;
+/// cooking time and method live in the ScreenHeader context and RecipeDetailFacts;
 /// servings sit with the ingredients.
 struct RecipeDetailInfoCard: View {
     let recipe: Recipe

@@ -54,21 +54,21 @@ export default function LoginPage() {
           <img
             src="/icon.png"
             alt="Nom Nom"
-            className="w-20 h-20 rounded-2xl object-cover shadow-sm border border-black/5"
+            className="w-20 h-20 rounded-2xl object-cover"
           />
-          <h1 className="font-serif text-[2rem] leading-none tracking-tight text-slate-900">
-            Admin Access
+          <h1 className="font-serif text-[2rem] leading-none text-slate-900">
+            Sign in to admin
           </h1>
         </div>
 
         {/* Form Card */}
-        <div className="w-full bg-white border border-slate-200 shadow-sm flex flex-col">
+        <div className="w-full bg-white rounded-xl flex flex-col">
           <div className="p-6 pb-2">
             <p className="text-[15px] leading-relaxed text-slate-600 mb-4">
               {step === 'email' ? 'Enter your email and we will send you a code.' : 'Enter the 6-digit code from the email.'}
             </p>
             {message && (
-              <p className={`text-[15px] text-center font-medium mb-4 ${message.type === 'error' ? 'text-red-500' : 'text-green-600'}`}>
+              <p className={`text-[15px] font-medium mb-4 ${message.type === 'error' ? 'text-red-500' : 'text-green-600'}`}>
                 {message.text}
               </p>
             )}
@@ -108,10 +108,10 @@ export default function LoginPage() {
               )}
             </div>
             
-            <div className="border-t border-slate-200 p-4">
+            <div className="p-6 pt-0">
               <Button
                 type="submit"
-                className="w-full h-[46px] rounded-none bg-[#1A1A1A] hover:bg-black text-white font-medium text-[15px] border-0"
+                className="w-full h-[46px] rounded-md bg-[#1A1A1A] hover:bg-black text-white font-medium text-[15px] border-0"
                 disabled={loading}
               >
                 {loading ? 'One moment…' : step === 'email' ? 'Email me a code' : 'Log in'}

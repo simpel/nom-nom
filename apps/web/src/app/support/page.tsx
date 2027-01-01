@@ -4,7 +4,7 @@ import { Footer } from '@/components/Footer';
 import { CONTACT_EMAIL } from '@/lib/email-sender';
 
 export const metadata: Metadata = {
-  title: 'Support — Nom Nom',
+  title: 'Support, Nom Nom',
   description:
     'Contact Nom Nom support, get help with your sign-in code, or delete your account.',
 };

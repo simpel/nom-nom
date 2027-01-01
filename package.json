@@ -9,6 +9,7 @@
     "ios": "./scripts/ios-run.sh",
     "ios:install": "./scripts/ios-run.sh --no-launch",
     "check": "turbo run check",
+    "design:lint": "node scripts/design-lint.mjs && scripts/ds-lint.sh && scripts/ds-coverage.sh",
     "db:up": "docker compose up -d --wait db storage && docker compose up storage-init",
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @nom-nom/db db:generate",

@@ -95,7 +95,7 @@ struct PartyMembersSection: View {
         let you = member.id == store.userID ? "You" : nil
         return ListRow(
             member.firstName.isEmpty ? member.shownName : member.firstName,
-            meta: [you, rated].compactMap { $0 }.joined(separator: " \u{00B7} "),
+            meta: [you, rated].compactMap { $0 }.joined(separator: ", "),
             leading: .avatar(Avatar(profile: member, size: .sm, decorative: true)),
             trailing: stats.map { .score($0.score) },
             chevron: true,

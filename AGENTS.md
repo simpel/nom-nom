@@ -6,6 +6,8 @@ These instructions define how the Nom Nom codebase is structured and the rules t
 
 ## 0. Design System First (read before any UI work)
 
+**`DESIGN.md` comes first**, for the app, the website and the admin: what Nom Nom should look and sound like, what is never drawn (gradients, card shadows, capitals, a label over a heading, sparkles, dots between facts) and what to do instead. The design system below says which components and values exist.
+
 Nom Nom has its own design system. It is the spec for every pixel in the iOS app.
 
 - **Source of truth**: the artifact at https://claude.ai/artifact/4jeEJ91V5eRxpDn8NtqNgK, vendored at `design-system/` (version in `design-system/VERSION`). The design system is ours and meant to change: edit the **artifact**, then re-vendor. The vendored copy is a snapshot, so never hand-edit it (the next re-vendor would overwrite the edit and the repo would drift from the spec).
@@ -32,11 +34,13 @@ Before writing any view, card, row, sheet or control:
 ### Checks (run after any UI change)
 
 ```bash
+pnpm design:lint          # all three below; CI runs them too
+node scripts/design-lint.mjs  # looks and wording DESIGN.md rules out (Swift, CSS, TSX)
 scripts/ds-lint.sh        # invented values (sizes, colours, radii, opacities…)
 scripts/ds-coverage.sh    # components with no design-system equivalent
 ```
 
-Both must be clean. `ds-coverage.sh` errors on any `Core/Components` file that maps to no `design-system/components/<Name>` (`Foundations/` and `*Gallery.swift` are exempt; the script's `ALIASES` list maps a Swift name onto the DS component whose README covers it, e.g. `NoteEditor` onto `NoteField`). It warns on any feature view that calls no DS component (`// ds-coverage: delegates` for a view that only dispatches, `// ds-coverage: platform` for a wrapper around a system control). Fix the cause, usually by adding the pattern to the design system; do not just silence it.
+All must be clean. A line `design-lint` finds that has to stay gets `// design-lint:allow <reason>` on it or on the line above. `ds-coverage.sh` errors on any `Core/Components` file that maps to no `design-system/components/<Name>` (`Foundations/` and `*Gallery.swift` are exempt; the script's `ALIASES` list maps a Swift name onto the DS component whose README covers it, e.g. `NoteEditor` onto `NoteField`). It warns on any feature view that calls no DS component (`// ds-coverage: delegates` for a view that only dispatches, `// ds-coverage: platform` for a wrapper around a system control). Fix the cause, usually by adding the pattern to the design system; do not just silence it.
 
 ### When the design system is updated
 
@@ -50,11 +54,13 @@ This is a pnpm/Turborepo monorepo. Two apps under `apps/`, shared configs under 
 Every `NomNom/...` path elsewhere in this doc is shorthand for `apps/ios/NomNom/...`.
 
 ```
+DESIGN.md               # How it should look and sound, for every surface. Read before any visual or copy change.
 design-system/          # Vendored snapshot of the design system artifact (see VERSION). Change the artifact, then re-vendor.
 │                         README.md (rules), tokens.json (every value), components/<Name>/README.md
 ├── components/         # One README per component + bundle.css / index.d.ts (reference implementation)
 scripts/
 ├── ds-tokens-swift.py  # tokens.json -> apps/ios/NomNom/Core/Design/Generated/DSTokens.generated.swift
+├── design-lint.mjs     # Fails on looks and wording DESIGN.md rules out, in the app, web and admin. Must be clean.
 ├── ds-lint.sh          # Fails on invented values in Core/ and Features/. Must be clean.
 └── ds-coverage.sh      # Fails on Core components with no design-system equivalent. Must be clean.
 apps/
@@ -221,6 +227,7 @@ Never hand-write sheet toolbars, grabbers or sheet padding. Sheets that edit not
 
 - **NEVER use emojis** for anything (UI elements, reactions, ratings, taste verdicts, member badges, food items, or status indicators).
 - **Be very exclusive with icons**: Keep iconography minimal and intentional. Avoid scattering decorative SF Symbols across cards, rows, or buttons. Rely primarily on clean typography, precise labels, numbers, and curated colors. Use icons only when essential for unambiguous interaction (e.g., standard trailing toolbar checkmark, navigation back/chevron, camera/photo capture, close xmark on viewers).
+- **No icon for AI.** No sparkles or wands, also not on Pro. Say what the button does ("Generate with AI").
 
 ---
 
@@ -234,7 +241,7 @@ To prevent duplication and ensure high consistency:
 
 2. **Centralized Screen Navigation & Headers**:
    - Always use `.screenTitle(_ title: String, displayMode: NavigationBarItem.TitleDisplayMode = .large)` for screen/sheet titles.
-   - Every screen and sheet opens with **one** `ScreenHeader(_:eyebrow:date:summary:avatar:avatarEdit:role:actions:)` (`design-system/components/ScreenHeader/README.md`). An editable avatar (camera badge, tap to take or pick a photo) is `avatarEdit: ScreenHeaderAvatarEdit(...)`, never a hand-built photo picker beside the header (Avatar README, "Edit mode"). It is centred only by an `avatar`, `role: .tabRoot` (Meals, Recipes, Parties, which also carry a one-sentence summary) or `role: .moment` (sign-in, onboarding, the Pro paywall); otherwise leading. The eyebrow is ONE item (a category or the parent it lives in, never a date, product or flow name); dates go in `date:`; actions are at most two `ScreenHeaderAction`s, `md`, label only, on one row. There is no meta, facts, badges, align or size.
+   - Every screen and sheet opens with **one** `ScreenHeader(_:context:date:summary:avatar:avatarEdit:role:actions:)` (`design-system/components/ScreenHeader/README.md`). An editable avatar (camera badge, tap to take or pick a photo) is `avatarEdit: ScreenHeaderAvatarEdit(...)`, never a hand-built photo picker beside the header (Avatar README, "Edit mode"). It is centred only by an `avatar`, `role: .tabRoot` (Meals, Recipes, Parties, which also carry a one-sentence summary) or `role: .moment` (sign-in, onboarding, the Pro paywall); otherwise leading. The context is ONE item on a line under the title (a category or the parent it lives in, never a date, product or flow name), and nothing but an avatar sits over the title; dates go in `date:`; actions are at most two `ScreenHeaderAction`s, `md`, label only, on one row. There is no meta, facts, badges, align or size.
    - Small facts about the subject (time, method, servings, rotation) are `Facts(_:layout:)` (`.grid` / `.strip`), `text-primary` only; wrap it in a `Card` where the screen wants a surface.
    - **Screen anatomy** (root README): chrome · ScreenHeader · PhotoStrip · Facts · primary content · sections · destructive and account actions, `DS.Spacing.block` apart. Photos never sit above the header.
    - Text is set only with `.textStyle(_:tone:weight:italic:numeric:lines:align:)` (`serifXs…serifXl`, `sansXs…sansXl`; weight `.semibold` is opt-in). Never `.font(.system(size:))`, a font name or a raw size.
@@ -362,6 +369,7 @@ The backend is Postgres, Prisma, Better Auth and the API in `apps/web`, hosted o
 - [ ] Is `NomNom/Domain/` kept clean of UI code and SwiftUI imports (unless raw type conformances require it)?
 - [ ] Are store methods placed in the corresponding `FoodStore+<Domain>.swift` extension?
 - [ ] Does every screen and sheet open with one `ScreenHeader` (no hand-built title stacks), follow the screen anatomy order (header before photos), and use `.screenTitle(...)` for navigation titles?
+- [ ] Does the change follow `DESIGN.md`, and is `pnpm design:lint` clean? Is there anything on the screen you can remove?
 - [ ] Did you read `design-system/components/<Name>/README.md` for every component you touched or composed?
 - [ ] Does every value come from a `DS.*` token or `.textStyle(...)`, and is `scripts/ds-lint.sh` clean?
 - [ ] Is `scripts/ds-coverage.sh` clean? Did a pattern with no DS equivalent go into the design system first (artifact updated, re-vendored), and did you name it to the user?

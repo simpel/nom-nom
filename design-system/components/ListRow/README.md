@@ -20,7 +20,7 @@ Replaces MealRow, the profile / recipe / meal-history rows, the leaderboard row,
 | `titleLines` | how many lines the title may take: `1` clips (default), `null` lets it wrap | `1` |
 | `valueSemibold` | the `value` in semibold, for amounts that are the point of the row | `false` |
 | `metaLines` | how many lines the meta may take: `1` clips (default), `null` lets it wrap | `1` |
-| `metaAccent` | a run at the end of the meta in `warning-text`, joined with " · " ("Waiting on 2") | — |
+| `metaAccent` | a run at the end of the meta in `warning-text`, joined with a comma ("Waiting on 2") | — |
 
 The value is `sans-sm`, tabular.
 

@@ -74,7 +74,7 @@ export default function RecipesListClient({ initialData }: { initialData: Recipe
   }, [recipes, filter, query])
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border p-6">
+    <div className="bg-white rounded-xl border p-6">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div className="flex gap-2 flex-wrap">
           <FilterButton active={filter === 'all'} onClick={() => setFilter('all')}>
@@ -142,23 +142,23 @@ export default function RecipesListClient({ initialData }: { initialData: Recipe
                   <a href={`/admin/recipes/${r.id}`} className="font-medium text-blue-600 hover:underline">{r.name}</a>
                   <p className="text-xs text-gray-500 font-mono mt-1">{r.id.split('-')[0]}...</p>
                 </td>
-                <td className="p-4 text-sm text-gray-700">{r.cuisine || '—'}</td>
+                <td className="p-4 text-sm text-gray-700">{r.cuisine || 'None'}</td>
                 <td className="p-4 font-medium text-gray-700">{r.mealCount}</td>
                 <td className="p-4">
                   {r.hasEmbedding ? (
-                    <span className="inline-flex w-fit items-center rounded-full bg-green-100 text-green-700 px-2 py-0.5 text-xs font-medium">
+                    <span className="text-gray-600 text-xs font-medium">
                       Ready
                     </span>
                   ) : (
-                    <span className="inline-flex w-fit items-center rounded-full bg-amber-100 text-amber-700 px-2 py-0.5 text-xs font-medium">
+                    <span className="text-amber-700 text-xs font-medium">
                       Needs backfill
                     </span>
                   )}
                 </td>
                 <td className="p-4 text-sm text-gray-700">
-                  {r.healthScore ?? <span className="text-gray-400 italic">—</span>}
+                  {r.healthScore ?? <span className="text-gray-400 ">None</span>}
                 </td>
-                <td className="p-4 text-sm text-gray-700">{r.healthVerdict || '—'}</td>
+                <td className="p-4 text-sm text-gray-700">{r.healthVerdict || 'None'}</td>
                 <td className="p-4 text-xs text-gray-500" suppressHydrationWarning>
                   {new Date(r.updatedAt).toLocaleDateString()}
                 </td>

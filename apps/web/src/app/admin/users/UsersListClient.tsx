@@ -64,7 +64,7 @@ export default function UsersListClient({ initialData }: { initialData: UserRow[
   }, [users, query, subFilter, sort])
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border p-6">
+    <div className="bg-white rounded-xl border p-6">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div className="flex gap-2 flex-wrap">
           <FilterButton active={subFilter === 'all'} onClick={() => setSubFilter('all')}>
@@ -120,15 +120,15 @@ export default function UsersListClient({ initialData }: { initialData: UserRow[
                     <a href={`/admin/users/${u.id}`} className="font-medium text-blue-600 hover:underline">
                       {u.name}
                     </a>
-                    <p className="text-xs text-gray-500 mt-1">{u.email || '—'}</p>
+                    <p className="text-xs text-gray-500 mt-1">{u.email || 'None'}</p>
                   </td>
                   <td className="p-4">
                     {u.isPro ? (
-                      <span className="inline-flex w-fit items-center rounded-full bg-purple-100 text-purple-700 px-2 py-0.5 text-xs font-medium">
+                      <span className="text-gray-600 text-xs font-medium">
                         Pro
                       </span>
                     ) : (
-                      <span className="inline-flex w-fit items-center rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-xs font-medium">
+                      <span className="text-gray-600 text-xs font-medium">
                         Free
                       </span>
                     )}
@@ -142,7 +142,7 @@ export default function UsersListClient({ initialData }: { initialData: UserRow[
                         {isAtRisk && ` (${inactiveDays}d ago)`}
                       </span>
                     ) : (
-                      <span className="text-gray-400 italic">Never</span>
+                      <span className="text-gray-500">Never</span>
                     )}
                   </td>
                   <td className="p-4 text-xs text-gray-500" suppressHydrationWarning>

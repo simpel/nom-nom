@@ -31,7 +31,7 @@ extension VisibilityToggleCard {
     static func party(isPublic: Binding<Bool>) -> VisibilityToggleCard {
         VisibilityToggleCard(
             label: "Make dinner party public",
-            message: "When enabled, other foodies can discover and follow this dinner party.",
+            message: "When this is on, anyone can find and follow this dinner party.",
             isPublic: isPublic
         )
     }
@@ -40,7 +40,7 @@ extension VisibilityToggleCard {
     static func recipe(isPublic: Binding<Bool>) -> VisibilityToggleCard {
         VisibilityToggleCard(
             label: "Make recipe public",
-            message: "When enabled, other dinner parties and users can discover and cook this recipe.",
+            message: "When this is on, anyone can find and cook this recipe.",
             isPublic: isPublic
         )
     }

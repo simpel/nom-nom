@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Insights for an arbitrary party (not necessarily `store.currentParty`) on
 /// `PartyInsightsView` (a ProView behind a ProGate): the AI summary, then ratings over time (an unframed TrendChart bleeding to the screen edges), taste
-/// match, the health blocks, the ingredient profile and AI recipe recommendations,
+/// match, the health blocks, the ingredient profile and Recipe suggestions,
 /// `spacing-7` apart. Each block carries its own section header. The section owns the
 /// `gutter` and the chart bleeds past it.
 struct PartyInsightsSection: View {
@@ -107,7 +107,7 @@ struct PartyInsightsSection: View {
         }
 
         if let recommendations = insights?.recommendations, !recommendations.isEmpty {
-            RecipeShelf("AI recipe recommendations", items: recommendations) {
+            RecipeShelf("Recipe suggestions", items: recommendations) {
                 RecommendationShelfCard(rec: $0)
             }
         }

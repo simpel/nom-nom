@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A score that is a Pro feature (the health score, the dinner party's insights): ScoreCard's compact readout on ProCard's ground
-/// (`pro-soft`, `radius-3xl`, `spacing-5`, `shadow-lg`) with the ProMark, the numeral in
+/// (`pro-soft`, `radius-3xl`, `spacing-5`) with its title in the ProMark's ink, the numeral in
 /// `pro-text` and a `pro` Bar.
 ///
 /// With Pro the card is pressable (`action`, a `pro-text` chevron) and opens the detail.
@@ -70,7 +70,7 @@ struct ProScoreCard: View {
                     .accessibilityHidden(true)
             }
             if !entitlements.hasProAccess {
-                AppButton("Unlock with Pro", icon: "sparkles", variant: .pro, size: .lg, fullWidth: true) {
+                AppButton("Unlock with Pro", variant: .pro, size: .lg, fullWidth: true) {
                     showPaywall = true
                 }
             }
@@ -78,7 +78,6 @@ struct ProScoreCard: View {
         .padding(DS.Spacing.s5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(shape.fill(DS.Color.proSoft))
-        .dsShadow(.lg, in: shape)
         .proPaywall(isPresented: $showPaywall)
     }
 

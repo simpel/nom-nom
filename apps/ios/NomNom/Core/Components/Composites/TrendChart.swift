@@ -114,7 +114,7 @@ struct TrendChart: View {
                         y: .value("Score", point.value),
                         series: .value("Series", totalName)
                     )
-                    .foregroundStyle(areaGradient)
+                    .foregroundStyle(DS.Color.primary.opacity(DS.Opacity.o10))
                     .interpolationMethod(.monotone)
                 }
                 LineMark(
@@ -177,18 +177,6 @@ struct TrendChart: View {
         } else {
             content
         }
-    }
-
-    private var areaGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                DS.Color.primary.opacity(DS.Opacity.o30),
-                DS.Color.primary.opacity(DS.Opacity.o10),
-                DS.Color.primary.opacity(DS.Opacity.o0),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
     }
 
     private func totalValue(at date: Date) -> Double? {

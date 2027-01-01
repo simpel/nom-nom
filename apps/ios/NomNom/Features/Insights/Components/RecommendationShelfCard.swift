@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// One AI recommendation in a RecipeShelf: the recipe's RecipeCard (a link into it)
+/// One recommendation in a RecipeShelf: the recipe's RecipeCard (a link into it)
 /// with the description as its footer, or, when there is no recipe yet, the same
 /// layout drawn on the cuisine photo.
 ///
 /// ```swift
-/// RecipeShelf("AI recipe recommendations", items: recommendations) { RecommendationShelfCard(rec: $0) }
+/// RecipeShelf("Recipe suggestions", items: recommendations) { RecommendationShelfCard(rec: $0) }
 /// ```
 struct RecommendationShelfCard: View {
     let rec: PartyInsightRecommendation
@@ -27,17 +27,17 @@ struct RecommendationShelfCard: View {
         Text(rec.description).textStyle(.sansSm, tone: .secondary, lines: 3)
     }
 
-    /// RecipeCard's layout (PhotoCard `md` on the cuisine photo, category SectionHeader,
-    /// two-line title in a `spacing-14` block) at RecipeCard's `spacing-48` width.
+    /// RecipeCard's layout (PhotoCard `md` on the cuisine photo,
+    /// two-line title over the category in a `spacing-14` block) at RecipeCard's `spacing-48` width.
     private var idea: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.s1_5) {
             PhotoCard(.none(cuisine: rec.cuisine), size: .md, fillsWidth: true, accessibilityLabel: rec.title)
 
             VStack(alignment: .leading, spacing: DS.Spacing.s0_5) {
-                SectionHeader(title: rec.cuisine ?? "Recipe")
                 Text(rec.title)
                     .textStyle(.sansSm, weight: .semibold, lines: 2)
                     .multilineTextAlignment(.leading)
+                Text(rec.cuisine ?? "Recipe").textStyle(.sansXs, tone: .tertiary, lines: 1)
             }
             .frame(minHeight: DS.Spacing.s14, alignment: .topLeading)
 

@@ -28,6 +28,7 @@ struct TrendChartTooltip: View {
         }
         .frame(minWidth: DS.Spacing.s36)
         .fixedSize()
+        // design-lint:allow floats over the chart
         .dsShadow(.lg, cornerRadius: DS.Radius.xl3)
     }
 

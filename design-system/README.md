@@ -4,7 +4,9 @@ Nom Nom is a dinner diary for a household: what you cooked, whether everyone ate
 
 - **Plain, household voice.** Talk like the person who cooked: "Log a meal", "Email me a code", "Use a different address", "No photo yet", "Everyone finished their plate." Second person when you address the cook; the app never says "we".
 - **Verdicts are fixed words.** The scale is −1 Can't eat · 1 Bad · 2 Meh · 3 Good · 4 Great · 5 Amazing. Use these labels (short form "Can't eat") and their numerals; never invent synonyms.
-- **Casing.** Sentence case for buttons, badges and titles ("Log a meal", "Crowd pleaser", "Pro"). UPPERCASE only for section headers, ScreenHeader eyebrows and Facts labels ("POPULAR RECIPES", "ITALIAN", "SERVES").
+- **Casing.** Sentence case everywhere: buttons, badges, titles, section headers and Facts labels ("Log a meal", "Popular recipes", "Serves"). Nothing is set in capitals or with extra letter spacing.
+- **No label over a heading.** A category or a parent goes under the title, as a normal line. Facts in one line are joined with a comma, never with dots or dashes.
+- **Say what it does, not how it is made.** "Recipe suggestions", not "AI recipe recommendations". Say "AI" only where someone chooses it or needs to know what they are looking at ("Generate with AI", "AI summary of 54 ratings"). No sparkles.
 - **No emoji. Anywhere.** Not in UI, reactions, verdicts, member badges, food items or status. The reaction scale is carried by numerals, words and colour.
 - **Numbers are data.** Scores are 0–100 integers without "%"; counts read "12 meals"; durations "25 min". Every number that stacks in a column uses tabular figures. A badge holds a number or words, never both.
 
@@ -22,10 +24,10 @@ Nom Nom is a dinner diary for a household: what you cooked, whether everyone ate
 - Ordinal scales that aren't taste use weight, not hue: rotation goal is a Badge going `secondary soft` → `primary soft` → `primary solid`; effort is a four-bar monochrome meter in `primary` / `line-strong`.
 - **Violet is Pro.** `pro`, `pro-soft`, `pro-text`, `on-pro` mark Nom Nom Pro (badges, gates, paywall) and nothing else. The chart palette excludes violet for the same reason.
 - **Pro has one language, at three levels.** Everything that needs Nom Nom Pro is marked the same way, so a person always knows what is paid before they tap.
-  - **ProMark** — sparkles + "PRO" in `pro-text`, `sans-xs` semibold, `tracking-widest`. The one way to say "this is Pro"; it heads every ProCard and sits above a Pro view's title.
-  - **ProCard** — a Pro block inside a free view: `pro-soft` ground, `radius-3xl`, `spacing-5` padding, `shadow-lg` (the only card that floats), ProMark, `serif-sm` title. Locked: one teaser sentence, a blurred preview of the real content, and a full-width `pro` "Unlock with Pro". Shelves inside it run edge to edge of the card.
-  - **ProView** — a whole Pro-only screen or sheet sits on the `pro-soft` ground (it also becomes `--bg` and `--sheet` inside), with ProMark above the title and ordinary `panel` cards on it. Cards inside a ProView do not repeat the mark.
-  - **ProGate** — a Pro-only view for someone without Pro: the real layout blurred at 60% behind a `panel` card with `shadow-xl`: ProMark, `serif-md` title ("Insights are part of Nom Nom Pro"), one sentence, up to four checked benefits, "Unlock with Pro" and a ghost "Not now".
+  - **ProMark** — the word "Pro" in `pro-text`, `sans-sm` semibold, at the end of a card's title row. The one way to say "this is Pro". No icon, and never over a title.
+  - **ProCard** — a Pro block inside a free view: `pro-soft` ground, `radius-3xl`, `spacing-5` padding, flat like every card, a `serif-sm` title with the ProMark at the end of its row. Locked: one sentence that says what it holds, and a full-width `pro` "Unlock with Pro". Shelves inside it run edge to edge of the card.
+  - **ProView** — a whole Pro-only screen or sheet sits on the `pro-soft` ground (it also becomes `--bg` and `--sheet` inside), with ordinary `panel` cards on it. The ground says Pro, so neither the title nor the cards carry the mark.
+  - **ProGate** — a Pro-only view for someone without Pro: straight on the view's ground, with no blurred preview: `serif-md` title ("Insights are part of Nom Nom Pro"), one sentence, up to four checked benefits, "Unlock with Pro" and a ghost "Not now".
   - Entry points into a Pro view (a row, a link card, a tab) carry the ProMark or a `pro` Badge. Violet appears nowhere else.
 - Charts: assign `chart-series1…7` by a stable index per party member, never cycled; the party total line is `primary`; gridlines are `line`.
 - Keep UI colour out of the 40–90° hue band (oak and stoneware): it disappears into the photography. Three exceptions earn their place by being warnings or chart series, where being noticed beats being quiet: `warning-text` 44°, `warning-soft` 55°, `chart-series4` 75°.
@@ -45,7 +47,7 @@ Every size in the system is a **Tailwind** step, and every step is a token with 
 | Weight | `font-weight-normal` 400 · `font-weight-semibold` 600 | `font-normal`, `font-semibold` |
 | Border width | `border-hairline` 1 · `border-thick` 2 | the only two widths the system draws |
 | Motion | `duration-press` 120ms · `duration-state` 150ms · `duration-layout` 250ms · `duration-shimmer` 1400ms (Skeleton only) · `ease-standard` · `scale-press` .985 · `scale-press-row` .995 · `scale-knob` .92 | every transition uses one of these |
-| Letter spacing | `tracking-tight` −0.025em (large serif) · `tracking-widest` 0.1em (overlines) | `tracking-*` |
+| Letter spacing | `tracking-tight` −0.025em (large serif) · `tracking-widest` 0.1em (unused; nothing is letter-spaced) | `tracking-*` |
 | Line height (separate from size) | `leading-none` 1 · `leading-tight` 1.25 · `leading-snug` 1.375 · `leading-normal` 1.5 · `leading-relaxed` 1.625 | `leading-*` |
 | Spacing | `spacing-N` = N × 0.25rem: 0.5 · 1 · 1.5 · 2 · 2.5 · 3 · 3.5 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 14 · 16 · 20 · 24 · 28 · 36 · 48 · 64 · 72 | `p-*`, `gap-*`, `w-*`, `h-*` |
 | Radius | `radius-sm` 4 · `radius-lg` 8 · `radius-xl` 12 · `radius-2xl` 16 · `radius-3xl` 24 · `radius-4xl` 32 · `radius-full` | `rounded-*` |
@@ -68,7 +70,7 @@ In CSS a half step is escaped: `var(--spacing-2\.5)`.
 | **lg** | `serif-lg` · text-4xl · leading-tight — page and hero titles | `sans-lg` · text-lg · leading-normal — lg buttons, sheet and reason titles, lg badges (each sets semibold itself) |
 | **md** | `serif-md` · text-3xl · leading-tight — sheet verdicts | `sans-md` · text-base · leading-normal — body, row labels, inputs, md buttons |
 | **sm** | `serif-sm` · text-2xl · leading-snug — card titles, recipe names, the verdict beside a numeral | `sans-sm` · text-sm · leading-normal — meta, dates, counts, row notes, sm buttons |
-| **xs** | `serif-xs` · text-xl · leading-snug — row and chip scores, card titles; the cook's note adds `italic` | `sans-xs` · text-xs · leading-normal — card labels, chips and badges (which set semibold); uppercase + `tracking-widest` for section headers |
+| **xs** | `serif-xs` · text-xl · leading-snug — row and chip scores, card titles; the cook's note adds `italic` | `sans-xs` · text-xs · leading-normal — provenance, RecipeCard's meta line, chips and badges (which set semibold) |
 
 - The serif scale sits where the sans scale ends (`sans-xl` = `serif-xs` = text-xl): serif carries voice and numbers, sans carries UI. Nothing is set in serif below text-xl.
 - `serif-md` and up use Newsreader's 72pt optical cut (`--font-serif-display`), drawn tighter for display sizes; `serif-xs` and `serif-sm` the 16pt text cut (`--font-serif`).
@@ -101,7 +103,7 @@ The px values in the scale above are the sizes at the default setting. Fixed com
 - Detail screens: `spacing-4` side gutters, `spacing-7` between blocks (header, photos, facts, score, sections), `spacing-5` inside content cards, `spacing-2` inset for section headers, list rows at least `spacing-14` (`sm` rows `spacing-11`).
 - Controls: **no button is drawn under `spacing-11` (44)**. `xs`, `sm` and `md` are all 44 tall and differ in type and padding; `lg` is `spacing-12` (48). The only control below the floor is Toggle, which is a switch rather than a capsule and carries a 44px hit area inside its ListRow. Web: `container-5xl` page, `container-3xl` prose.
 - Corners are continuous. `radius-full` for every button, chip, pill, badge and avatar; `radius-3xl` for cards and hero photos; `radius-2xl` for timeline tiles; `radius-xl` for inputs, thumbnails and photo chips; `radius-4xl` for sheet tops; `radius-lg` for compact score boxes and picker cells.
-- **No borders, no shadows on cards**: a white `panel` card on the grey `bg` is the separation. Only things that float get a shadow: `shadow-xs` for `elevated` buttons and badges over content, `shadow-sm` for raised tiles, `shadow-lg` for popovers and dragged cards.
+- **No borders, no shadows on cards**: a white `panel` card on the grey `bg` is the separation. Only things that float get a shadow: `shadow-xs` for `elevated` buttons and badges over content, `shadow-sm` for raised tiles, `shadow-lg` for popovers and dragged cards. ProCard has none.
 - In dark, a black shadow can't show on a near-black ground, so every dark shadow leads with a 1px white ring and a faint top highlight; `panel` is stone-900 so cards separate from `bg` by value.
 - Tints: a fill mixed over its ground at an opacity step — `opacity-10` tinted cards, `opacity-15` reaction badges, `opacity-20` selected cells, `opacity-30` hairlines.
 
@@ -180,7 +182,7 @@ Every component is made of the ones below it; none writes its own font, surface,
 | layer | components | owns |
 | --- | --- | --- |
 | Foundations | Text, Icon | every piece of copy (type scale + tone); every glyph |
-| Primitives | AppButton, Badge, Avatar, SectionHeader, ScoreValue, Bar, PhotoCard, Card, Input, TextArea, Toggle | actions; labels; people; **one small label, the same wherever it sits**; numeral + verdict; **every bar — one fill or several blocks**; photo tiles + verdict badge; the panel surface + press + chevron; fields; one on/off switch |
+| Primitives | AppButton, Badge, Avatar, SectionHeader, ScoreValue, Bar, PhotoCard, Card, Input, TextArea, Toggle | actions; labels; people; **one section heading, the same wherever it sits**; numeral + verdict; **every bar — one fill or several blocks**; photo tiles + verdict badge; the panel surface + press + chevron; fields; one on/off switch |
 | Layout | Section, SectionCard, ScreenHeader | a SectionHeader over content; a Card whose label sits inside it; the top of every screen and sheet |
 | Composites | ScoreCard, RatingList, Timeline, RecipeCard, RecipeLinkCard, PhotoStrip, Facts, TasteScoreSelector, BottomSheet, ListRow, EmptyState, Skeleton, SegmentedBar, ValueStepper | screen blocks, each listing what it is built from in its README |
 
@@ -203,7 +205,7 @@ Every component is made of the ones below it; none writes its own font, surface,
 | SegmentedBar | Bar · Section · SectionHeader · Badge `reaction sm` · Text · RatingList (legend="rows") |
 | ValueStepper | AppButton `iconOnly` × 2 · Text |
 | Toggle | AppButton `secondary ghost`, restyled as a track; the knob is its label |
-| ScreenHeader | Avatar · SectionHeader (eyebrow) · Text (h1, date, sentence) · AppButton (actions) |
+| ScreenHeader | Avatar · Text (h1, context, date, sentence) · AppButton (actions) |
 
 - **Horizontal scrollers** are one thing everywhere: `.nn-scroller`. Tiles snap, overscroll is contained, and the bar is a thin `line-control` thumb that fades in on hover or focus — hidden on touch, where the platform draws its own. A row that bleeds off the right edge still needs a scrollbar on a pointer device; it is the only sign there is more to see.
 - **A fact is not a status.** Facts about the subject — a duration, a method, servings, the rotation goal — are the Facts component: a label over a value, all in `text-primary`, never a row of chips and never coloured. Badge is for the few labels a thing carries in a list that could change and that you would want to spot at a glance: Pro, Archived, a verdict. A chart's legend key is neither — it is a swatch in the series colour and a label.
@@ -211,7 +213,7 @@ Every component is made of the ones below it; none writes its own font, surface,
 - **Lists** are one shape everywhere: `Card layout="list"` holding ListRow. The row's leading and trailing slots are what differ — an Avatar and a ScoreValue in a leaderboard, a Toggle in settings, Resend and a revoke ✕ on an invite. A list that has nothing to show is replaced by EmptyState, never by an empty Card.
 - **Screen anatomy.** Every screen and sheet composes in this order, top to bottom, on `bg` (or `sheet`) with a `spacing-4` gutter and `spacing-7` between blocks. A slot a screen doesn't need is skipped; the order never changes.
   1. **Chrome** — back and more (AppButton `elevated iconOnly`), or a sheet's close and confirm. Never part of the header, never inside content.
-  2. **ScreenHeader** — the one header (avatar, eyebrow, title, date, sentence, actions). Nothing sits above it but chrome.
+  2. **ScreenHeader** — the one header (avatar, title, context, date, sentence, actions). Nothing sits above it but chrome.
   3. **Photos** — PhotoStrip. Always below the header, never above it.
   4. **Facts** — the subject's small facts, in a Card when the screen wants a surface.
   5. **Primary content** — the reason the screen exists: ScoreCard, TasteScoreSelector, the list on a tab root.

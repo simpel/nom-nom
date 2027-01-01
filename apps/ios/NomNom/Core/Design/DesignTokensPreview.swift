@@ -83,6 +83,7 @@ struct DesignTokensPreview: View {
                     RoundedRectangle(cornerRadius: DS.Radius.xl2, style: .continuous)
                         .fill(DS.Color.panel)
                         .frame(width: DS.Spacing.s12, height: DS.Spacing.s12)
+                        // design-lint:allow shows the shadow tokens
                         .dsShadow(item.element.level, cornerRadius: DS.Radius.xl2)
                         .overlay { Text(item.element.name).textStyle(.sansXs, tone: .tertiary) }
                 }

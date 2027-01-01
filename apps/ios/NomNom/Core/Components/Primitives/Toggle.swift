@@ -58,6 +58,7 @@ private struct DSToggleTrack: View {
                 Circle()
                     .fill(DS.Color.Stone.stone0)
                     .frame(width: DS.Spacing.s6, height: DS.Spacing.s6)
+                    // design-lint:allow the thumb floats over its track, like the system switch
                     .dsShadow(.xs)
                     .scaleEffect(isPressed && !reduceMotion ? DS.Motion.scaleKnob : 1)
                     .padding(.horizontal, DS.Spacing.s0_5)

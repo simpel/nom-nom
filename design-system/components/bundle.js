@@ -237,22 +237,21 @@
   }
 
   // ---------- Layout
-  /** The one small label, everywhere: title, optional icon, optional trailing figure.
+  /** The heading above a list or at the top of a card: a sentence-case title and an optional trailing figure. No icon, no capitals.
    *  It draws no surface and reserves no space around itself — the parent does both. */
   function SectionHeader(props) {
     var p = legacy(props, 'trailingVariant', 'trailingTone', 'SectionHeader');
     var Tag = p.as || 'h2';
-    // count: the figure that follows the title ("MEAL HISTORY 31"). action: the ONE verb a section offers on its right
+    // count: the figure that follows the title ("Waiting for your rating 3"). action: the ONE verb a section offers on its right
     // ({ label, onClick | href, 'aria-label' }): "Add", "New", "See all". Pass it only when the viewer can act; empty, hand it to EmptyState.
     var act = p.action;
     var actNode = act ? h(AppButton, { className: 'nn-section-header__action', variant: 'primary', appearance: 'soft', size: 'sm',
       onClick: act.onClick, 'aria-label': act['aria-label'], disabled: act.disabled }, act.label) : null;
-    return h('div', { className: cx('nn-section-header', p.className), 'data-case': p.uppercase === false ? 'normal' : undefined, 'data-variant': p.variant === 'primary' ? 'primary' : undefined, 'data-action': act ? '' : undefined },
+    return h('div', { className: cx('nn-section-header', p.className), 'data-variant': p.variant === 'primary' ? 'primary' : undefined, 'data-action': act ? '' : undefined },
       h('span', { className: 'nn-section-header__lead' },
-        h(Text, { className: 'nn-section-header__title', as: Tag, textStyle: 'sans-xs', tone: 'tertiary' },
-          p.icon ? h(Icon, { name: p.icon }) : null, p.title),
-        p.count !== undefined && p.count !== null ? h(Text, { className: 'nn-section-header__count', as: 'span', textStyle: 'sans-xs', tone: 'tertiary', numeric: true }, p.count) : null),
-      p.trailing ? h(Text, { className: 'nn-section-header__trailing', as: 'span', textStyle: 'sans-xs', tone: p.trailingTone === 'accent' || p.trailingTone === 'primary' ? 'accent' : 'tertiary', numeric: true }, p.trailing) : null,
+        h(Text, { className: 'nn-section-header__title', as: Tag, textStyle: 'sans-sm', weight: 'semibold', tone: 'secondary' }, p.title),
+        p.count !== undefined && p.count !== null ? h(Text, { className: 'nn-section-header__count', as: 'span', textStyle: 'sans-sm', tone: 'tertiary', numeric: true }, p.count) : null),
+      p.trailing ? h(Text, { className: 'nn-section-header__trailing', as: 'span', textStyle: 'sans-sm', tone: p.trailingTone === 'accent' || p.trailingTone === 'primary' ? 'accent' : 'tertiary', numeric: true }, p.trailing) : null,
       actNode);
   }
   /** A SectionHeader over any content: the one way a screen section starts. */
@@ -260,7 +259,7 @@
   function Section(props) {
     var p = props;
     return h('section', { className: cx('nn-section', p.className) },
-      p.title ? h(SectionHeader, { className: 'nn-section__head', title: p.title, count: p.count, action: p.action, trailing: p.trailing, trailingVariant: p.trailingVariant, uppercase: p.uppercase, icon: p.icon }) : null,
+      p.title ? h(SectionHeader, { className: 'nn-section__head', title: p.title, count: p.count, action: p.action, trailing: p.trailing, trailingVariant: p.trailingVariant }) : null,
       p.children);
   }
   /** A Card whose label sits inside it: Card + SectionHeader + optional quote. One shape.
@@ -268,7 +267,7 @@
   function SectionCard(props) {
     var p = props;
     return h(Card, { variant: p.variant, className: cx('nn-section-card', p.className), as: 'section', onClick: p.onClick },
-      p.title ? h(SectionHeader, { as: 'span',  title: p.title, trailing: p.trailing, trailingVariant: p.trailingVariant, uppercase: p.uppercase, icon: p.icon, variant: p.variant }) : null,
+      p.title ? h(SectionHeader, { as: 'span',  title: p.title, trailing: p.trailing, trailingVariant: p.trailingVariant, variant: p.variant }) : null,
       p.quote ? h(Text, { as: 'p', textStyle: 'serif-xs', italic: true }, p.quote) : null,
       p.children);
   }
@@ -327,8 +326,8 @@
     return h('article', { className: 'nn-recipe-card' },
       h(PhotoCard, { src: p.photo, alt: p.alt, size: 'md', score: p.score, verdict: p.verdict, favorite: p.favorite }),
       h('div', { className: 'nn-recipe-card__meta' },
-        h(SectionHeader, { as: 'span',  title: p.category || 'Recipe', trailing: p.by ? 'by ' + p.by : null }),
-        h(Text, { as: 'div', textStyle: 'sans-sm', weight: 'semibold', lines: 2 }, p.title)));
+        h(Text, { as: 'div', textStyle: 'sans-sm', weight: 'semibold', lines: 2 }, p.title),
+        h(Text, { as: 'div', textStyle: 'sans-xs', tone: 'tertiary', lines: 1 }, (p.category || 'Recipe') + (p.by ? ', by ' + p.by : ''))));
   }
   /** `format` is PhotoCard's: square | portrait (default) | landscape. The whole strip shares one — it never mixes formats. */
   function PhotoStrip(props) {
@@ -369,9 +368,8 @@
     return h(Card, { size: 'sm', href: p.href, onClick: p.onClick, className: 'nn-recipe-link' },
       h(PhotoCard, { src: p.photo, alt: p.alt, size: 'xs', format: p.format || 'portrait' }),
       h('span', { className: 'nn-recipe-link__body' },
-        h(SectionHeader, { as: 'span',  title: p.eyebrow || 'Recipe' }),
         h(Text, { textStyle: 'serif-sm' }, p.title),
-        h(Text, { textStyle: 'sans-sm', tone: 'tertiary' }, (p.meta || []).join(' · '))));
+        h(Text, { textStyle: 'sans-sm', tone: 'tertiary' }, (p.meta || []).join(', '))));
   }
 
   // ---------- Ratings
@@ -440,12 +438,11 @@
       var pressablePro = !p.locked && !!p.onClick;
       return h('section', { className: cx('nn-pro-card', 'nn-score-card', p.className), 'data-layout': layout, 'data-score': '', 'data-pressable': pressablePro ? '' : undefined },
         pressablePro ? h('button', { type: 'button', className: 'nn-card__hit', onClick: p.onClick, 'aria-label': p.title || 'Pro score' }) : null,
-        h('span', { className: 'nn-score-card__pro-head' }, h(ProMark, null), pressablePro ? h(Icon, { name: 'chevron-right', className: 'nn-pro-card__chevron' }) : null),
-        p.title ? h(Text, { as: 'h3', textStyle: 'serif-sm' }, p.title) : null,
+        h('span', { className: 'nn-score-card__pro-head' }, h(ProMark, { label: p.title }), pressablePro ? h(Icon, { name: 'chevron-right', className: 'nn-pro-card__chevron' }) : null),
         h(ScoreValue, { score: p.score, verdict: p.verdict, size: 'md', ink: 'pro' }),
         p.locked ? null : h(Bar, { segments: [{ value: p.score || 0, color: 'var(--pro)' }], max: 100, size: 'lg' }),
         p.caption ? h(Text, { textStyle: 'sans-sm', tone: 'secondary' }, p.caption) : null,
-        p.locked ? h(AppButton, { variant: 'pro', size: 'lg', icon: 'sparkles', fullWidth: true, onClick: p.onUnlock }, 'Unlock with Pro') : null);
+        p.locked ? h(AppButton, { variant: 'pro', size: 'lg', fullWidth: true, onClick: p.onUnlock }, 'Unlock with Pro') : null);
     }
     var barNode = p.barSegments
       ? h(Bar, { size: 'md', max: 100, 'aria-label': (p.score || 0) + ' out of 100', segments: p.barSegments.map(function (s, i) {
@@ -598,7 +595,7 @@
     var metaNode = p.meta || p.metaAccent
       ? (typeof p.meta === 'string' || (!p.meta && p.metaAccent)
         ? h(Text, { as: 'span', textStyle: 'sans-sm', tone: 'secondary', lines: metaLines },
-            p.meta, p.metaAccent ? h(React.Fragment, null, p.meta ? ' · ' : '', h('span', { className: 'nn-row__accent' }, p.metaAccent)) : null)
+            p.meta, p.metaAccent ? h(React.Fragment, null, p.meta ? ', ' : '', h('span', { className: 'nn-row__accent' }, p.metaAccent)) : null)
         : p.meta) : null;
     var body = h('span', { className: 'nn-row__body' },
       p.unread ? h('span', { className: 'nn-sr-only' }, 'Unread') : null,
@@ -792,7 +789,7 @@
   }
 
   // ---------- ScreenHeader: the top of every screen and sheet
-  /** Avatar · eyebrow (SectionHeader) · h1 (Text serif-lg) · date (Text sans-sm) · one sentence · actions (AppButton md).
+  /** Avatar · h1 (Text serif-lg) · context (Text sans-sm) · date (Text sans-sm) · one sentence · actions (AppButton md).
    *  Centred when there is an avatar or `role` is 'tabRoot' or 'moment'; otherwise start. Actions hug their label, one row, never an icon. */
   function screenHeaderDate(d) {
     if (!d) return null;
@@ -802,15 +799,15 @@
     return d.toLocaleDateString('en-GB', opts).replace(',', '');
   }
   function ScreenHeader(props) {
-    var p = props;
+    var p = legacy(props, 'eyebrow', 'context', 'ScreenHeader');
     // `centered` is the app's flag for a sheet that opens as a centred prompt; an avatar always centres.
     var centred = !!(p.avatar || p.centered || p.role === 'tabRoot' || p.role === 'moment');
     var acts = (p.actions || []).filter(Boolean).slice(0, 2);
     var date = screenHeaderDate(p.date);
     return h('header', { className: cx('nn-screen-header', p.className), 'data-align': centred ? 'center' : 'start' },
       p.avatar ? h(Avatar, Object.assign({ size: 'xl', decorative: true }, p.avatar, { size: 'xl' }, p.avatarEdit ? { onEdit: p.avatarEdit.onEdit || p.avatarEdit, decorative: false } : null)) : null,
-      p.eyebrow ? h(SectionHeader, { as: 'span', title: p.eyebrow }) : null,
       h(Text, { as: 'h1', textStyle: 'serif-lg' }, p.title),
+      p.context ? h(Text, { className: 'nn-screen-header__context', as: 'p', textStyle: 'sans-sm', tone: 'secondary' }, p.context) : null,
       date ? h(Text, { className: 'nn-screen-header__date', as: 'p', textStyle: 'sans-sm', tone: 'tertiary' }, date) : null,
       p.summary ? h(Text, { className: 'nn-screen-header__summary', as: 'p', tone: 'secondary' }, p.summary) : null,
       acts.length ? h('div', { className: 'nn-screen-header__actions' }, acts.map(function (a, i) {
@@ -821,7 +818,7 @@
   }
 
   // ---------- Facts: small read-only facts about the subject
-  /** Label (SectionHeader) over value (Text sans-md, text-primary). `grid` = 3 columns, wraps, max 6; `strip` = one row, hairlines, scrolls.
+  /** Label (Text sans-sm, tertiary) over value (Text sans-md, text-primary). `grid` = 3 columns, wraps, max 6; `strip` = one row, hairlines, scrolls.
    *  Draws no surface: a Card around it is the caller's. */
   function Facts(props) {
     var p = props;
@@ -831,7 +828,7 @@
     return h('dl', { className: cx('nn-facts', layout === 'strip' ? 'nn-scroller' : null, p.className), 'data-layout': layout },
       items.map(function (f, i) {
         return h('div', { key: i, className: 'nn-facts__item' },
-          h('dt', null, h(SectionHeader, { as: 'span', title: f.label })),
+          h('dt', null, h(Text, { textStyle: 'sans-sm', tone: 'tertiary' }, f.label)),
           // onSelect: a silent button (the recipe's Cuisine opens that cuisine). It keeps its look: no chevron, no pressed state.
           h('dd', null, f.onSelect
             ? h('button', { type: 'button', className: 'nn-facts__select', onClick: f.onSelect }, h(Text, { textStyle: 'sans-md' }, f.value))
@@ -906,11 +903,11 @@
   }
 
   // ---------- Pro: one language for everything that needs Nom Nom Pro
-  /** The Pro mark: sparkles + "PRO" in pro-text. The one way to say "this is Pro". */
+  /** The Pro mark: the word "Pro" in pro-text. It ends a card's title row; it never sits over a title. */
   function ProMark(props) {
-    return h('span', { className: cx('nn-pro-mark', props.className) }, h(Icon, { name: 'sparkles' }), props.label || 'Pro');
+    return h('span', { className: cx('nn-pro-mark', props.className) }, props.label || 'Pro');
   }
-  /** A Pro block inside a free view. Unlocked: the content. Locked: a teaser, a blurred preview of the content, Unlock with Pro. */
+  /** A Pro block inside a free view. Unlocked: the content. Locked: one sentence on what it holds, and Unlock with Pro. */
   function ProCard(props) {
     var p = props;
     var locked = !!p.locked;
@@ -919,36 +916,34 @@
     return h('section', { className: cx('nn-pro-card', p.className), 'data-locked': locked ? '' : undefined, 'data-pressable': pressable ? '' : undefined, 'aria-label': p['aria-label'] || ('Pro: ' + (p.title || 'feature')) },
       pressable ? h('button', { type: 'button', className: 'nn-card__hit', onClick: p.action, 'aria-label': p.title || 'Open' }) : null,
       pressable ? h(Icon, { name: 'chevron-right', className: 'nn-pro-card__chevron' }) : null,
-      p.mark === false ? null : h(ProMark, null),
       p.title || p.sub ? h('div', { className: 'nn-pro-card__head' },
-        p.title ? h(Text, { as: p.titleAs || 'h3', textStyle: 'serif-sm' }, p.title) : null,
+        h('div', { className: 'nn-pro-title' },
+          p.title ? h(Text, { as: p.titleAs || 'h3', textStyle: 'serif-sm' }, p.title) : null,
+          p.mark === false ? null : h(ProMark, null)),
         p.sub ? h(Text, { as: 'div', textStyle: 'sans-xs', tone: 'tertiary' }, p.sub) : null) : null,
       locked ? h(React.Fragment, null,
         p.teaser ? h(Text, { as: 'p', tone: 'secondary' }, p.teaser) : null,
-        p.children ? h('div', { className: 'nn-pro-card__preview', 'aria-hidden': true }, p.children) : null,
-        h(AppButton, { variant: 'pro', size: 'lg', icon: 'sparkles', fullWidth: true, onClick: p.onUnlock }, p.unlockLabel || 'Unlock with Pro'))
+        h(AppButton, { variant: 'pro', size: 'lg', fullWidth: true, onClick: p.onUnlock }, p.unlockLabel || 'Unlock with Pro'))
         : h('div', { className: 'nn-pro-card__body' }, p.children));
   }
-  /** A whole Pro-only view (a screen or sheet). Sets the pro-soft ground; cards on it stay panel. Put ProMark above the title. */
+  /** A whole Pro-only view (a screen or sheet). Sets the pro-soft ground; cards on it stay panel. The ground says Pro, so there is no mark. */
   function ProView(props) {
     var p = props;
     return h(p.as || 'div', { className: cx('nn-pro-view', p.className), style: p.style }, p.children);
   }
-  /** A Pro-only view for someone without Pro: the real layout blurred behind a panel that says what it is and how to get it. */
+  /** A Pro-only view for someone without Pro: what it is, what it gives and how to get it, straight on the view's ground. `children` (the view) is not drawn. */
   function ProGate(props) {
     var p = props;
     var benefits = p.benefits || [];
     return h('div', { className: cx('nn-pro-gate', p.className) },
-      h('div', { className: 'nn-pro-gate__preview', 'aria-hidden': true }, p.children),
       h('div', { className: 'nn-pro-gate__panel', role: 'region', 'aria-label': p.title },
-        h(ProMark, null),
         h(Text, { as: p.titleAs || 'h2', textStyle: 'serif-md' }, p.title),
         p.message ? h(Text, { as: 'p', tone: 'secondary' }, p.message) : null,
         benefits.length ? h('ul', { className: 'nn-pro-gate__benefits' }, benefits.map(function (b, i) {
           return h('li', { key: i }, h(Icon, { name: 'check' }), h(Text, null, b));
         })) : null,
         h('div', { className: 'nn-pro-gate__actions' },
-          h(AppButton, { variant: 'pro', size: 'lg', icon: 'sparkles', fullWidth: true, onClick: p.onUnlock }, p.unlockLabel || 'Unlock with Pro'),
+          h(AppButton, { variant: 'pro', size: 'lg', fullWidth: true, onClick: p.onUnlock }, p.unlockLabel || 'Unlock with Pro'),
           p.onDismiss ? h(AppButton, { variant: 'secondary', appearance: 'ghost', size: 'md', fullWidth: true, onClick: p.onDismiss }, p.dismissLabel || 'Not now') : null)));
   }
 
@@ -1047,8 +1042,8 @@
     var p = props;
     var Tag = p.href ? 'a' : 'button';
     return h(Tag, { type: p.href ? undefined : 'button', href: p.href, className: cx('nn-pro-link', p.className), onClick: p.onClick },
-      h('span', { className: 'nn-pro-link__body' }, h(ProMark, null),
-        h(Text, { as: 'span', textStyle: 'serif-sm' }, p.title),
+      h('span', { className: 'nn-pro-link__body' },
+        h('span', { className: 'nn-pro-title' }, h(Text, { as: 'span', textStyle: 'serif-sm' }, p.title), h(ProMark, null)),
         p.subtitle ? h(Text, { as: 'span', textStyle: 'sans-sm', tone: 'secondary' }, p.subtitle) : null),
       h(Icon, { name: 'chevron-right', className: 'nn-pro-card__chevron' }));
   }

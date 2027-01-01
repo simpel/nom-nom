@@ -19,7 +19,7 @@ struct PendingRatingRow: View {
         guard !isOwn else { return date }
         guard let createdBy = meal.createdBy else { return date }
         let cook = store.label(for: .account(createdBy)).name
-        return cook.isEmpty ? date : "\(cook) cooked \u{00B7} \(date)"
+        return cook.isEmpty ? date : "\(cook) cooked this \(date)"
     }
 
     var body: some View {

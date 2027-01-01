@@ -1,5 +1,8 @@
-import { Metadata } from "next";
-import { SiteHeader } from "@/components/SiteHeader";
+import type { Metadata } from 'next';
+import { DownloadButton } from '@/components/DownloadButton';
+import { Footer } from '@/components/Footer';
+import { SiteHeader } from '@/components/SiteHeader';
+import '../landing.css';
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
@@ -9,17 +12,17 @@ function copyFor(searchParams: SearchParams) {
   if (isMeal) {
     return {
       title: "You're invited to rate a meal on Nom Nom",
-      description: "Someone shared a meal with you on Nom Nom. Download the app to rate it.",
-      heading: "You're Invited to Rate a Meal!",
-      body: "You've been invited to rate a meal on Nom Nom. If you have the app installed, this link should open automatically.",
+      description: 'Someone shared a meal with you on Nom Nom. Download the app to rate it.',
+      heading: "You're invited to rate a meal",
+      body: 'If you have Nom Nom, this link should open the meal there. If not, download the app and open the link again.',
     };
   }
 
   return {
-    title: "Join this dinner party on Nom Nom",
-    description: "Anyone with this link can view and join the dinner party. Download Nom Nom to get started.",
-    heading: "You're Invited!",
-    body: "You've been invited to a dinner party on Nom Nom. If you have the app installed, this link should open automatically.",
+    title: 'Join this dinner party on Nom Nom',
+    description: 'Anyone with this link can view and join the dinner party. Download Nom Nom to get started.',
+    heading: "You're invited to a dinner party",
+    body: 'If you have Nom Nom, this link should open the party there. If not, download the app and open the link again.',
   };
 }
 
@@ -35,7 +38,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: ["/icon.png"],
+      images: ['/icon.png'],
     },
   };
 }
@@ -48,22 +51,18 @@ export default async function InvitePage({
   const { heading, body } = copyFor(await searchParams);
 
   return (
-    <>
-    <SiteHeader />
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', padding: '20px' }}>
-      <img src="/icon.png" alt="Nom Nom Logo" style={{ width: '120px', height: '120px', borderRadius: '24px', marginBottom: '24px' }} />
-      <h1 style={{ fontSize: '28px', marginBottom: '12px', textAlign: 'center' }}>{heading}</h1>
-      <p style={{ maxWidth: '400px', textAlign: 'center', marginBottom: '32px', color: '#666', lineHeight: '1.5' }}>
-        {body}
-      </p>
-
-      <a
-        href={`https://apps.apple.com/app/id${process.env.IOS_APP_ID || ''}`}
-        style={{ padding: '16px 32px', backgroundColor: '#000', color: '#fff', borderRadius: '12px', textDecoration: 'none', fontWeight: 'bold', fontSize: '18px' }}
-      >
-        Download Nom Nom
-      </a>
+    <div className="lp">
+      <SiteHeader variant="home" />
+      <div className="lp-page">
+        <main id="main-content" className="lp-hero">
+          <div className="lp-hero-copy">
+            <h1 className="lp-display">{heading}</h1>
+            <p className="lp-lead">{body}</p>
+            <DownloadButton location="invite" />
+          </div>
+        </main>
+      </div>
+      <Footer />
     </div>
-    </>
   );
 }

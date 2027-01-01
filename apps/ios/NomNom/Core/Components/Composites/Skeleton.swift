@@ -143,6 +143,7 @@ private struct SkeletonShimmer: ViewModifier {
             .overlay {
                 if !reduceMotion {
                     GeometryReader { proxy in
+                        // design-lint:allow the sweep that says content is loading
                         LinearGradient(
                             colors: [.clear, DS.Color.panel.opacity(DS.Opacity.o70), .clear],
                             startPoint: .leading,

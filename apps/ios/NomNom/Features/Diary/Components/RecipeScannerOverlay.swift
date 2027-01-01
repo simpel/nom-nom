@@ -44,6 +44,7 @@ struct RecipeScannerOverlay: View {
                 .frame(maxWidth: .infinity)
             }
             .frame(maxWidth: DS.Spacing.s72)
+            // design-lint:allow floats over the camera
             .dsShadow(.lg, cornerRadius: DS.Radius.xl3)
             .onReceive(timer) { _ in
                 if phaseIndex < statusPhases.count - 1 {

@@ -132,6 +132,7 @@ private struct BlinkingCursor: View {
             .frame(width: DS.BorderWidth.thick, height: DS.TextStyle.sansXl.size)
             .opacity(isVisible ? 1 : 0)
             .onAppear {
+                // design-lint:allow the blinking text cursor
                 withAnimation(DS.Motion.layout.repeatForever(autoreverses: true)) {
                     isVisible = false
                 }

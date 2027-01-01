@@ -1,8 +1,8 @@
 // GENERATED — do not edit.
 // Source: design-system/tokens.json (tokens version 1, "Nom Nom")
 //   source: https://claude.ai/artifact/4jeEJ91V5eRxpDn8NtqNgK
-//   version: 1792166687-4fd3
-//   downloaded: 2026-10-16
+//   version: 1798729902-9726
+//   downloaded: 2026-12-31
 // Tokens: 184 (blur 2, border-width 2, color 80, container 3, dash 1, font-weight 2, leading 5, motion 8, opacity 16, radius 8, shadow 7, spacing 25, text 10, tracking 2, type 13)
 // Dynamic Type mapping: design-system/README.md, "Dynamic Type".
 // Regenerate: python3 scripts/ds-tokens-swift.py
@@ -496,7 +496,7 @@ enum DSTokens {
         /// Large serif display (the cover name).
         /// tokens.json: `tracking-tight` = `-0.025em`
         static let tight: CGFloat = -0.025
-        /// Uppercase overlines: section headers, card kind labels.
+        /// Unused. Nothing is set in capitals or letter-spaced (DESIGN.md).
         /// tokens.json: `tracking-widest` = `0.1em`
         static let widest: CGFloat = 0.1
     }
@@ -764,7 +764,7 @@ enum DSTokens {
             relativeTo: .largeTitle
         )
         /// Sans: System sans. Every step is regular (400); weight is a separate axis — `font-weight-semibold` on buttons, badges and titles. Five steps, xs–xl, all leading-normal.
-        /// text-xs · leading-normal. Card labels, provenance, chips and badges; uppercase + tracking-widest for section headers and kind labels.
+        /// text-xs · leading-normal. Provenance, RecipeCard's meta line, chips and badges.
         static let sansXs = TypeStyle(
             name: "sans-xs", family: .sans,
             size: Text.xs, lineHeight: Leading.normal, weight: FontWeight.normal,

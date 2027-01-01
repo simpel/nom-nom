@@ -9,8 +9,8 @@ struct OnboardingMealsStep: View {
     var body: some View {
         VStack(spacing: DS.Spacing.block) {
             ScreenHeader(
-                "Stay in the loop",
-                summary: "Turn these on so you never miss an invite, a menu change or a meal to rate.",
+                "Notifications",
+                summary: "Get told about invites, menu changes and meals to rate.",
                 role: .moment
             )
 

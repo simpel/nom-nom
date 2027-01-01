@@ -17,19 +17,20 @@ struct ScreenHeaderAction {
 enum ScreenHeaderRole: Equatable { case standard, tabRoot, moment }
 
 /// The top of every screen and sheet (components/ScreenHeader/README.md): avatar,
-/// eyebrow, `serif-lg` title, date, one sentence and up to two actions, in that order.
+/// `serif-lg` title, context, date, one sentence and up to two actions, in that order.
 ///
 /// - Centred when there is an `avatar` (always), the `role` is `.tabRoot` or `.moment`, or
 ///   `centered` is set; otherwise leading. There is no free `align`.
-/// - `eyebrow`: ONE item, a category ("Italian") or the context it lives in ("The Friday
-///   Feast Club"). Never two joined, never a date, product or flow name.
+/// - `context`: ONE item under the title, `sans-sm` secondary: a category ("Italian") or the
+///   parent it lives in ("The Friday Feast Club"). Never two joined, never a date, product or
+///   flow name. Nothing sits over the title.
 /// - `date`: formatted here, "Sunday 4 October", with the year only when it isn't this year.
 /// - `actions`: at most two, at most one `solid`, on one row `spacing-2` apart.
-/// - Spacing: avatar to text `s4`; eyebrow, title, date and summary `s2` apart; `s4` before
+/// - Spacing: avatar to text `s4`; title, context, date and summary `s2` apart; `s4` before
 ///   the actions.
 ///
 /// ```swift
-/// ScreenHeader(meal.title, eyebrow: party.name, date: meal.date,
+/// ScreenHeader(meal.title, context: party.name, date: meal.date,
 ///              actions: [.init(title: "Rate this meal") { rate() }])
 /// ScreenHeader(party.name, summary: party.about, avatar: Avatar(party: party))
 /// ScreenHeader(name, avatar: Avatar(name: name), avatarEdit: .init(hasPhoto: false) { data in … })
@@ -39,7 +40,7 @@ enum ScreenHeaderRole: Equatable { case standard, tabRoot, moment }
 /// ```
 struct ScreenHeader: View {
     let title: String
-    var eyebrow: String?
+    var context: String?
     var date: Date?
     var summary: String?
     var avatar: Avatar?
@@ -53,7 +54,7 @@ struct ScreenHeader: View {
 
     init(
         _ title: String,
-        eyebrow: String? = nil,
+        context: String? = nil,
         date: Date? = nil,
         summary: String? = nil,
         avatar: Avatar? = nil,
@@ -63,7 +64,7 @@ struct ScreenHeader: View {
         actions: [ScreenHeaderAction] = []
     ) {
         self.title = title
-        self.eyebrow = eyebrow
+        self.context = context
         self.date = date
         self.summary = summary
         self.avatar = avatar
@@ -95,13 +96,12 @@ struct ScreenHeader: View {
                 }
             }
             VStack(alignment: horizontal, spacing: DS.Spacing.s2) {
-                if let eyebrow, !eyebrow.isEmpty {
-                    SectionHeader(title: eyebrow)
-                        .fixedSize(horizontal: centred, vertical: false)
-                }
                 Text(title)
                     .textStyle(.serifLg, align: textAlign)
                     .accessibilityAddTraits(.isHeader)
+                if let context, !context.isEmpty {
+                    Text(context).textStyle(.sansSm, tone: .secondary, align: textAlign)
+                }
                 if let date {
                     Text(Self.format(date))
                         .textStyle(.sansSm, tone: .tertiary, align: textAlign)
@@ -154,13 +154,13 @@ private struct ScreenHeaderGallery: View {
                                  role: .tabRoot, actions: [.init(title: "Log a meal") {}])
                     ScreenHeader(
                         "Double Smash Burgers with Secret Sauce",
-                        eyebrow: "The Friday Feast Club",
+                        context: "The Friday Feast Club",
                         date: .now,
                         actions: [.init(title: "Rate this meal") {}]
                     )
                     ScreenHeader(
                         "Double Smash Burgers with Secret Sauce",
-                        eyebrow: "American",
+                        context: "American",
                         actions: [
                             .init(title: "Start cooking") {},
                             .init(title: "Use in a meal", variant: .secondary, appearance: .soft) {},
@@ -173,7 +173,7 @@ private struct ScreenHeaderGallery: View {
                         actions: [.init(title: "Add meal") {}]
                     )
                     ScreenHeader(
-                        "Your seat at the table",
+                        "Your profile",
                         summary: "Introduce yourself so the people you eat with recognise you.",
                         avatar: Avatar(name: "Anna Berg"),
                         avatarEdit: ScreenHeaderAvatarEdit(hasPhoto: false) { _ in },

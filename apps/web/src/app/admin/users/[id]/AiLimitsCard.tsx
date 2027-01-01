@@ -9,7 +9,7 @@ type Limit = { limited: boolean; usedToday: boolean }
 /** One-a-day limits on this user's AI recipes (scans) and AI photos. */
 export default function AiLimitsCard({ userId, recipe, photo }: { userId: string; recipe: Limit; photo: Limit }) {
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
+    <div className="bg-white p-6 rounded-lg border space-y-4">
       <div>
         <h2 className="text-xl font-semibold">AI limits</h2>
         <p className="text-sm text-gray-500 mt-1">Reset at midnight UTC; failed attempts don&apos;t count.</p>

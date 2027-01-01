@@ -40,7 +40,7 @@ export default async function TraitPage({ params }: { params: Promise<{ id: stri
   ]
 
   return (
-    <ModelPage eyebrow="Trait" title={trait.label} subtitle={trait.description}>
+    <ModelPage context="Trait" title={trait.label} subtitle={trait.description}>
       <RelationGraph nodes={nodes} edges={edges} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Carried by" trailing={builtIn ? 'built in' : `${carriers.length} terms`}>

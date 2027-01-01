@@ -79,7 +79,7 @@ private struct AppButtonGallery: View {
                 AppButton("Reset filters", variant: .secondary, appearance: .outline, size: .sm) {}
                 AppButton("Resend", variant: .secondary, appearance: .ghost, size: .xs) {}
                 AppButton("Delete meal", icon: "trash", variant: .destructive, appearance: .outline) {}
-                AppButton("Unlock with Pro", icon: "sparkles", variant: .pro) {}
+                AppButton("Unlock with Pro", variant: .pro) {}
                 AppButton("Next", icon: "arrow.right", iconPosition: .end, appearance: .soft) {}
                 AppButton("Saving", isLoading: true) {}
                 AppButton("Disabled") {}.disabled(true)

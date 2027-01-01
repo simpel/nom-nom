@@ -33,10 +33,10 @@ extension FoodStore {
         }
     }
 
-    /// "Similar to The Friday Feast Club · Italian", or nil when the party could not be scored.
+    /// "Similar to The Friday Feast Club, Italian", or nil when the party could not be scored.
     func suggestionReason(for suggestion: PartySuggestion) -> String? {
         guard let similarID = suggestion.similarPartyID, let similar = party(similarID) else { return nil }
         guard let cuisine = suggestion.sharedCuisine, !cuisine.isEmpty else { return "Similar to \(similar.name)" }
-        return "Similar to \(similar.name) \u{00B7} \(cuisine.capitalized)"
+        return "Similar to \(similar.name), \(cuisine.capitalized)"
     }
 }

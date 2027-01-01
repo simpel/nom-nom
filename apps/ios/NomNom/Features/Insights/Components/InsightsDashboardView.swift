@@ -21,13 +21,11 @@ struct InsightsDashboardView: View {
             benefits: [
                 "Your party\u{2019}s taste match, member by member",
                 "Health, macros and flavours across your meals",
-                "AI recipe recommendations"
+                "Recipe suggestions"
             ]
         ) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.Spacing.block) {
-                    ProMark()
-
                     EditorialText(insightSummary: insights?.summarySentence)
 
                     PartyTasteMatchCard(
@@ -53,7 +51,7 @@ struct InsightsDashboardView: View {
                     }
 
                     if let recommendations = insights?.recommendations, !recommendations.isEmpty {
-                        RecipeShelf("AI recipe recommendations", items: recommendations) {
+                        RecipeShelf("Recipe suggestions", items: recommendations) {
                             RecommendationShelfCard(rec: $0)
                         }
                     }

@@ -81,7 +81,7 @@ right and the platform just has no token for it.
 | `container-sm` | `DS.Container.sm` |
 | `serif-lg`, `sans-sm` | `.textStyle(.serifLg)`, `.textStyle(.sansSm)` |
 | `font-weight-semibold` | `.textStyle(.sansMd, weight: .semibold)`. Steps carry no weight of their own |
-| `tracking-widest` | `DS.TextStyle.sansXs.trackingWidest` |
+| `tracking-widest` | none: nothing is letter-spaced (`DESIGN.md`) |
 
 Type: `.textStyle(_:tone:weight:italic:numeric:lines:align:)` sets the font (Dynamic Type
 through `relativeTo:`), line height and ink. There is no other way to set a font.

@@ -53,7 +53,7 @@ export default function AiConfigForm({
   const saved = (id: string) => currentConfigs.find(c => c.feature_id === id)?.model_name || ''
 
   return (
-    <form action={handleAction} className="bg-white border rounded-xl shadow-sm overflow-hidden">
+    <form action={handleAction} className="bg-white border rounded-xl overflow-hidden">
       <div className="px-6 py-5 border-b bg-gray-50 flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold leading-6 text-gray-900">Feature Configurations</h2>
@@ -64,19 +64,19 @@ export default function AiConfigForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-md bg-black px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-800 disabled:opacity-50"
+          className="rounded-md bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-50"
         >
           {isPending ? 'Saving...' : 'Save Changes'}
         </button>
       </div>
 
       {saveMessage && (
-        <div className={`px-6 py-3 text-sm font-medium border-b ${saveMessage.type === 'success' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+        <div className={`px-6 py-3 text-sm font-medium border-b ${saveMessage.type === 'success' ? 'text-gray-700' : 'text-red-700'}`}>
           {saveMessage.text}
         </div>
       )}
 
-      <h3 className="px-6 pt-5 text-xs font-semibold uppercase tracking-wide text-gray-500">Defaults</h3>
+      <h3 className="px-6 pt-5 text-xs font-semibold text-gray-500">Defaults</h3>
       <ul className="divide-y divide-gray-100 border-b">
         {DEFAULTS.map(d => (
           <Row key={d.id} name={d.name} description={d.description}>
@@ -85,7 +85,7 @@ export default function AiConfigForm({
         ))}
       </ul>
 
-      <h3 className="px-6 pt-5 text-xs font-semibold uppercase tracking-wide text-gray-500">Features</h3>
+      <h3 className="px-6 pt-5 text-xs font-semibold text-gray-500">Features</h3>
       <ul className="divide-y divide-gray-100">
         {ALL_FEATURES.map((feature) => {
           const fallback = saved(`default-${feature.kind}`)

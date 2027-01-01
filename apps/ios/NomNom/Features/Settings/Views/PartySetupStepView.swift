@@ -44,7 +44,7 @@ struct PartySetupStepView: View {
                     // One line of meta (ListRow README); invites open once the party exists.
                     ListRow(
                         "You",
-                        meta: "Host \u{00B7} invite people once the party is created",
+                        meta: "Host. You can invite people once the party is created.",
                         leading: .avatar(Avatar(name: store.myProfile?.shownName ?? "You", size: .sm, decorative: true))
                     )
                 }

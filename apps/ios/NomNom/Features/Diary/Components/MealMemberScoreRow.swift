@@ -15,7 +15,7 @@ struct MealMemberScoreRow: View {
     private var insight: String? {
         // A taste insight, so it is Pro only; free members get the score and the sheet's unlock card.
         guard entitlements.hasProAccess, let top = affinities.first else { return nil }
-        let more = affinities.count > 1 ? " \u{00B7} \(affinities.count - 1) more" : ""
+        let more = affinities.count > 1 ? ", and \(affinities.count - 1) more" : ""
         return top.shortSummary + more
     }
 

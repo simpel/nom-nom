@@ -30,7 +30,7 @@
   /* tokens.json: serif = Newsreader (16pt cut), serif-display = Newsreader 72pt cut. */
   --lp-serif: var(--font-newsreader), Georgia, serif;
   --lp-serif-display: var(--font-newsreader-display), var(--font-newsreader), Georgia, serif;
-  /* The ground the header's blur fades into: each page sets its own. */
+  /* The header sits on the page's own ground: each page sets it. */
   --sh-bg: var(--color-bg);
 }
 
@@ -61,33 +61,16 @@
 }
 
 /* --- Header ---------------------------------------------------------------
-   Fixed. Behind the logo and button sits a gradient backdrop blur: strongest
-   at the top edge, fading to nothing below, so content slides under it
-   without a visible bar. */
+   Fixed, on the page's own ground, so content slides under it. */
 .lp-nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 100;
-  pointer-events: none;
-}
-.lp-nav::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 -1.5rem 0;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--sh-bg) 80%, transparent),
-    transparent
-  );
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
-  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  background: var(--sh-bg);
 }
 .lp-nav-inner {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -96,18 +79,13 @@
   margin: 0 auto;
   padding: 1rem 1rem 0.75rem;
 }
-.lp-nav a { pointer-events: auto; }
 
 /* On the start page the button folds down from above the top edge. */
 .lp-nav-action {
-  pointer-events: auto;
   transition: transform 250ms ease-out;
 }
 .lp-nav[data-variant='home'] .lp-nav-action { transform: translateY(-200%); }
 .lp-nav[data-variant='home'] .lp-nav-action[data-visible='true'] { transform: translateY(0); }
-.lp-nav-action .lp-button {
-  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-}
 @media (prefers-reduced-motion: reduce) {
   .lp-nav-action { transition: none; }
 }
