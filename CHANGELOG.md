@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.0](https://github.com/simpel/nom-nom/compare/v1.10.0...v1.11.0) (2026-12-31)
+
+
+### Features
+
+* free Nom Nom Pro while payments are off, and daily AI limits per user ([#161](https://github.com/simpel/nom-nom/issues/161)) ([4f4d4a1](https://github.com/simpel/nom-nom/commit/4f4d4a1ef589774ea9310bd93125d64894a60001))
+* run Prisma 8 beside Prisma 7, dev login, and TestFlight only on releases ([#163](https://github.com/simpel/nom-nom/issues/163)) ([38ba262](https://github.com/simpel/nom-nom/commit/38ba262e12a14e15d7ed0a932b0446f3168b0a31))
+
 ## [1.10.0](https://github.com/simpel/nom-nom/compare/v1.9.0...v1.10.0) (2026-12-28)
 
 
